@@ -62,6 +62,33 @@ cache hits) let the remaining calls complete with zero further 429s. `llm/rateli
 must do this properly (sliding window, not a fixed sleep) — the fixed pause was a
 spike-only shortcut, not a design worth carrying into P1.
 
+### Public-docs check, 2026-12-03 — NOT a console reading
+
+> The one exception to this file's "console only" rule, and labelled as such: after a 10-week
+> gap, Groq's public docs were read to see what changed before the console re-check. Nothing
+> here replaces the console table above; the free-tier limits still need
+> console.groq.com → Settings → Limits. Pages read: `/docs/models`, `/docs/rate-limits`,
+> `/docs/deprecations`, `/docs/reasoning` (none shows a "last updated" date).
+
+- **All three routed models are still listed; no deprecation entry for any of them.**
+  `openai/gpt-oss-120b` and `openai/gpt-oss-20b` are **Production**.
+- **`qwen/qwen3.8-27b` is a Preview model.** Groq says preview models "may be discontinued
+  at short notice". The Qwen line already churned once: `qwen/qwen3.6-27b` was shut down on
+  2026-09-14 with `qwen3.8-27b` as its replacement. This is the riskiest pin in the routing
+  table, because the same model is MODEL_JUDGE (must stay fixed across eval runs) and
+  MODEL_FALLBACK. Feeds D3 / the fallback ADR.
+- **Limits: unresolved.** The rate-limits table shows 30 RPM / 1K RPD / 8K TPM / 200K TPD for
+  all three models (same as the console reading above) but labels the table as the
+  *Developer* plan. The free-plan tab was not readable, and the models page shows 250K TPM /
+  1K RPM for the same plan, contradicting it. The console decides.
+- **Reasoning parameters (for `llm/client.py` in P1):**
+  - `gpt-oss-120b`, `gpt-oss-20b`: `reasoning_effort` ∈ {low, medium, high}. They take
+    `include_reasoning`, not `reasoning_format`.
+  - `qwen3.8-27b`: `reasoning_effort` ∈ {none, default, low, medium, high}; per the docs,
+    `default` returns no reasoning tokens on Groq. Running the judge with reasoning off
+    would largely remove the empty-completion risk for EVAL_JUDGE. To be confirmed by
+    `make audit-budgets`, not assumed.
+
 ---
 
 ## Google AI Studio (Gemini) — UNAVAILABLE, checked 2026-09-24
