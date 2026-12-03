@@ -4,8 +4,26 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from papertrail.domain.tasks import Task
+
+ReasoningEffort = Literal["none", "default", "low", "medium", "high"]
+
+# Tasks that must never fall back to another model (CLAUDE.md, model routing):
+# EXTRACTION waits out quota so the corpus is extracted by one model; EVAL_JUDGE
+# is pinned so eval runs stay comparable and the judge never becomes a generator.
+PINNED_TASKS: frozenset[Task] = frozenset({Task.EXTRACTION, Task.EVAL_JUDGE})
+
+
+_DEFAULT_REASONING_EFFORT: ReasoningEffort = "low"
+
+
+def _every_task[V](value: V) -> dict[Task, V]:
+    return dict.fromkeys(Task, value)
 
 
 class Settings(BaseSettings):
@@ -77,13 +95,55 @@ class Settings(BaseSettings):
 
     # --- Budget envelope ---
     # PROVISIONAL: sized for non-reasoning models. Phase 1's live audit
-    # (`make audit-budgets`) re-derives the whole envelope against gpt-oss's
-    # reasoning-token overhead — do not treat these as final until it has run.
+    # (`make audit-budgets`) re-derives the whole envelope against the routed
+    # reasoning models' token overhead — do not treat these as final until it has run.
     budget_max_input_tokens: int = 14_000
     budget_max_output_tokens: int = 1_800  # PROVISIONAL — see docstring above
     budget_max_llm_calls: int = 8
     budget_max_cost_usd: float = 0.01
     budget_deadline_s: int = 30
+
+    # --- LLM calls, per task (JSON objects in .env, keyed by Task value) ---
+    # PROVISIONAL until `make audit-budgets` measures them: the Phase 0.5 spike
+    # saw zero empty completions for EXTRACTION at 2000 / "low" (max 598 used);
+    # the other tasks are unmeasured and are audited when their prompts exist.
+    llm_max_tokens: dict[Task, int] = Field(default_factory=lambda: _every_task(2_000))
+    llm_reasoning_effort: dict[Task, ReasoningEffort] = Field(
+        default_factory=lambda: _every_task(_DEFAULT_REASONING_EFFORT)
+    )
+    # Tasks allowed to fall back to MODEL_FALLBACK (ADR-0014). Never a PINNED_TASK.
+    llm_fallback_tasks: frozenset[Task] = frozenset({Task.ADJUDICATE})
+    # Empty output with finish_reason="length": one escalation of max_tokens by
+    # this factor, capped by the ceiling, then ReasoningBudgetExhaustedError.
+    llm_reasoning_escalation_factor: float = 2.0
+    llm_max_tokens_ceiling: int = 8_000  # one call can't exceed the 8K TPM window anyway
+    llm_max_attempts: int = Field(default=3, ge=1)  # 5xx/network + short 429 waits, combined
+    llm_retry_backoff_s: float = 2.0  # 5xx/network only; doubles per attempt
+    llm_temperature: float = 0.0
+    # Cheap input-token estimate for budget/limiter admission; reconciled with
+    # the real usage afterwards, and overshoots are logged. 4.0 under-estimated 23 of 41 calls
+    # in the P1 audit, by up to 13.6% (docs/costs.md); 3.5 errs on the high side.
+    llm_chars_per_token: float = 3.5
+    # `make audit-budgets` recommends max_tokens = p95(output incl. reasoning) x this.
+    llm_audit_safety_factor: float = 2.0
+    llm_cache_mode: Literal["read_write", "replay_only", "off"] = "read_write"
+    llm_cache_path: Path = Path("var/llm_cache.sqlite")
+    # List price per million tokens, [input, output], keyed by model ID. Used only
+    # for the list-price-equivalent cost column (correction #12); real spend is $0.
+    # Values and the date they were read live in docs/costs.md.
+    llm_list_prices_per_mtok: dict[str, tuple[float, float]] = Field(default_factory=dict)
+
+    # --- Rate limits, per model (each model is its own bucket) ---
+    # Groq console, Settings -> Limits, read 2026-12-03; identical for all three
+    # routed models (docs/costs.md). Response headers override these at runtime.
+    ratelimit_rpm: int = 30
+    ratelimit_rpd: int = 1_000
+    ratelimit_tpm: int = 8_000
+    ratelimit_tpd: int = 200_000
+    # A 429 whose retry-after is at most this is waited out inline; anything
+    # longer raises QuotaExhaustedError without spending a retry.
+    ratelimit_max_inline_wait_s: float = 90.0
+    ratelimit_store_path: Path = Path("var/ratelimit.sqlite")
 
     # --- Observability — optional, never load-bearing ---
     langfuse_public_key: str | None = None
@@ -92,6 +152,22 @@ class Settings(BaseSettings):
 
     # --- Eval ---
     eval_smoke_size: int = 10
+
+    @field_validator("llm_max_tokens", "llm_reasoning_effort")
+    @classmethod
+    def _covers_every_task(cls, value: dict[Task, object]) -> dict[Task, object]:
+        missing = set(Task) - set(value)
+        if missing:
+            raise ValueError(f"missing tasks: {sorted(t.value for t in missing)}")
+        return value
+
+    @field_validator("llm_fallback_tasks")
+    @classmethod
+    def _pinned_tasks_never_fall_back(cls, value: frozenset[Task]) -> frozenset[Task]:
+        pinned = value & PINNED_TASKS
+        if pinned:
+            raise ValueError(f"pinned tasks cannot fall back: {sorted(t.value for t in pinned)}")
+        return value
 
 
 @lru_cache
