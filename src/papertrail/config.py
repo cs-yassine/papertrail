@@ -121,8 +121,11 @@ class Settings(BaseSettings):
     llm_retry_backoff_s: float = 2.0  # 5xx/network only; doubles per attempt
     llm_temperature: float = 0.0
     # Cheap input-token estimate for budget/limiter admission; reconciled with
-    # the real usage afterwards, and overshoots are logged.
-    llm_chars_per_token: float = 4.0
+    # the real usage afterwards, and overshoots are logged. 4.0 under-estimated 23 of 41 calls
+    # in the P1 audit, by up to 13.6% (docs/costs.md); 3.5 errs on the high side.
+    llm_chars_per_token: float = 3.5
+    # `make audit-budgets` recommends max_tokens = p95(output incl. reasoning) x this.
+    llm_audit_safety_factor: float = 2.0
     llm_cache_mode: Literal["read_write", "replay_only", "off"] = "read_write"
     llm_cache_path: Path = Path("var/llm_cache.sqlite")
     # List price per million tokens, [input, output], keyed by model ID. Used only

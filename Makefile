@@ -20,8 +20,8 @@ dev:
 	uv run pre-commit install
 
 check:
-	uv run ruff check src tests
-	uv run ruff format --check src tests
+	uv run ruff check src tests scripts
+	uv run ruff format --check src tests scripts
 	uv run mypy
 
 test:
@@ -43,6 +43,12 @@ test-int:
 	NEO4J_URI=$(NEO4J_TEST_URI) NEO4J_USER=$(NEO4J_TEST_USER) NEO4J_PASSWORD=$(NEO4J_TEST_PASSWORD) \
 		uv run pytest tests/integration -q
 
+## --- Implemented (Phase 1) ---
+
+# Live Groq calls (free tier, cached: a re-run spends nothing). Output goes to docs/costs.md.
+audit-budgets:
+	uv run python scripts/audit_token_budgets.py
+
 ## --- Not yet implemented (fail loudly, don't pretend to succeed) ---
 
 ingest:
@@ -62,9 +68,6 @@ run-ui:
 
 demo:
 	@echo "not yet implemented (P9)"; exit 1
-
-audit-budgets:
-	@echo "not yet implemented (P1)"; exit 1
 
 snapshot-graph:
 	@echo "not yet implemented (P3)"; exit 1

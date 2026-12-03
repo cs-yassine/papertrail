@@ -52,6 +52,13 @@ window, and record it here — `scripts/ingest.py`'s resume hint depends on it.
 Observed reset behaviour:  (fill in after the first exhaustion)
 ```
 
+**Partly observed 2026-12-03 (P1 audit headers), TPD itself still not observed.** After 20
+requests to `gpt-oss-120b` the server reported `remaining_requests=980`, with
+`x-ratelimit-reset-requests` at ~1728 s. That is 20 × 86.4 s, and 86.4 s = 1 day / 1000. So
+**the request day bucket refills one request every 86.4 s (rolling)**, not at midnight. The
+`*-tokens` headers describe the **minute** bucket (6238 of 8K left, reset in 13 s), not TPD.
+Groq exposes no TPD header, so TPD reset is still only knowable by exhausting it.
+
 **8K TPM confirmed the hard way, 2026-09-25 (Phase 0.5 spike).** Firing 8 extraction
 calls back-to-back with no pacing (average ~950 total tokens/call, so cumulative ~7.6K
 within well under a minute) tripped a 429 on the 9th call. This is exactly the warning
@@ -180,7 +187,7 @@ as a measured lower bound on EXTRACTION's cost, not a sizing decision.
 | Task | Measured avg completion (reasoning+visible output) | Measured avg reasoning | Reasoning share of completion | Empty completions | `reasoning_effort` used |
 |---|---|---|---|---|---|
 | EXTRACTION (spike, n=10, abstract+conclusion) | 468 tokens | 199 tokens | 42.5% | **0 / 10** | `low` |
-| ADJUDICATE | | | | | |
+| ADJUDICATE (P1 audit, n=10, 5 candidates, `gpt-oss-20b`) | 228 p50 / 350 p95 | 147 p95 | — | **0 / 10** | `low` |
 | GRADE | | | | | |
 | REWRITE | | | | | |
 | PLAN | | | | | |
@@ -195,6 +202,53 @@ combination — it says nothing about `medium`/`high` effort, other tasks, or lo
 
 ⚠ The spec's `BUDGET_MAX_OUTPUT_TOKENS=1800` per request was sized for non-reasoning models.
 The audit must re-derive the whole per-request envelope, not just per-task `max_tokens`.
+
+### P1 audit — `make audit-budgets`, run live 2026-12-03
+
+Setup: the real `llm/` stack (budgeted, cached, rate-limited); `reasoning_effort=low`,
+`max_tokens=2000`, `temperature=0`; **draft** prompts (`audit-draft-1`). Extraction ran on
+`gpt-oss-120b` over the spike's 10 papers (abstract + conclusion, one call per paper).
+Adjudication ran on `gpt-oss-20b` over 10 anchors, each with its top-5 spike neighbours, and
+then the first 3 of those. n=10 per row, so **p95 is effectively the max**: treat it as
+indicative, not a tail estimate. Output tokens **include** reasoning.
+
+| Variant | items | calls (repairs) | p50 out | p95 out | p95 reasoning | mean in | mean out | empty | parse fail | p95 × 2.0 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| extraction | 10 | 10 (0) | 321 | 604 | 274 | 811 | 392 | 0 | 0 | 1300 |
+| extraction + concepts | 10 | 10 (0) | 462 | 625 | 252 | 901 | 459 | 0 | 0 | 1300 |
+| adjudicate, 5 candidates | 10 | 11 (1) | 228 | 350 | 147 | 551 | 249 | 0 | 0 | 700 |
+| adjudicate, 3 candidates | 10 | 10 (0) | 181 | 278 | 126 | 466 | 190 | 0 | 0 | 600 |
+
+- **Zero empty completions in 41 live calls** at 2000 / `low`. The highest single output was
+  625 tokens, so 2000 leaves ~3× headroom.
+- **One repair** (adjudicate@5) recovered on its first retry. No parse failures survived.
+- **Concepts cost:** +67 output and +90 input tokens per paper on average (1204 → 1361
+  in+out, +13%).
+  Claims per paper went **down**, from 5.6 to 4.5. This is noted for P2's prompt work and is
+  not a reason to split (ADR-0012).
+- **5 → 3 candidates** cut adjudication by ~25% per anchor (in+out ≈ 880 → 656, counting the
+  one repair), not the ~40% estimated below: the fixed prompt and the anchor are a large share
+  of each call. At 5 candidates, ~800 anchors ≈ 0.7M tokens ≈ 3.5 days of one 200K bucket.
+  That is still an extrapolation from n=10 with a draft prompt.
+- **Extraction, 100 papers at this rate:** ~120K tokens (no concepts) or ~136K (with
+  concepts), so 0.60–0.68 of one day's TPD and ≥15–17 min of TPM-paced calls. Still a
+  **lower bound**: one abstract+conclusion call per paper, not P2's per-section calls.
+- **Input estimate:** `chars/4` under-estimated real input on 23 of 41 live calls, by 2.8–13.6%
+  of actual (mean 7.5%). The default `LLM_CHARS_PER_TOKEN` is now 3.5, which raises every
+  estimate by ~14% and covers the worst case seen.
+- **List-price equivalent of the audit:** $0.0152 (all 41 calls priced). Actual spend: $0.
+- The first live run's table was **discarded**. Extraction and adjudication ran concurrently
+  and shared one call recorder, so each side's rows also counted the other side's calls. The
+  script now gives each side its own recorder. The table above comes from the re-run, served
+  entirely from the first run's cache (no extra quota). The 41 calls match the server's own
+  `remaining_requests` drop (20 on 120b, 21 on 20b).
+
+**Not derived here: the per-request query envelope.** It covers REWRITE/PLAN/GRADE/SYNTHESIZE/
+CRITIQUE, whose prompts do not exist until P6–P7. One fact is already certain:
+`BUDGET_MAX_OUTPUT_TOKENS=1800` is **smaller than a single call's reservation** (each call
+reserves its full `max_tokens`, 2000), so the agent would raise `BudgetExceeded` on its first
+call. The envelope is set from a measured audit of those tasks before the agent runs. It is
+tracked here, not guessed now.
 
 ---
 

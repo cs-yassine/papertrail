@@ -105,6 +105,29 @@ async def test_server_headers_override_limits_and_trigger_waits(tmp_path: Path) 
     assert clock.slept == [pytest.approx(1.537)]
 
 
+async def test_server_state_reports_resets_relative_to_now(tmp_path: Path) -> None:
+    clock = FakeClock()
+    limiter = _limiter(tmp_path, clock)
+    assert limiter.server_state(KEY)["remaining_requests"] is None  # nothing observed yet
+
+    limiter.observe_headers(
+        KEY,
+        {
+            "x-ratelimit-remaining-requests": "980",
+            "x-ratelimit-reset-requests": "28m48s",
+            "x-ratelimit-remaining-tokens": "6238",
+            "x-ratelimit-reset-tokens": "13s",
+        },
+    )
+    await clock.sleep(20.0)
+
+    state = limiter.server_state(KEY)
+    assert state["remaining_requests"] == 980
+    assert state["requests_reset_in_s"] == pytest.approx(1728.0 - 20.0)
+    assert state["remaining_tokens"] == 6238
+    assert state["tokens_reset_in_s"] == 0.0  # already past: clamped, never negative
+
+
 async def test_server_says_no_requests_left_waits_short_resets(tmp_path: Path) -> None:
     clock = FakeClock()
     limiter = _limiter(tmp_path, clock)

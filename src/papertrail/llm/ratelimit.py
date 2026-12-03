@@ -183,6 +183,21 @@ class RateLimiter:
             hint.tokens_reset_at = now + d
         self._hints[key] = hint
 
+    def server_state(self, key: ModelKey) -> dict[str, float | int | None]:
+        """What the server last said about this bucket, with resets as seconds from now."""
+        hint = self._hints.get(key, _ServerHint())
+        now = self._clock.now()
+
+        def until(ts: float | None) -> float | None:
+            return None if ts is None else max(ts - now, 0.0)
+
+        return {
+            "remaining_requests": hint.remaining_requests,
+            "requests_reset_in_s": until(hint.requests_reset_at),
+            "remaining_tokens": hint.remaining_tokens,
+            "tokens_reset_in_s": until(hint.tokens_reset_at),
+        }
+
     def on_429(self, key: ModelKey, retry_after_s: float | None) -> float:
         """How long to wait before retrying a 429, or raise if it is not worth waiting inline."""
         wait = retry_after_s if retry_after_s is not None else MINUTE_S
