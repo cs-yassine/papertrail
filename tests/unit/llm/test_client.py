@@ -110,7 +110,7 @@ async def test_no_budget_scope_means_no_call(tmp_path: Path) -> None:
 async def test_empty_length_escalates_once_then_raises(tmp_path: Path) -> None:
     empty = Reply(content="", finish_reason="length", output_tokens=2000, reasoning_tokens=2000)
     transport = FakeTransport({LARGE: [empty, empty]})
-    runtime, _, _ = make_runtime(tmp_path, transport)
+    runtime, recorder, _ = make_runtime(tmp_path, transport)
 
     with budget_scope(roomy_budget()) as ledger, pytest.raises(ReasoningBudgetExhaustedError):
         await get_model(Task.EXTRACTION, runtime).ainvoke("q")
@@ -118,6 +118,8 @@ async def test_empty_length_escalates_once_then_raises(tmp_path: Path) -> None:
     sizes = [spec.max_tokens for spec in transport.calls_to(LARGE)]
     assert sizes == [2000, 4000]  # one escalation by the configured factor, never a same-size retry
     assert ledger.budget.used_output_tokens == 4000  # empty calls still spend tokens
+    # ...and both appear in the call log, so audits and eval accounting see the wasted tokens.
+    assert [c.usage.reasoning_tokens for c in recorder.calls] == [2000, 2000]
 
 
 async def test_empty_length_recovers_after_escalation(tmp_path: Path) -> None:

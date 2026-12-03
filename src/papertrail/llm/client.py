@@ -109,6 +109,9 @@ class GuardedChatModel(Runnable[LanguageModelInput, AIMessage]):
             raise
         cost, _ = list_price_usd(raw.served_by, raw.usage, rt.settings.llm_list_prices_per_mtok)
         await ledger.commit(reservation, raw.usage, cost)  # tokens were spent even if empty
+        # Recorded before classifying: an empty reply still spent (mostly reasoning) tokens,
+        # and the escalation or the error below must not hide that call from the call log.
+        self._record(raw.served_by, raw.usage, rt.clock.now() - started, prompt_version, False)
 
         if not raw.content.strip():
             if raw.finish_reason == FINISH_LENGTH:
@@ -131,7 +134,6 @@ class GuardedChatModel(Runnable[LanguageModelInput, AIMessage]):
                 usage=raw.usage,
             ),
         )
-        self._record(raw.served_by, raw.usage, rt.clock.now() - started, prompt_version, False)
         return self._message(raw.content, raw.finish_reason, raw.served_by, raw.usage, False)
 
     async def _call_with_retries(
