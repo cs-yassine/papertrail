@@ -95,8 +95,8 @@ class Settings(BaseSettings):
 
     # --- Budget envelope ---
     # PROVISIONAL: sized for non-reasoning models. Phase 1's live audit
-    # (`make audit-budgets`) re-derives the whole envelope against gpt-oss's
-    # reasoning-token overhead — do not treat these as final until it has run.
+    # (`make audit-budgets`) re-derives the whole envelope against the routed
+    # reasoning models' token overhead — do not treat these as final until it has run.
     budget_max_input_tokens: int = 14_000
     budget_max_output_tokens: int = 1_800  # PROVISIONAL — see docstring above
     budget_max_llm_calls: int = 8
@@ -117,7 +117,12 @@ class Settings(BaseSettings):
     # this factor, capped by the ceiling, then ReasoningBudgetExhaustedError.
     llm_reasoning_escalation_factor: float = 2.0
     llm_max_tokens_ceiling: int = 8_000  # one call can't exceed the 8K TPM window anyway
-    llm_max_attempts: int = 3  # 5xx/network retries and short 429 waits, combined
+    llm_max_attempts: int = Field(default=3, ge=1)  # 5xx/network + short 429 waits, combined
+    llm_retry_backoff_s: float = 2.0  # 5xx/network only; doubles per attempt
+    llm_temperature: float = 0.0
+    # Cheap input-token estimate for budget/limiter admission; reconciled with
+    # the real usage afterwards, and overshoots are logged.
+    llm_chars_per_token: float = 4.0
     llm_cache_mode: Literal["read_write", "replay_only", "off"] = "read_write"
     llm_cache_path: Path = Path("var/llm_cache.sqlite")
     # List price per million tokens, [input, output], keyed by model ID. Used only
