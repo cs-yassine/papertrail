@@ -17,9 +17,25 @@ class Settings(BaseSettings):
     model name is ever hardcoded). Numeric thresholds may default, since the
     rule is specifically about model identities drifting unnoticed, not about
     every field requiring an explicit value.
+
+    ``env_ignore_empty``: a ``KEY=`` line (as copied from ``.env.example``)
+    counts as unset, so optional fields fall back to their defaults while
+    required ones still fail as *missing*, not as an unparseable "".
+
+    ``hide_input_in_errors``: a validation error must never echo the value it
+    rejected — that value may be an API key (CLAUDE.md, security posture).
+
+    ``extra="forbid"`` stays: a stale or misspelled key fails loudly instead of
+    being silently ignored.
     """
 
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="forbid")
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="forbid",
+        env_ignore_empty=True,
+        hide_input_in_errors=True,
+    )
 
     # --- Provider (Groq-only; see docs/costs.md) ---
     groq_api_key: str
