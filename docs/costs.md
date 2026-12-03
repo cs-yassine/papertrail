@@ -62,6 +62,20 @@ cache hits) let the remaining calls complete with zero further 429s. `llm/rateli
 must do this properly (sliding window, not a fixed sleep) — the fixed pause was a
 spike-only shortcut, not a design worth carrying into P1.
 
+### Console re-read, 2026-12-03 (after the 10-week gap): unchanged
+
+Read by the project owner from console.groq.com → Settings → Limits:
+
+| Model ID | RPM | RPD | TPM | TPD |
+|---|---|---|---|---|
+| `openai/gpt-oss-120b` | 30 | 1K | 8K | 200K |
+| `openai/gpt-oss-20b` | 30 | 1K | 8K | 200K |
+| `qwen/qwen3.8-27b` | 30 | 1K | 8K | 200K |
+
+Identical to the 2026-09-24 reading. **8K TPM per model still binds**; everything above about
+bursty, resumable ingestion and concurrency 1–2 stands. Only these three rows were re-read;
+the other models in the first table were not re-checked.
+
 ### Public-docs check, 2026-12-03 — NOT a console reading
 
 > The one exception to this file's "console only" rule, and labelled as such: after a 10-week
@@ -77,10 +91,10 @@ spike-only shortcut, not a design worth carrying into P1.
   2026-09-14 with `qwen3.8-27b` as its replacement. This is the riskiest pin in the routing
   table, because the same model is MODEL_JUDGE (must stay fixed across eval runs) and
   MODEL_FALLBACK. Feeds D3 / the fallback ADR.
-- **Limits: unresolved.** The rate-limits table shows 30 RPM / 1K RPD / 8K TPM / 200K TPD for
-  all three models (same as the console reading above) but labels the table as the
-  *Developer* plan. The free-plan tab was not readable, and the models page shows 250K TPM /
-  1K RPM for the same plan, contradicting it. The console decides.
+- **Limits: resolved by the console re-read above.** The public rate-limits table (30 RPM /
+  1K RPD / 8K TPM / 200K TPD, labelled *Developer* plan) and the models page (250K TPM /
+  1K RPM) disagreed; the account's own Limits page shows 8K TPM, so the 250K figure does not
+  apply to this account.
 - **Reasoning parameters (for `llm/client.py` in P1):**
   - `gpt-oss-120b`, `gpt-oss-20b`: `reasoning_effort` ∈ {low, medium, high}. They take
     `include_reasoning`, not `reasoning_format`.
