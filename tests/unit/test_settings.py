@@ -23,7 +23,8 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from papertrail.config import Settings
+from papertrail.config import PINNED_TASKS, Settings
+from papertrail.domain.tasks import Task
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ENV_EXAMPLE = REPO_ROOT / ".env.example"
@@ -131,6 +132,34 @@ def test_unknown_key_fails_without_echoing_its_value(tmp_path: Path) -> None:
     errors = exc_info.value.errors()
     assert [(e["type"], e["loc"]) for e in errors] == [("extra_forbidden", ("google_api_key",))]
     assert secret not in str(exc_info.value)
+
+
+def test_defaults_cover_every_task_and_never_let_pinned_tasks_fall_back(tmp_path: Path) -> None:
+    settings = Settings(_env_file=_filled_example(tmp_path, dict(REQUIRED_DUMMIES)))
+
+    assert set(settings.llm_max_tokens) == set(Task)
+    assert set(settings.llm_reasoning_effort) == set(Task)
+    assert not settings.llm_fallback_tasks & PINNED_TASKS
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "message"),
+    [
+        ("LLM_FALLBACK_TASKS", '["adjudicate", "extraction"]', "pinned tasks cannot fall back"),
+        ("LLM_MAX_TOKENS", '{"extraction": 2000}', "missing tasks"),
+        ("LLM_REASONING_EFFORT", '{"extraction": "extreme"}', "literal_error"),
+    ],
+)
+def test_bad_llm_task_config_fails_loudly(
+    tmp_path: Path, key: str, value: str, message: str
+) -> None:
+    env_file = _filled_example(tmp_path, {**REQUIRED_DUMMIES, key: value})
+
+    with pytest.raises(ValidationError) as exc_info:
+        Settings(_env_file=env_file)
+
+    errors = exc_info.value.errors()
+    assert any(message in e["msg"] or message == e["type"] for e in errors), errors
 
 
 @pytest.mark.skipif(not LOCAL_ENV.exists(), reason="no local .env (expected in CI)")
