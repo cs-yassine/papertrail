@@ -31,9 +31,11 @@ LOCAL_ENV = REPO_ROOT / ".env"
 
 _KEY_LINE = re.compile(r"^([A-Z][A-Z0-9_]*)=(.*)$")
 
-# Dummy values for the fields that have no default. Not real credentials.
+# Dummy values for the fields that have no default. Not real credentials, and
+# deliberately not shaped like any provider's key (no "gsk_" / "AIza" prefix),
+# so secret scanners never flag these fixtures as leaked credentials.
 REQUIRED_DUMMIES = {
-    "GROQ_API_KEY": "gsk_dummy_not_a_real_key",
+    "GROQ_API_KEY": "dummy-groq-key",
     "MODEL_LARGE": "dummy/large",
     "MODEL_SMALL": "dummy/small",
     "MODEL_JUDGE": "dummy/judge",
@@ -118,7 +120,7 @@ def test_blank_model_name_fails_as_missing(tmp_path: Path) -> None:
 
 
 def test_unknown_key_fails_without_echoing_its_value(tmp_path: Path) -> None:
-    secret = "AIza-this-must-never-appear-in-an-error"
+    secret = "dummy-value-that-must-never-appear-in-an-error"
     env_file = _filled_example(tmp_path, dict(REQUIRED_DUMMIES))
     with env_file.open("a", encoding="utf-8") as fh:
         fh.write(f"GOOGLE_API_KEY={secret}\n")
