@@ -299,6 +299,65 @@ result cannot move the line.
   line is weak evidence either way. It is reported as measured, not re-run until it lands on
   one side.
 
+**Result, run 2026-12-07 (`python -m scripts.concepts_check`, after the N=30 ingest):**
+
+| Paper | units | with concepts | without concepts |
+|---|---|---|---|
+| 2206.07682v2 | 3 | 15 | 14 |
+| 2304.15004v2 | 3 | 19 | 21 |
+| 2307.13702v1 | 3 | 15 | 16 |
+| 2402.14897v3 | 3 | 16 | 20 |
+| 2310.03025v2 | 3 | 12 | 12 |
+| **mean** | | **15.40** | **16.60** |
+
+Ratio 0.928 ≥ 0.85, so **under the pre-registered rule concepts do not suppress claims**, and
+they stay folded into extraction (ADR-0012). With concepts gave fewer claims on 3 of 5
+papers; the direction matches the P1 audit, but the size is inside the rule. The
+with-concepts arm made 0 live calls (all served from the ingest's cache). The without arm
+made 15 live calls, 18,979 tokens. Every call was served by `gpt-oss-120b`.
+
+---
+
+### P2 ingest at N=30 — measured 2026-12-07
+
+Two live runs (`make ingest N=10`, then `N=30`), then a third run as the idempotence check.
+
+| Run | written | skipped | live LLM calls | HTTP | embeddings | tokens (in / out / reasoning) |
+|---|---|---|---|---|---|---|
+| N=10 | 10 | 0 | 34 | 0 | 161 | 33,568 / 16,363 / 5,789 |
+| N=30 | 20 | 10 | 66 | 0 | 312 | 69,301 / 31,880 / 11,808 |
+| N=30 again | 0 | 30 | **0** | **0** | **0** | 0 |
+
+(HTTP is 0 because the fetch-only run had already cached every page.)
+
+- **Graph after both N=30 runs (identical):** 30 Paper, 473 Claim (473 active), 473 HAS_CLAIM.
+  Every claim has `extracted_by = openai/gpt-oss-120b`, `extract-v1`, and a 384-dim embedding.
+- **Per paper:** 100 live calls, 151,112 tokens for 30 papers = **3.3 calls and ~5.0K
+  tokens per paper**. That is above the spike's ~3.7K, because the parser now reads whole
+  sections in chunks rather than cutting each at 6,000 characters.
+- **Claims per paper:** mean 15.8 (min 9, max 24). By section: introduction 189, abstract
+  139, conclusion 118, discussion 27. By kind: finding 349, method 61, limitation 38,
+  definition 25.
+- **Failures:** 0 failed papers, 0 abstract-only papers, **0 dropped chunks**. An empty
+  completion raises `EmptyCompletionError` and fails the paper, so none happened. 2 papers
+  (2307.03172v3, 2310.03262v3) made one more call than they have extraction units, which is
+  consistent with one repair each.
+- **Quota:** gpt-oss-120b used about 184K tokens today (audit 14.2K + ingest 151.1K + concepts
+  check 19.0K) with no 429 and no quota stop. So the TPD reset time is **still not
+  observed**, and the clean quota stop is covered only by the unit test, not by a live run.
+- **Kill and resume (on a throwaway Neo4j container, from cache):** the run was killed after
+  13 papers (207 claims). The resumed run skipped those 13, wrote 17 with 0 live calls, and
+  ended at 30 / 473 / 473, the same as the main graph, with 0 duplicate hashes and 0 orphan
+  claims.
+- **List-price equivalent:** not printed by the ingest report. Actual spend: $0.
+
+**100-paper projection from these measurements:** ~5.0K tokens × 100 ≈ **504K tokens on
+gpt-oss-120b alone** (EXTRACTION is pinned, so the other buckets don't help). That is
+≈ **2.5 days of its 200K TPD**, and ≥ 63 min of TPM-paced calls. P3's scale-up should
+expect at least three days of ingest, with resume between them.
+
+---
+
 ## Throughput projections
 
 ### Measured: extraction cost per paper (Phase 0.5 spike, 2026-09-25, n=10)
