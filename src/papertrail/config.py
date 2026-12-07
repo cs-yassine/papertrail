@@ -101,6 +101,24 @@ class Settings(BaseSettings):
     rekey_min_similarity: float = 0.90
     # Pre-registered in docs/costs.md (P3a bars): scripts/ingest.py flags a mean below this.
     extract_v2_min_claims_per_paper: float = 10.0
+    # --- Relation linking (P3; docs/plan-p0-p3.md, ADR-0011; D4 values set by the owner) ---
+    link_candidates_k: int = 5  # candidates per anchor, after filtering
+    link_min_sim: float = 0.70  # raw cosine; below the spike's lowest real contradiction
+    link_overfetch: int = 10  # vector hits fetched per kept candidate (superseded, same paper)
+    link_min_sim_step: float = 0.02  # lever L2 step
+    link_min_sim_ceiling: float = 0.783  # lever L2 never goes above: spike's lowest real pair
+    link_frac_floor: float = 0.8  # pessimistic floor on anchors-with-candidates
+    link_max_projected_days: float = 3.0  # D4: levers fire above this
+    link_quota_utilisation: float = 0.8  # D4: share of each daily bucket linking may use
+    link_l1_candidates_k: int = 3  # lever L1
+    link_l3_corpus: int = 60  # lever L3
+    link_max_failure_rate: float = 0.05  # failed pairs / attempted pairs; above it, abort
+    link_failure_check_after: int = 20  # calls before the running failure rate is enforced
+    link_fallback_warn_share: float = 0.10  # report flags verdicts served by the fallback model
+    link_call_max_input_tokens: int = 12_000  # per anchor call, repairs and fallback included
+    link_call_max_output_tokens: int = 8_000
+    link_call_max_llm_calls: int = 4
+    link_call_max_cost_usd: float = 0.10  # list-price equivalent; real spend is $0
     # scripts/concepts_check.py, pre-registered in docs/costs.md before it ran: concepts
     # suppress claims if mean claims/paper with them < this ratio x without them.
     concepts_check_papers: int = 5
