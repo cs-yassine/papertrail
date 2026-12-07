@@ -42,7 +42,29 @@ Then run `uv run python scripts/spike_metrics.py` and paste its output into the 
 
 ## Verdict
 
-_Not labelled yet. Written by the project owner after labelling._
+_Not written yet: the verdict is the project owner's. So far the only labels are Claude's (next section), not the owner's hand labels._
+
+## Claude's labels — model labels, NOT the owner's (2026-12-07)
+
+At the owner's request, Claude (`claude-opus-5-5`) labelled a set of anchors in `docs/spike-labels-claude.csv`. **These are model labels.** A verdict built on them rests on an LLM grading an LLM pipeline, which is weaker evidence than human labels, and any write-up has to say so. `docs/spike-labels.csv` is still blank, so the owner can label independently and the two sets can be compared.
+
+Procedure, in this order: (1) thresholds committed (above); (2) 12 counterpart and 8 control anchors chosen **from the claim texts alone, before any top-5 list was viewed**, with the expected counterpart written down per anchor; (3) the anchors' 100 rows labelled under a strict rule. CONTRADICTS only if both claims cannot be true as stated; restating another paper's claim, or a hedged doubt, is NEITHER. Each non-NEITHER row carries a one-line note in the `note` column.
+
+`uv run python scripts/spike_metrics.py --labels docs/spike-labels-claude.csv`:
+
+```
+Anchors labelled: 12 counterpart, 8 control (CONTRADICTS 9, NEITHER 84, SUPPORTS 7 rows)
+Recall, one-way (the threshold's definition): 6 of 12 counterpart anchors
+Recall, symmetric union (evidence only): 7 of 12
+Distinct real CONTRADICTS pairs: 6
+Best rank of the counterpart, per one-way hit: rank 1: 1, rank 2: 2, rank 3: 2, rank 5: 1
+Lowest cosine of a CONTRADICTS row: 0.715
+Controls with a CONTRADICTS row: 0 of 8
+```
+
+Against the thresholds, recall (6 of 12) is **below** the ≥ 8 needed and distinct pairs (6) **meet** the ≥ 5. Per pair (counterpart anchors with a one-way hit): `emergence` 3 of 4, `rag_vs_lc` 3 of 4, `faithfulness` **0 of 4**.
+
+**What the faithfulness miss looks like:** only 1 of its 4 anchors has any partner-paper claim in its top-5, and that row is not a contradiction. Wei et al.'s extracted claims are all about CoT *improving performance*; none says CoT explanations are faithful. Turpin et al.'s unfaithfulness claims therefore have nothing on the Wei side to contradict. The paper's interpretability claim is not in the abstract + conclusion the spike extracted from. This points at extraction coverage (which sections are read) as much as at candidate generation. The owner weighs this when choosing between the two NO-GO branches, or decides GO anyway.
 
 ## Extraction prompt (verbatim — this is P2's starting point)
 
