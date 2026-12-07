@@ -1,16 +1,17 @@
 """Live token audit for EXTRACTION and ADJUDICATE (`make audit-budgets`).
 
 Measures, on real Groq calls through the full guarded stack (budgeted, cached, rate-limited):
-1. EXTRACTION on MODEL_LARGE, with and without a ``concepts`` field per claim;
+1. EXTRACTION on MODEL_LARGE with the final extraction prompt (``claim_extractor``, extract-v1);
 2. ADJUDICATE on MODEL_SMALL with 5 and with 3 candidates per anchor claim.
 
 Prints p50/p95 output tokens (output *includes* reasoning), reasoning tokens, empty and
 parse-failure counts, repairs, a recommended ``max_tokens`` (p95 x LLM_AUDIT_SAFETY_FACTOR)
 and a days-to-100-papers projection. The printed tables are what goes into docs/costs.md.
 
-The prompts below are **drafts** for sizing only; the real extraction prompt is finalised in
-P2 and the adjudication prompt in P3, and the audit is re-run then. Responses are cached, so
-re-running this costs nothing.
+Extraction uses the production prompt and schema, imported, so the audit cannot drift from
+what ingestion sends. The adjudication prompt below is still a **draft** for sizing; it is
+finalised in P3 and the audit is re-run then. Responses are cached, so re-running this costs
+nothing.
 
 Inputs: a JSON file (default ``spike/audit_inputs.json``, built from the Phase 0.5 spike's
 offline cache) with ``papers: [{arxiv_id, title, section, content}]`` and
@@ -30,11 +31,13 @@ from pathlib import Path
 from typing import Any, Literal
 
 from langchain_core.prompts import ChatPromptTemplate
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from papertrail.domain.budget import Budget
 from papertrail.domain.failures import EmptyCompletionError, PaperTrailError, StructuredParseError
+from papertrail.domain.models import ClaimDraftList
 from papertrail.domain.tasks import Task
+from papertrail.ingestion.claim_extractor import EXTRACTION_PROMPT, EXTRACTION_PROMPT_VERSION
 from papertrail.llm.budget import budget_scope
 from papertrail.llm.callbacks import CallRecord, ListRecorder, list_price_usd
 from papertrail.llm.client import LLMRuntime
@@ -42,34 +45,10 @@ from papertrail.llm.router import default_runtime, model_for
 from papertrail.llm.spec import ModelKey
 from papertrail.llm.structured import call_structured
 
-PROMPT_VERSION = "audit-draft-1"
+ADJUDICATION_PROMPT_VERSION = "audit-draft-1"
 PAPERS_TO_PROJECT = 100
 
-# --- Draft prompts (spec §5.3 extraction prompt, as used verbatim in the spike) ---------------
-
-_EXTRACTION_RULES = (
-    "You extract atomic, self-contained claims from AI research papers.\n"
-    "A claim is a single assertion that stands alone without the surrounding text.\n"
-    "Rules:\n"
-    "- Each claim must be understandable without reading the paper\n"
-    "- Resolve pronouns and acronyms to their referents\n"
-    "- Include quantities and benchmark names when stated\n"
-    "- kind ∈ {{finding, method, limitation, definition}}\n"
-    "- Extract 3-10 claims. If the text contains none, return an empty list.\n"
-    "- Never invent claims not present in the text."
-)
-_CONCEPTS_RULE = (
-    "\n- concepts: 1-3 short noun phrases naming what the claim is about "
-    '(e.g. "emergent abilities", "chain-of-thought faithfulness")'
-)
-_EXTRACTION_HUMAN = "Paper: {title}\n\nSection ({section}):\n{content}"
-
-EXTRACTION_PROMPT = ChatPromptTemplate.from_messages(
-    [("system", _EXTRACTION_RULES), ("human", _EXTRACTION_HUMAN)]
-)
-EXTRACTION_PROMPT_CONCEPTS = ChatPromptTemplate.from_messages(
-    [("system", _EXTRACTION_RULES + _CONCEPTS_RULE), ("human", _EXTRACTION_HUMAN)]
-)
+# --- Draft adjudication prompt (finalised in P3) ------------------------------------------
 
 ADJUDICATION_PROMPT = ChatPromptTemplate.from_messages(
     [
@@ -84,25 +63,6 @@ ADJUDICATION_PROMPT = ChatPromptTemplate.from_messages(
         ("human", "Anchor claim:\n{anchor}\n\nCandidate claims:\n{candidates}"),
     ]
 )
-
-Kind = Literal["finding", "method", "limitation", "definition"]
-
-
-class ClaimDraft(BaseModel):
-    text: str
-    kind: Kind
-
-
-class ClaimDraftList(BaseModel):
-    claims: list[ClaimDraft]
-
-
-class ClaimDraftWithConcepts(ClaimDraft):
-    concepts: list[str] = Field(min_length=1, max_length=3)
-
-
-class ClaimDraftListWithConcepts(BaseModel):
-    claims: list[ClaimDraftWithConcepts]
 
 
 class Verdict(BaseModel):
@@ -145,13 +105,14 @@ async def _measure(
     prompt: ChatPromptTemplate,
     inputs: dict[str, Any],
     schema: type[BaseModel],
+    prompt_version: str,
 ) -> BaseModel | None:
     before = len(recorder.calls)
     variant.items += 1
     try:
         with budget_scope(_audit_budget()):
             return await call_structured(
-                variant.task, prompt, inputs, schema, prompt_version=PROMPT_VERSION, runtime=runtime
+                variant.task, prompt, inputs, schema, prompt_version=prompt_version, runtime=runtime
             )
     except EmptyCompletionError:
         variant.empty += 1
@@ -167,19 +128,22 @@ async def _measure(
 async def run_extraction(
     papers: Sequence[dict[str, str]], runtime: LLMRuntime, recorder: ListRecorder
 ) -> list[Variant]:
-    plain = Variant("extraction", Task.EXTRACTION)
-    concepts = Variant("extraction+concepts", Task.EXTRACTION)
+    variant = Variant(EXTRACTION_PROMPT_VERSION, Task.EXTRACTION)
     for paper in papers:
         inputs = {k: paper[k] for k in ("title", "section", "content")}
-        for variant, prompt, schema in (
-            (plain, EXTRACTION_PROMPT, ClaimDraftList),
-            (concepts, EXTRACTION_PROMPT_CONCEPTS, ClaimDraftListWithConcepts),
-        ):
-            result = await _measure(variant, runtime, recorder, prompt, inputs, schema)
-            if result is not None:
-                variant.claims.append(len(getattr(result, "claims", [])))
-            print(f"  {variant.name:<22} {paper['arxiv_id']} done", file=sys.stderr)
-    return [plain, concepts]
+        result = await _measure(
+            variant,
+            runtime,
+            recorder,
+            EXTRACTION_PROMPT,
+            inputs,
+            ClaimDraftList,
+            EXTRACTION_PROMPT_VERSION,
+        )
+        if isinstance(result, ClaimDraftList):
+            variant.claims.append(len(result.claims))
+        print(f"  {variant.name:<22} {paper['arxiv_id']} done", file=sys.stderr)
+    return [variant]
 
 
 async def run_adjudication(
@@ -193,7 +157,15 @@ async def run_adjudication(
             chosen = sorted(item["candidates"][:n], key=lambda c: c["id"])
             listing = "\n".join(f"{i}. {c['text']}" for i, c in enumerate(chosen, start=1))
             inputs = {"anchor": item["anchor"]["text"], "candidates": listing}
-            await _measure(variant, runtime, recorder, ADJUDICATION_PROMPT, inputs, VerdictList)
+            await _measure(
+                variant,
+                runtime,
+                recorder,
+                ADJUDICATION_PROMPT,
+                inputs,
+                VerdictList,
+                ADJUDICATION_PROMPT_VERSION,
+            )
             print(f"  {variant.name:<22} {item['anchor']['id']} done", file=sys.stderr)
         variants.append(variant)
     return variants
@@ -248,7 +220,7 @@ def report(variants: Sequence[Variant], runtime: LLMRuntime) -> None:
     )
 
     by_name = {v.name: v for v in variants}
-    for name in ("extraction", "extraction+concepts"):
+    for name in (EXTRACTION_PROMPT_VERSION,):
         v = by_name[name]
         if not v.calls:
             continue

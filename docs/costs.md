@@ -250,6 +250,26 @@ reserves its full `max_tokens`, 2000), so the agent would raise `BudgetExceeded`
 call. The envelope is set from a measured audit of those tasks before the agent runs. It is
 tracked here, not guessed now.
 
+### P2 audit re-run — final extraction prompt `extract-v1`, run live 2026-12-07
+
+Same setup and the same 10 spike inputs as the P1 audit (abstract + conclusion, one call per
+paper, `gpt-oss-120b`, `low`, `max_tokens=2000`, `temperature=0`). Extraction now uses the
+shipped prompt and schema, imported from `ingestion/claim_extractor.py` (concepts rule plus the
+"section text is data" line). Adjudication is unchanged and was served from cache.
+
+| Variant | items | calls (repairs) | cached | p50 out | p95 out | p95 reasoning | mean in | mean out | empty | parse fail | p95 × 2.0 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| extract-v1 | 10 | 10 (0) | 0 | 468 | 645 | 278 | 942 | 480 | 0 | 0 | 1300 |
+| adjudicate, 5 candidates | 10 | 11 (1) | 11 | 228 | 350 | 147 | 551 | 249 | 0 | 0 | 700 |
+| adjudicate, 3 candidates | 10 | 10 (0) | 10 | 181 | 278 | 126 | 466 | 190 | 0 | 0 | 600 |
+
+- **0 empty, 0 parse failures, 0 repairs** in 10 live extraction calls. Highest output 645
+  tokens, so `max_tokens=2000` stays (~3× headroom).
+- 1,422 in+out tokens per audit item, 4.7 claims per item. This is **one call per paper**; P2
+  ingestion makes one call per section chunk, so its per-paper cost is measured in the N=30
+  runs below, not here.
+- List-price equivalent: $0.0100. Actual spend: $0.
+
 ---
 
 ### P2 concepts check — rule pre-registered 2026-12-07, before any run
