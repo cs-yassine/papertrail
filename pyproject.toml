@@ -18,6 +18,11 @@ dependencies = [
     "aiosqlite>=0.20,<1",
     "langchain-core>=1.0,<2",
     "langchain-groq>=1.0,<2",
+    "httpx>=0.28.1",
+    "beautifulsoup4>=4.15.0",
+    "langchain-text-splitters>=1.2.0",
+    "langchain-huggingface>=1.2.2",
+    "sentence-transformers>=6.3.0",
 ]
 
 [dependency-groups]
