@@ -383,6 +383,27 @@ the D4 values in session on 2026-12-07.
 
 ---
 
+### First live quota stop — 2026-12-07, `make audit-budgets` on extract-v2
+
+gpt-oss-120b had used about 197K tokens in the rolling day: the P2 audit (14.2K), the N=10 and
+N=30 ingests (151.1K), the concepts check (19.0K), and 9 extract-v2 audit calls (about 12K). The
+local limiter then refused the 10th audit call **before sending it**: `QuotaExhaustedError: TPD
+200000 would be exceeded`. The script recorded it as a failed item and finished its report.
+Nothing crashed, nothing was retried, and no 429 was received (the server still showed 981
+requests and a fresh TPM window).
+
+- **This is the first live test of the clean stop, and it passed.**
+- The printed "resets at 2026-12-08 13:55 UTC" is the **local** limiter's rolling-24h estimate:
+  the time the day's oldest recorded call leaves the window, from which capacity frees
+  gradually. It is **not** a reset time reported by Groq.
+- **Groq's own TPD reset behaviour is still not observed**, because the local limiter stops
+  short of the server limit by design. It would show only if the server ever 429s first.
+- extract-v2 audit on 9 of 10 items: p95 output 648 tokens, 0 empty, 0 parse failures. That is
+  in line with v1 (p95 645), so `max_tokens=2000` stays. The 10th item is measured when the
+  window frees.
+
+---
+
 ## Throughput projections
 
 ### Measured: extraction cost per paper (Phase 0.5 spike, 2026-09-25, n=10)
