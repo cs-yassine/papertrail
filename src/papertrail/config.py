@@ -78,6 +78,27 @@ class Settings(BaseSettings):
     sqlite_path: Path = Path("var/papertrail.sqlite")
     checkpoint_path: Path = Path("var/checkpoints.sqlite")
 
+    # --- Ingestion (P2) ---
+    ingest_manifest_path: Path = Path("data/corpus_manifest.jsonl")
+    ingest_raw_dir: Path = Path("var/raw")  # fetched pages; gitignored, never committed
+    ingest_embed_cache_dir: Path = Path("var/embed_cache")
+    arxiv_min_interval_s: float = 3.0  # arXiv API terms: at least 3 s between requests
+    ingest_http_timeout_s: float = 30.0
+    # Sections longer than this are split, not truncated. The spike capped at 6000 chars,
+    # which kept one extraction call well inside the 8K TPM window.
+    ingest_section_chunk_chars: int = Field(default=6_000, gt=0)
+    ingest_max_chunks_per_section: int = Field(default=4, ge=1)  # beyond it: counted as dropped
+    ingest_min_section_chars: int = 200  # shorter "sections" are headings or stubs, not text
+    # Per-paper budget: abstract + up to 4 chunks each of introduction and conclusion is 9
+    # calls; each may need one repair. Output reserves max_tokens per call (ADR-0010).
+    ingest_paper_max_input_tokens: int = 60_000
+    ingest_paper_max_output_tokens: int = 48_000
+    ingest_paper_max_llm_calls: int = 20
+    ingest_paper_max_cost_usd: float = 1.0  # list-price equivalent; real spend is $0
+    # scripts/rekey_gold.py: a superseded claim maps to its most similar new claim at or
+    # above this cosine; below it the gold item needs hand repair.
+    rekey_min_similarity: float = 0.90
+
     # --- Retrieval ---
     retrieval_k: int = 8
     retrieval_overfetch: int = 4
