@@ -252,6 +252,33 @@ tracked here, not guessed now.
 
 ---
 
+### P2 concepts check — rule pre-registered 2026-12-07, before any run
+
+ADR-0012 keeps concepts folded into extraction but flags that they may suppress claims (5.6 →
+4.5 claims per paper in the P1 audit, n=10, one call per paper). P2 re-tests this on its real
+per-section design. **The rule is fixed here and committed before the check runs**, so the
+result cannot move the line.
+
+- **Papers:** the first 5 of `data/corpus_manifest.jsonl` (the anchors 2206.07682v2,
+  2304.15004v2, 2307.13702v1, 2402.14897v3, 2310.03025v2).
+- **Inputs:** the same cached sections and chunks for both arms. The model is gpt-oss-120b,
+  `reasoning_effort=low`, `temperature=0`, the same `max_tokens`.
+- **Arms:**
+  - *with concepts* is the shipped prompt `extract-v1`, reused from the N=30 run's cache
+    (no extra calls);
+  - *without concepts* is the same prompt and schema minus the concepts rule and field
+    (`extract-v1-noconcepts`).
+- **Metric:** mean claims per paper, counted after per-paper de-duplication by content hash,
+  in each arm.
+- **Rule:** concepts **suppress claims** if the with-concepts mean is **more than 15% lower**
+  than the without-concepts mean, i.e. `with < 0.85 × without`.
+  - If they suppress claims: stop before scaling and post a question, since ADR-0012 may need
+    revisiting.
+  - If not: concepts stay folded in.
+- **Caveat stated in advance:** n=5 papers with a nondeterministic model. A result near the
+  line is weak evidence either way. It is reported as measured, not re-run until it lands on
+  one side.
+
 ## Throughput projections
 
 ### Measured: extraction cost per paper (Phase 0.5 spike, 2026-09-25, n=10)
