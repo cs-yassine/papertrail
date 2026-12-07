@@ -42,7 +42,7 @@ Then run `uv run python scripts/spike_metrics.py` and paste its output into the 
 
 ## Verdict
 
-_Not written yet: the verdict is the project owner's. So far the only labels are Claude's (next section), not the owner's hand labels._
+**Round 1 — NO-GO, fix extraction.** Decided by the project owner on 2026-12-07, on Claude's labels (next section), not hand labels. Recall was 6 of 12 against the ≥ 8 threshold (distinct pairs 6 met the ≥ 5). The owner read the miss as an extraction-coverage problem: the faithfulness pair found 0 of 4 because the abstract + conclusion of Wei et al. yields no faithfulness claim to contradict. The fix tested in round 2 is the section coverage P2 already plans (abstract, introduction, conclusion, one extraction call per section), applied to **all** papers, with the same thresholds and metric definitions.
 
 ## Claude's labels — model labels, NOT the owner's (2026-12-07)
 
