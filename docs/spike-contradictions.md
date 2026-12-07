@@ -47,7 +47,15 @@ Then run `uv run python scripts/spike_metrics.py` and paste its output into the 
 
 **Round 2 — NO-GO, fix faithfulness.** Decided by the project owner on 2026-12-07, on Claude's labels. Both thresholds were met at the minimum, but `faithfulness` stayed at 0 of 4. Wei et al.'s full text was then checked: its only faithfulness statement (Section 2, "an interpretable window" into model behaviour) is hedged in the same sentence, and its Discussion leaves whether the model is "actually reasoning" as an open question. Under the labelling rule, Wei vs Turpin cannot be a CONTRADICTS pair at any section coverage. The owner chose to swap the faithfulness pair to Lanham et al. (2307.13702) vs Bentham et al. (2402.14897, *Chain-of-Thought Unfaithfulness as Disguised Accuracy*), whose abstracts disagree about Lanham's faithfulness metric. Wei and Turpin stay as same-topic distractors. Thresholds, metric definitions, section coverage and the labelling rule are unchanged.
 
-**Round 3 — awaiting the owner's verdict.** On Claude's labels, round 3 meets both thresholds at the minimum and `faithfulness` is 0 of 4 again (see the round 3 section).
+**Round 3 — GO, with the faithfulness gap documented.** Decided by the project owner on 2026-12-07, on Claude's labels (round 3 section), not hand labels. Both thresholds are met at the minimum: recall 8 of 12 (≥ 8) and 10 distinct pairs (≥ 5), with 0 of 8 controls showing a CONTRADICTS row. Claim-level CONTRADICTS edges with top-5 embedding candidates work for `emergence` (4 of 4) and `rag_vs_lc` (4 of 4). Phase 2 proceeds on this design: abstract, introduction and conclusion, one extraction call per section; the labelling rule is unchanged.
+
+**The gap, carried forward as a known limitation:**
+
+- **CoT faithfulness yields no CONTRADICTS edges.** 0 of 4 in all three rounds, across two pairs. With Wei vs Turpin, Wei never asserts faithfulness. With Lanham vs Bentham, retrieval finds the counterpart claims, but the disagreement is hedged or methodological, which the rule labels NEITHER. Questions about this topic should not expect conflict surfacing; the gold set's conflict items must come from the other topics, or count as known misses.
+- **The margin is zero.** One judgement-call row (`2304.15004v2::12` vs `2206.07682v2::12`) decides 8 vs 7.
+- **The evidence is model labels.** Hand labels on `docs/spike-labels.csv` remain open and would strengthen or overturn this.
+- **`rag_vs_lc` has no distractors**, so its recall is optimistic (see the D2 note).
+- These belong in the README's limitations section when it is written. A separate edge type for methodological challenges was considered and not adopted.
 
 ## Round 1 — Claude's labels, model labels, NOT the owner's (2026-12-07)
 
