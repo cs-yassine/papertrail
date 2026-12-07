@@ -99,6 +99,10 @@ class Settings(BaseSettings):
     # scripts/rekey_gold.py: a superseded claim maps to its most similar new claim at or
     # above this cosine; below it the gold item needs hand repair.
     rekey_min_similarity: float = 0.90
+    # scripts/concepts_check.py, pre-registered in docs/costs.md before it ran: concepts
+    # suppress claims if mean claims/paper with them < this ratio x without them.
+    concepts_check_papers: int = 5
+    concepts_check_min_ratio: float = 0.85
 
     # --- Retrieval ---
     retrieval_k: int = 8
