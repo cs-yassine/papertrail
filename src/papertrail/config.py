@@ -84,6 +84,7 @@ class Settings(BaseSettings):
     ingest_embed_cache_dir: Path = Path("var/embed_cache")
     arxiv_min_interval_s: float = 3.0  # arXiv API terms: at least 3 s between requests
     ingest_http_timeout_s: float = 30.0
+    ingest_min_html_chars: int = 2_000  # a shorter 200 is an error or redirect page, not a paper
     # Sections longer than this are split, not truncated. The spike capped at 6000 chars,
     # which kept one extraction call well inside the 8K TPM window.
     ingest_section_chunk_chars: int = Field(default=6_000, gt=0)
