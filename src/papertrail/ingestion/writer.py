@@ -79,17 +79,17 @@ RETURN count(cl) AS superseded
 # Claims are counted by their own arxiv_id property and edges separately, so a claim node
 # written without its HAS_CLAIM edge (or an edge to a foreign claim) shows up as a mismatch.
 _PAPER_COUNTS = """
-CALL {
+CALL () {
   MATCH (cl:Claim {arxiv_id: $arxiv_id})
   RETURN count(cl) AS claims,
          count(CASE WHEN cl.status = $active AND cl.extraction_prompt_version = $version
                     THEN 1 END) AS active
 }
-CALL {
+CALL () {
   MATCH (:Paper {arxiv_id: $arxiv_id})-[r:HAS_CLAIM]->(:Claim)
   RETURN count(r) AS has_claim
 }
-CALL {
+CALL () {
   MATCH (q:Paper)-[:HAS_CLAIM]->(:Claim {arxiv_id: $arxiv_id})
   WHERE q.arxiv_id <> $arxiv_id
   RETURN count(q) AS misowned
@@ -97,10 +97,10 @@ CALL {
 RETURN claims, active, has_claim, misowned
 """
 _GRAPH_COUNTS = """
-CALL { MATCH (p:Paper) RETURN count(p) AS papers }
-CALL { MATCH (c:Claim) RETURN count(c) AS claims }
-CALL { MATCH (c:Claim {status: $active}) RETURN count(c) AS active_claims }
-CALL { MATCH ()-[r:HAS_CLAIM]->() RETURN count(r) AS has_claim }
+CALL () { MATCH (p:Paper) RETURN count(p) AS papers }
+CALL () { MATCH (c:Claim) RETURN count(c) AS claims }
+CALL () { MATCH (c:Claim {status: $active}) RETURN count(c) AS active_claims }
+CALL () { MATCH ()-[r:HAS_CLAIM]->() RETURN count(r) AS has_claim }
 RETURN papers, claims, active_claims, has_claim
 """
 
