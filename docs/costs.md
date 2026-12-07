@@ -358,6 +358,31 @@ expect at least three days of ingest, with resume between them.
 
 ---
 
+### P3a bars — pre-registered 2026-12-07, before any extract-v2 or adjudication run
+
+Fixed here and committed before the runs they judge, so no result can move them. The owner set
+the D4 values in session on 2026-12-07.
+
+- **extract-v2 yield floor:** mean claims per paper over the 30 manifest papers, after v2
+  re-extraction, must be **≥ 10** (`EXTRACT_V2_MIN_CLAIMS_PER_PAPER`; v1 measured 15.8). Below
+  it, stop and ask the owner before anything else runs.
+- **extract-v2 quality (owner review):** 10 claims sampled with
+  `scripts/sample_claims.py --n 10 --seed 1`. Pass = **at most 1 of 10** has a cited-work
+  error (a claim the paper attributes to other work) or a dropped-hedge error. Otherwise,
+  `extract-v3` comes before scaling to 100 papers.
+- **Adjudicator precision (owner review):** 5 CONTRADICTS and 3 SUPPORTS pairs from the N=30
+  link. Pass = **at least 4 of 5** CONTRADICTS correct under the spike's rule ("both cannot be
+  true as stated"). Otherwise, fix `adjudicate-v1` before scaling. The 3 SUPPORTS are
+  reported as-is.
+- **Linking-cost trigger (D4, the owner's values):** levers fire if the projected linking time
+  is above **`LINK_MAX_PROJECTED_DAYS=3`** days, assuming **`LINK_QUOTA_UTILISATION=0.8`** of
+  each usable daily bucket.
+- **L2 ceiling:** starts at **0.783**, the lowest cosine of a CONTRADICTS row in spike round 3
+  (Claude's labels). If the N=30 link finds a real CONTRADICTS pair below it, the ceiling
+  moves down to that cosine before levers are applied at 100 papers.
+
+---
+
 ## Throughput projections
 
 ### Measured: extraction cost per paper (Phase 0.5 spike, 2026-09-25, n=10)
