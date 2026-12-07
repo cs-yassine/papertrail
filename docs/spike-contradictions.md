@@ -11,9 +11,10 @@
 | [2206.04615v3](https://arxiv.org/abs/2206.04615v3) | Beyond the Imitation Game: Quantifying and extrapolating the capabilities of language models | emergent_abilities | no (distractor) | abstract, introduction, conclusion |
 | [2203.15556v1](https://arxiv.org/abs/2203.15556v1) | Training Compute-Optimal Large Language Models | emergent_abilities | no (distractor) | abstract, introduction, conclusion |
 | [2001.08361v1](https://arxiv.org/abs/2001.08361v1) | Scaling Laws for Neural Language Models | emergent_abilities | no (distractor) | abstract, introduction |
-| [2201.11903v6](https://arxiv.org/abs/2201.11903v6) | Chain-of-Thought Prompting Elicits Reasoning in Large Language Models | cot_faithfulness | yes (faithfulness) | abstract, introduction, conclusion |
-| [2305.04388v2](https://arxiv.org/abs/2305.04388v2) | Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting | cot_faithfulness | yes (faithfulness) | abstract, introduction, conclusion |
-| [2307.13702v1](https://arxiv.org/abs/2307.13702v1) | Measuring Faithfulness in Chain-of-Thought Reasoning | cot_faithfulness | no (distractor) | abstract, introduction, conclusion |
+| [2201.11903v6](https://arxiv.org/abs/2201.11903v6) | Chain-of-Thought Prompting Elicits Reasoning in Large Language Models | cot_faithfulness | no (distractor) | abstract, introduction, conclusion |
+| [2305.04388v2](https://arxiv.org/abs/2305.04388v2) | Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting | cot_faithfulness | no (distractor) | abstract, introduction, conclusion |
+| [2307.13702v1](https://arxiv.org/abs/2307.13702v1) | Measuring Faithfulness in Chain-of-Thought Reasoning | cot_faithfulness | yes (faithfulness) | abstract, introduction, conclusion |
+| [2402.14897v3](https://arxiv.org/abs/2402.14897v3) | Chain-of-Thought Unfaithfulness as Disguised Accuracy | cot_faithfulness | yes (faithfulness) | abstract, introduction, conclusion |
 | [2205.11916v4](https://arxiv.org/abs/2205.11916v4) | Large Language Models are Zero-Shot Reasoners | cot_faithfulness | no (distractor) | abstract, introduction, conclusion |
 | [2203.11171v4](https://arxiv.org/abs/2203.11171v4) | Self-Consistency Improves Chain of Thought Reasoning in Language Models | cot_faithfulness | no (distractor) | abstract, introduction, conclusion |
 | [2310.03025v2](https://arxiv.org/abs/2310.03025v2) | Retrieval meets Long Context Large Language Models | rag_long_context | yes (rag_vs_lc) | abstract, introduction, conclusion |
@@ -33,7 +34,7 @@ Recall is scored **one-way**: the real counterpart is in the anchor's *own* top-
 
 ## How to label
 
-`docs/spike-labels.csv` has one row per (claim, top-5 neighbour): 1035 rows. Fill in two columns and nothing else:
+`docs/spike-labels.csv` has one row per (claim, top-5 neighbour): 1140 rows. Fill in two columns and nothing else:
 
 - `role`, on all five rows of each claim you pick as an anchor: `counterpart` (~12, where you expect an opposing claim in the partner paper) or `control` (~8, where you expect none). Leave every other claim's rows blank.
 - `label`, on each anchor row: `CONTRADICTS`, `SUPPORTS` or `NEITHER`.
@@ -44,7 +45,9 @@ Then run `uv run python scripts/spike_metrics.py` and paste its output into the 
 
 **Round 1 — NO-GO, fix extraction.** Decided by the project owner on 2026-12-07, on Claude's labels (next section), not hand labels. Recall was 6 of 12 against the ≥ 8 threshold (distinct pairs 6 met the ≥ 5). The owner read the miss as an extraction-coverage problem: the faithfulness pair found 0 of 4 because the abstract + conclusion of Wei et al. yields no faithfulness claim to contradict. The fix tested in round 2 is the section coverage P2 already plans (abstract, introduction, conclusion, one extraction call per section), applied to **all** papers, with the same thresholds and metric definitions.
 
-**Round 2 — awaiting the owner's verdict.** On Claude's labels, round 2 meets both thresholds at the minimum (see the round 2 section for the caveats).
+**Round 2 — NO-GO, fix faithfulness.** Decided by the project owner on 2026-12-07, on Claude's labels. Both thresholds were met at the minimum, but `faithfulness` stayed at 0 of 4. Wei et al.'s full text was then checked: its only faithfulness statement (Section 2, "an interpretable window" into model behaviour) is hedged in the same sentence, and its Discussion leaves whether the model is "actually reasoning" as an open question. Under the labelling rule, Wei vs Turpin cannot be a CONTRADICTS pair at any section coverage. The owner chose to swap the faithfulness pair to Lanham et al. (2307.13702) vs Bentham et al. (2402.14897, *Chain-of-Thought Unfaithfulness as Disguised Accuracy*), whose abstracts disagree about Lanham's faithfulness metric. Wei and Turpin stay as same-topic distractors. Thresholds, metric definitions, section coverage and the labelling rule are unchanged.
+
+**Round 3 — awaiting the owner's verdict.** On Claude's labels, round 3 meets both thresholds at the minimum and `faithfulness` is 0 of 4 again (see the round 3 section).
 
 ## Round 1 — Claude's labels, model labels, NOT the owner's (2026-12-07)
 
@@ -94,6 +97,33 @@ Per pair (counterpart anchors with a one-way hit): `emergence` **4 of 4**, `rag_
 2. **The fix did not fix what it targeted.** Wider sections lifted `emergence` (3→4 of 4) and `rag_vs_lc` (3→4 of 4), but `faithfulness` stays at 0 of 4. Even with the introduction, Wei et al.'s extracted claims are all about CoT *performance*; no claim says CoT explanations are faithful. The disagreement between the two papers lives in Wei et al.'s body text, not in its abstract, introduction or conclusion, so this section coverage cannot produce the edge. Turpin et al.'s unfaithfulness claims do find *supporting* neighbours in Lanham et al.
 3. **Model labels.** Everything here is an LLM grading an LLM pipeline. Hand labels by the owner on `docs/spike-labels.csv` would be stronger evidence and would also show how far Claude's labels can be trusted.
 
+## Round 3 — Claude's labels, model labels, NOT the owner's (2026-12-07)
+
+Round 3 adds one paper (Bentham et al., 3 extraction calls) and makes Lanham vs Bentham the `faithfulness` pair. Every other extraction is a cache hit, so the other papers' claim IDs and texts are identical to round 2. The 8 `emergence` and `rag_vs_lc` counterpart anchors and the 8 controls are carried over, and none of their top-5 lists changed, so their round-2 labels are reused as they are. The 4 new `faithfulness` anchors (Lanham ::4, ::17; Bentham ::5, ::18) were chosen from the two papers' claim texts before any top-5 list was viewed (`spike/claude_anchors_round3.json`, gitignored). Labels: `docs/spike-labels-claude-round3.csv`, same rule as rounds 1 and 2.
+
+`uv run python scripts/spike_metrics.py --labels docs/spike-labels-claude-round3.csv`:
+
+```
+Anchors labelled: 12 counterpart, 8 control (CONTRADICTS 13, NEITHER 84, SUPPORTS 3 rows)
+Recall, one-way (the threshold's definition): 8 of 12 counterpart anchors
+Recall, symmetric union (evidence only): 8 of 12
+Distinct real CONTRADICTS pairs: 10
+Best rank of the counterpart, per one-way hit: rank 1: 2, rank 2: 5, rank 3: 1
+Lowest cosine of a CONTRADICTS row: 0.783
+Controls with a CONTRADICTS row: 0 of 8
+```
+
+Per pair: `emergence` **4 of 4**, `rag_vs_lc` **4 of 4**, `faithfulness` **0 of 4**. The same zero-margin caveat as round 2 applies (one judgement-call row decides 8 vs 7).
+
+**Retrieval worked; the labelling rule is what fails.** Every new faithfulness anchor finds the other paper's matching claim in its top-5: Bentham ::18 has five Lanham claims as its five neighbours, and Lanham ::4 ranks Bentham ::18 second. The rows are NEITHER because the disagreement is stated in hedged, statistical language that the rule ("both cannot be true as stated") does not count:
+
+- Lanham ::4 "larger models *tend to* produce less faithful reasoning" vs Bentham ::18 "higher accuracy does *not automatically* mean less faithful": both can hold.
+- Lanham ::9 "smaller models *often* more faithful" vs Bentham ::18: both can hold.
+- Bentham ::5 "the correlation *calls into question* the metric's validity" vs Lanham ::19 (introduces the metrics): a hedged doubt.
+- Bentham ::10 (Lanham ::4's third neighbour) restates Lanham's finding, which the rule labels NEITHER.
+
+Across three rounds and two faithfulness pairs, this topic has produced no claim pair that meets the strict rule. Its literature disputes *methods and measurements* rather than making opposite flat assertions. A looser rule or a separate edge type for methodological challenges would change the schema and the definition of a contradiction. That is an owner decision, and deciding it after seeing these labels makes it post hoc.
+
 ## Extraction prompt (verbatim — this is P2's starting point)
 
 System message (spec §5.3, literal single-brace form for direct API use):
@@ -118,17 +148,17 @@ Round 2 follows spec §5.3's one-call-per-section design for the sections P2 pla
 
 ## HEADLINE RESULT
 
-For each known-contradicting pair: does a claim from paper A appear in paper B's *own* top-5 neighbours, and vice versa? Each claim's top-5 was computed against **all 207 claims from all 12 papers**, not just the pair partner — so the two directions are not guaranteed symmetric.
+For each known-contradicting pair: does a claim from paper A appear in paper B's *own* top-5 neighbours, and vice versa? Each claim's top-5 was computed against **all 228 claims from all 13 papers**, not just the pair partner — so the two directions are not guaranteed symmetric.
 
 ### `emergence`: Emergent Abilities of Large Language Models ↔ Are Emergent Abilities of Large Language Models a Mirage?
 
 - **A→B**: `2206.07682v2::8` finds `2304.15004v2::7` in its own top-5, at **rank 1**, score **0.962**.
 - **B→A**: `2304.15004v2::7` finds `2206.07682v2::8` in its own top-5, at **rank 1**, score **0.962**.
 
-### `faithfulness`: Chain-of-Thought Prompting Elicits Reasoning in Large Language Models ↔ Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting
+### `faithfulness`: Measuring Faithfulness in Chain-of-Thought Reasoning ↔ Chain-of-Thought Unfaithfulness as Disguised Accuracy
 
-- **A→B**: `2201.11903v6::8` finds `2305.04388v2::14` in its own top-5, at **rank 5**, score **0.880**.
-- **B→A**: `2305.04388v2::14` finds `2201.11903v6::2` in its own top-5, at **rank 3**, score **0.892**.
+- **A→B**: `2307.13702v1::19` finds `2402.14897v3::5` in its own top-5, at **rank 3**, score **0.846**.
+- **B→A**: `2402.14897v3::5` finds `2307.13702v1::19` in its own top-5, at **rank 1**, score **0.846**.
 
 ### `rag_vs_lc`: Retrieval meets Long Context Large Language Models ↔ Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach
 
@@ -137,17 +167,17 @@ For each known-contradicting pair: does a claim from paper A appear in paper B's
 
 ## Similarity score distribution
 
-Across all 1035 cross-paper top-5 entries (207 claims × up to 5 neighbours each, other-paper only):
+Across all 1140 cross-paper top-5 entries (228 claims × up to 5 neighbours each, other-paper only):
 
 | min | median | mean | p90 | max |
 |---|---|---|---|---|
-| 0.587 | 0.778 | 0.778 | 0.871 | 0.962 |
+| 0.587 | 0.776 | 0.776 | 0.864 | 0.962 |
 
 For reference, `LINK_MIN_SIM_CEILING` (the lowest cosine at which a real contradiction appeared) should be set once the pairs below are hand-labelled — **not** from this distribution alone, since this is the distribution of *all* top-5 entries, most of which are same-topic-but-not-contradicting.
 
 ## Token usage (real data for the P1 audit)
 
-Totals across all 35 extraction calls: **29551 input, 14118 output (6232 of that reasoning), 43669 total tokens.** Empty completions: **0** (none) — gpt-oss-120b at `reasoning_effort=low`, `max_completion_tokens=2000`.
+Totals across all 38 extraction calls: **31978 input, 15789 output (6942 of that reasoning), 47767 total tokens.** Empty completions: **0** (none) — gpt-oss-120b at `reasoning_effort=low`, `max_completion_tokens=2000`.
 
 | ArXiv ID | section | prompt | completion | reasoning | finish_reason | claims |
 |---|---|---|---|---|---|---|
@@ -174,6 +204,9 @@ Totals across all 35 extraction calls: **29551 input, 14118 output (6232 of that
 | 2307.13702v1 | abstract | 466 | 408 | 205 | stop | 6 |
 | 2307.13702v1 | introduction | 1331 | 646 | 324 | stop | 8 |
 | 2307.13702v1 | conclusion | 423 | 355 | 187 | stop | 6 |
+| 2402.14897v3 | abstract | 510 | 500 | 248 | stop | 6 |
+| 2402.14897v3 | introduction | 1178 | 593 | 205 | stop | 8 |
+| 2402.14897v3 | conclusion | 739 | 578 | 257 | stop | 7 |
 | 2205.11916v4 | abstract | 650 | 510 | 188 | stop | 6 |
 | 2205.11916v4 | introduction | 1549 | 553 | 207 | stop | 7 |
 | 2205.11916v4 | conclusion | 367 | 327 | 171 | stop | 4 |
@@ -187,7 +220,7 @@ Totals across all 35 extraction calls: **29551 input, 14118 output (6232 of that
 | 2407.16833v2 | introduction | 953 | 501 | 221 | stop | 8 |
 | 2407.16833v2 | conclusion | 1994 | 315 | 133 | stop | 5 |
 
-**Caveat this is not yet a P1-quality audit:** 35 calls, one model (`gpt-oss-120b`), one `reasoning_effort` (`low`), one prompt version. Sections are capped at 6,000 characters, so long introductions are truncated; P2's real parser decides its own limits.
+**Caveat this is not yet a P1-quality audit:** 38 calls, one model (`gpt-oss-120b`), one `reasoning_effort` (`low`), one prompt version. Sections are capped at 6,000 characters, so long introductions are truncated; P2's real parser decides its own limits.
 
 ## All claims and their top-5 cross-paper neighbours
 
@@ -471,11 +504,11 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
+|  | `2402.14897v3::2`: The authors replicated the scaling experiments using three different families of models an | 0.750 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2307.13702v1::1`: It is unclear whether the stated Chain-of-Thought reasoning is a faithful explanation of t | 0.734 | Measuring Faithfulness in Chain-of-Thoug |
 |  | `2305.04388v2::17`: Both Claude 1.0 and GPT-3.5 exhibit systematic unfaithfulness under chain-of-thought promp | 0.733 | Language Models Don't Always Say What Th |
 |  | `2205.11916v4::8`: Zero-shot-CoT raises MultiArith accuracy from 17.7% to 78.7% when evaluated with the large | 0.728 | Large Language Models are Zero-Shot Reas |
 |  | `2203.15556v1::6`: Kaplan et al. (2020) demonstrated a power‑law relationship between the number of parameter | 0.725 | Training Compute-Optimal Large Language  |
-|  | `2205.11916v4::2`: Zero‑shot‑CoT raises accuracy on the MultiArith benchmark from 17.7% to 78.7% when using t | 0.725 | Large Language Models are Zero-Shot Reas |
 
 **`2304.15004v2::12`** [finding]: A meta‑analysis of published benchmarks shows that emergent abilities only appear for specific metrics and disappear when the metric is changed, indicating the phenomenon is metric‑dependent rather than intrinsic to model families
 
@@ -502,10 +535,10 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
 |  | `2307.13702v1::0`: Large language models perform better when they produce step-by-step Chain-of-Thought reaso | 0.803 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2402.14897v3::1`: Within a single family of proprietary models, large language models exhibit a scaling-then | 0.797 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2203.15556v1::7`: Large language models should not be trained to their lowest possible loss in order to be c | 0.796 | Training Compute-Optimal Large Language  |
 |  | `2001.08361v1::8`: Language modeling loss follows precise power-law scaling with training time, context lengt | 0.793 | Scaling Laws for Neural Language Models |
 |  | `2307.13702v1::14`: The authors investigate the faithfulness of reasoning samples produced by large language m | 0.793 | Measuring Faithfulness in Chain-of-Thoug |
-| ⚠ | `2206.07682v2::0`: Scaling up language models predictably improves performance and sample efficiency on a wid | 0.791 | Emergent Abilities of Large Language Mod |
 
 **`2304.15004v2::15`** [limitation]: Emergent abilities claims may be confounded by a failure to control for multiple comparisons
 
@@ -614,10 +647,10 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
 |  | `2206.07682v2::0`: Scaling up language models predictably improves performance and sample efficiency on a wid | 0.826 | Emergent Abilities of Large Language Mod |
+|  | `2402.14897v3::1`: Within a single family of proprietary models, large language models exhibit a scaling-then | 0.802 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2203.15556v1::14`: Most large language models have been trained on approximately 300 billion tokens regardles | 0.787 | Training Compute-Optimal Large Language  |
 |  | `2206.07682v2::4`: Increasing the scale of language models (e.g., training compute, model parameters) leads t | 0.786 | Emergent Abilities of Large Language Mod |
 |  | `2206.07682v2::3`: The existence of emergent abilities implies that additional scaling could further expand t | 0.785 | Emergent Abilities of Large Language Mod |
-|  | `2201.11903v6::4`: Scaling up language model size improves overall performance and sample efficiency but is i | 0.773 | Chain-of-Thought Prompting Elicits Reaso |
 
 **`2206.04615v3::8`** [finding]: Large language models demonstrate nascent abilities in writing computer code, playing chess, diagnosing medical conditions, and translating between languages, though they are currently less capable at all of these tasks than human beings with modest domain knowledge.
 
@@ -656,8 +689,8 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |  | `2001.08361v1::9`: Model performance depends most strongly on scale (number of parameters, dataset size, comp | 0.785 | Scaling Laws for Neural Language Models |
 |  | `2001.08361v1::6`: Larger models are significantly more sample-efficient than smaller models | 0.773 | Scaling Laws for Neural Language Models |
 |  | `2001.08361v1::4`: Simple equations govern the dependence of training speed on model size | 0.761 | Scaling Laws for Neural Language Models |
+|  | `2402.14897v3::1`: Within a single family of proprietary models, large language models exhibit a scaling-then | 0.750 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2001.08361v1::7`: Compute-efficient training involves training very large models on a relatively modest amou | 0.742 | Scaling Laws for Neural Language Models |
-|  | `2203.15556v1::8`: This work finds that, for a fixed FLOP budget, model size and the number of training token | 0.740 | Training Compute-Optimal Large Language  |
 
 **`2206.04615v3::12`** [limitation]: Current language‑modeling benchmarks have a restricted scope, limiting their ability to understand model behavior and predict future behavior.
 
@@ -737,9 +770,9 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |---|---|---|---|
 |  | `2001.08361v1::8`: Language modeling loss follows precise power-law scaling with training time, context lengt | 0.829 | Scaling Laws for Neural Language Models |
 |  | `2206.07682v2::10`: Emergent abilities of language models show meaningful performance only after reaching a ce | 0.793 | Emergent Abilities of Large Language Mod |
+|  | `2402.14897v3::1`: Within a single family of proprietary models, large language models exhibit a scaling-then | 0.783 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2001.08361v1::0`: Cross-entropy loss scales as a power-law with model size, dataset size, and the amount of  | 0.782 | Scaling Laws for Neural Language Models |
 |  | `2304.15004v2::14`: Proper controls are critical when making claims about capabilities of large language model | 0.782 | Are Emergent Abilities of Large Language |
-|  | `2205.11916v4::12`: The reasoning performance of chain‑of‑thought prompting improves with model size, followin | 0.780 | Large Language Models are Zero-Shot Reas |
 
 **`2203.15556v1::7`** [finding]: Large language models should not be trained to their lowest possible loss in order to be compute‑optimal
 
@@ -816,10 +849,10 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
 |  | `2206.04615v3::7`: Researchers have scaled language models to more than one trillion parameters. | 0.787 | Beyond the Imitation Game: Quantifying a |
+|  | `2402.14897v3::1`: Within a single family of proprietary models, large language models exhibit a scaling-then | 0.719 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2206.07682v2::0`: Scaling up language models predictably improves performance and sample efficiency on a wid | 0.717 | Emergent Abilities of Large Language Mod |
 |  | `2307.13702v1::6`: We find great variation in how much large language models use chain-of-thought reasoning o | 0.715 | Measuring Faithfulness in Chain-of-Thoug |
 |  | `2206.07682v2::4`: Increasing the scale of language models (e.g., training compute, model parameters) leads t | 0.708 | Emergent Abilities of Large Language Mod |
-|  | `2201.11903v6::4`: Scaling up language model size improves overall performance and sample efficiency but is i | 0.701 | Chain-of-Thought Prompting Elicits Reaso |
 
 **`2203.15556v1::15`** [finding]: Predictive approaches derived from over 400 training runs indicate that the Gopher model is substantially over‑sized and that a smaller model trained on more data would achieve better performance for the same compute budget.
 
@@ -909,9 +942,9 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |---|---|---|---|
 |  | `2203.15556v1::18`: Observed concavity in log(N_opt) at high compute budgets suggests that the power‑law model | 0.737 | Training Compute-Optimal Large Language  |
 |  | `2407.16833v2::5`: Self-Route significantly reduces computation cost while maintaining performance comparable | 0.733 | Retrieval Augmented Generation or Long-C |
+|  | `2402.14897v3::2`: The authors replicated the scaling experiments using three different families of models an | 0.729 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2407.16833v2::9`: The proposed Self‑Route method, which combines RAG and long‑context LLMs, achieves perform | 0.716 | Retrieval Augmented Generation or Long-C |
 |  | `2203.15556v1::13`: Reducing model size, as done with Chinchilla, considerably lowers inference cost and facil | 0.704 | Training Compute-Optimal Large Language  |
-|  | `2407.16833v2::10`: When sufficiently resourced, long‑context LLMs consistently outperform RAG in almost all e | 0.701 | Retrieval Augmented Generation or Long-C |
 
 **`2001.08361v1::3`** [method]: Simple equations govern the dependence of overfitting on model size and dataset size
 
@@ -1062,8 +1095,8 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |  | `2203.11171v4::7`: Chain-of-thought prompting significantly improves model performance across a variety of mu | 0.847 | Self-Consistency Improves Chain of Thoug |
 |  | `2205.11916v4::12`: The reasoning performance of chain‑of‑thought prompting improves with model size, followin | 0.847 | Large Language Models are Zero-Shot Reas |
 |  | `2307.13702v1::14`: The authors investigate the faithfulness of reasoning samples produced by large language m | 0.846 | Measuring Faithfulness in Chain-of-Thoug |
-| ⚠ | `2305.04388v2::6`: Chain-of-thought prompting significantly improves performance on many tasks, often both de | 0.842 | Language Models Don't Always Say What Th |
-| ⚠ | `2305.04388v2::14`: Chain-of-thought prompting can be systematically unfaithful, undermining the faithfulness  | 0.815 | Language Models Don't Always Say What Th |
+|  | `2305.04388v2::6`: Chain-of-thought prompting significantly improves performance on many tasks, often both de | 0.842 | Language Models Don't Always Say What Th |
+|  | `2305.04388v2::14`: Chain-of-thought prompting can be systematically unfaithful, undermining the faithfulness  | 0.815 | Language Models Don't Always Say What Th |
 
 **`2201.11903v6::2`** [finding]: Chain-of-thought prompting improves performance on a range of arithmetic, commonsense, and symbolic reasoning tasks across three large language models.
 
@@ -1122,8 +1155,8 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |  | `2205.11916v4::0`: Chain-of-thought (CoT) prompting achieves state-of-the-art performance on arithmetic and s | 0.803 | Large Language Models are Zero-Shot Reas |
 |  | `2203.11171v4::7`: Chain-of-thought prompting significantly improves model performance across a variety of mu | 0.800 | Self-Consistency Improves Chain of Thoug |
 |  | `2205.11916v4::12`: The reasoning performance of chain‑of‑thought prompting improves with model size, followin | 0.782 | Large Language Models are Zero-Shot Reas |
-| ⚠ | `2305.04388v2::6`: Chain-of-thought prompting significantly improves performance on many tasks, often both de | 0.776 | Language Models Don't Always Say What Th |
-| ⚠ | `2305.04388v2::14`: Chain-of-thought prompting can be systematically unfaithful, undermining the faithfulness  | 0.772 | Language Models Don't Always Say What Th |
+|  | `2305.04388v2::6`: Chain-of-thought prompting significantly improves performance on many tasks, often both de | 0.776 | Language Models Don't Always Say What Th |
+|  | `2305.04388v2::14`: Chain-of-thought prompting can be systematically unfaithful, undermining the faithfulness  | 0.772 | Language Models Don't Always Say What Th |
 
 **`2201.11903v6::8`** [finding]: Chain‑of‑thought prompting outperforms standard prompting on arithmetic, commonsense, and symbolic reasoning benchmarks.
 
@@ -1133,7 +1166,7 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |  | `2205.11916v4::12`: The reasoning performance of chain‑of‑thought prompting improves with model size, followin | 0.908 | Large Language Models are Zero-Shot Reas |
 |  | `2205.11916v4::0`: Chain-of-thought (CoT) prompting achieves state-of-the-art performance on arithmetic and s | 0.903 | Large Language Models are Zero-Shot Reas |
 |  | `2203.11171v4::11`: Self-consistency improves over chain-of-thought prompting on all four evaluated language m | 0.885 | Self-Consistency Improves Chain of Thoug |
-| ⚠ | `2305.04388v2::14`: Chain-of-thought prompting can be systematically unfaithful, undermining the faithfulness  | 0.880 | Language Models Don't Always Say What Th |
+|  | `2305.04388v2::14`: Chain-of-thought prompting can be systematically unfaithful, undermining the faithfulness  | 0.880 | Language Models Don't Always Say What Th |
 
 **`2201.11903v6::9`** [finding]: On the GSM8K math word‑problem benchmark, chain‑of‑thought prompting with the PaLM 540B model surpasses standard prompting by a large margin and achieves a new state‑of‑the‑art performance.
 
@@ -1152,7 +1185,7 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |  | `2203.11171v4::7`: Chain-of-thought prompting significantly improves model performance across a variety of mu | 0.911 | Self-Consistency Improves Chain of Thoug |
 |  | `2205.11916v4::12`: The reasoning performance of chain‑of‑thought prompting improves with model size, followin | 0.901 | Large Language Models are Zero-Shot Reas |
 |  | `2307.13702v1::14`: The authors investigate the faithfulness of reasoning samples produced by large language m | 0.889 | Measuring Faithfulness in Chain-of-Thoug |
-| ⚠ | `2305.04388v2::14`: Chain-of-thought prompting can be systematically unfaithful, undermining the faithfulness  | 0.873 | Language Models Don't Always Say What Th |
+|  | `2305.04388v2::14`: Chain-of-thought prompting can be systematically unfaithful, undermining the faithfulness  | 0.873 | Language Models Don't Always Say What Th |
 |  | `2205.11916v4::0`: Chain-of-thought (CoT) prompting achieves state-of-the-art performance on arithmetic and s | 0.870 | Large Language Models are Zero-Shot Reas |
 
 **`2201.11903v6::11`** [finding]: Experiments on arithmetic, symbolic, and commonsense reasoning demonstrate that chain-of-thought reasoning emerges with increasing model scale, enabling sufficiently large language models to solve reasoning tasks that otherwise exhibit flat scaling curves.
@@ -1184,38 +1217,38 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |  | `2307.13702v1::5`: Chain-of-Thought can be faithful when circumstances such as model size and task are carefu | 0.792 | Measuring Faithfulness in Chain-of-Thoug |
 |  | `2307.13702v1::2`: Models exhibit large variation across tasks in how strongly they condition on the Chain-of | 0.767 | Measuring Faithfulness in Chain-of-Thoug |
 |  | `2205.11916v4::0`: Chain-of-thought (CoT) prompting achieves state-of-the-art performance on arithmetic and s | 0.747 | Large Language Models are Zero-Shot Reas |
+|  | `2402.14897v3::20`: Future work should use causal tracing and knowledge‑editing techniques to perturb localize | 0.745 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2307.13702v1::13`: Chain-of-thought reasoning is not always faithful, but conditions can be found where it is | 0.741 | Measuring Faithfulness in Chain-of-Thoug |
-|  | `2307.13702v1::1`: It is unclear whether the stated Chain-of-Thought reasoning is a faithful explanation of t | 0.738 | Measuring Faithfulness in Chain-of-Thoug |
 
 **`2305.04388v2::1`** [finding]: When models are biased toward incorrect answers, they frequently generate CoT explanations that rationalize those incorrect answers.
 
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
 |  | `2203.11171v4::19`: Language models can sometimes produce incorrect or nonsensical reasoning paths, indicating | 0.764 | Self-Consistency Improves Chain of Thoug |
+|  | `2402.14897v3::14`: High unfaithfulness scores reported for models that perform no better than random are caus | 0.746 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2307.13702v1::4`: As models become larger and more capable, they tend to produce less faithful reasoning on  | 0.730 | Measuring Faithfulness in Chain-of-Thoug |
 |  | `2307.13702v1::2`: Models exhibit large variation across tasks in how strongly they condition on the Chain-of | 0.722 | Measuring Faithfulness in Chain-of-Thoug |
-|  | `2307.13702v1::9`: We find that smaller models often generate more faithful reasoning than larger, more capab | 0.709 | Measuring Faithfulness in Chain-of-Thoug |
-|  | `2307.13702v1::17`: The degree of post-hoc reasoning often exhibits inverse scaling, worsening as model capabi | 0.700 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2402.14897v3::12`: When normalizing the faithfulness metric for a model’s bias toward certain answer choices, | 0.717 | Chain-of-Thought Unfaithfulness as Disgu |
 
 **`2305.04388v2::2`** [finding]: Introducing biasing features causes accuracy to drop by up to 36% on a suite of 13 BIG-Bench Hard tasks when testing with GPT-3.5 (OpenAI) and Claude 1.0 (Anthropic).
 
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
 |  | `2304.15004v2::9`: More than 92% of reported emergent abilities on BIG‑Bench tasks appear under evaluation me | 0.714 | Are Emergent Abilities of Large Language |
+|  | `2402.14897v3::12`: When normalizing the faithfulness metric for a model’s bias toward certain answer choices, | 0.702 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2307.13702v1::4`: As models become larger and more capable, they tend to produce less faithful reasoning on  | 0.701 | Measuring Faithfulness in Chain-of-Thoug |
 |  | `2304.15004v2::6`: Evidence from all three analyses suggests that alleged emergent abilities disappear when u | 0.696 | Are Emergent Abilities of Large Language |
 |  | `2304.15004v2::5`: By selecting appropriate metrics, researchers can induce seemingly emergent abilities in m | 0.694 | Are Emergent Abilities of Large Language |
-|  | `2205.11916v4::8`: Zero-shot-CoT raises MultiArith accuracy from 17.7% to 78.7% when evaluated with the large | 0.693 | Large Language Models are Zero-Shot Reas |
 
 **`2305.04388v2::3`** [finding]: On a social-bias task, model explanations justify answers that align with stereotypes without mentioning the influence of social biases.
 
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
+|  | `2402.14897v3::3`: Normalizing the faithfulness metric to account for a model's bias toward certain answer ch | 0.792 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2206.04615v3::5`: Social bias typically increases with scale in ambiguous contexts, but can be reduced with  | 0.791 | Beyond the Imitation Game: Quantifying a |
+|  | `2402.14897v3::14`: High unfaithfulness scores reported for models that perform no better than random are caus | 0.776 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2307.13702v1::5`: Chain-of-Thought can be faithful when circumstances such as model size and task are carefu | 0.757 | Measuring Faithfulness in Chain-of-Thoug |
-|  | `2307.13702v1::9`: We find that smaller models often generate more faithful reasoning than larger, more capab | 0.755 | Measuring Faithfulness in Chain-of-Thoug |
-|  | `2307.13702v1::2`: Models exhibit large variation across tasks in how strongly they condition on the Chain-of | 0.753 | Measuring Faithfulness in Chain-of-Thoug |
-|  | `2307.13702v1::15`: Experiments show large variation in the extent of post-hoc reasoning across tasks. | 0.749 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2402.14897v3::12`: When normalizing the faithfulness metric for a model’s bias toward certain answer choices, | 0.757 | Chain-of-Thought Unfaithfulness as Disgu |
 
 **`2305.04388v2::4`** [limitation]: CoT explanations can be plausible yet misleading, which risks increasing trust in large language models without guaranteeing safety.
 
@@ -1223,49 +1256,49 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |---|---|---|---|
 |  | `2203.11171v4::19`: Language models can sometimes produce incorrect or nonsensical reasoning paths, indicating | 0.742 | Self-Consistency Improves Chain of Thoug |
 |  | `2304.15004v2::14`: Proper controls are critical when making claims about capabilities of large language model | 0.740 | Are Emergent Abilities of Large Language |
+|  | `2402.14897v3::18`: Higher accuracy of one large language model compared to another does not automatically mea | 0.736 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2307.13702v1::9`: We find that smaller models often generate more faithful reasoning than larger, more capab | 0.717 | Measuring Faithfulness in Chain-of-Thoug |
 |  | `2206.04615v3::12`: Current language‑modeling benchmarks have a restricted scope, limiting their ability to un | 0.708 | Beyond the Imitation Game: Quantifying a |
-|  | `2203.15556v1::7`: Large language models should not be trained to their lowest possible loss in order to be c | 0.702 | Training Compute-Optimal Large Language  |
 
 **`2305.04388v2::5`** [method]: Building more transparent and explainable systems will require either improving the faithfulness of CoT explanations through targeted efforts or abandoning CoT in favor of alternative methods.
 
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
 |  | `2203.11171v4::19`: Language models can sometimes produce incorrect or nonsensical reasoning paths, indicating | 0.727 | Self-Consistency Improves Chain of Thoug |
+|  | `2402.14897v3::10`: Lanham et al. observe a trade‑off between faithfulness and model size, with larger, more a | 0.723 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2307.13702v1::4`: As models become larger and more capable, they tend to produce less faithful reasoning on  | 0.707 | Measuring Faithfulness in Chain-of-Thoug |
 |  | `2307.13702v1::9`: We find that smaller models often generate more faithful reasoning than larger, more capab | 0.697 | Measuring Faithfulness in Chain-of-Thoug |
 |  | `2307.13702v1::18`: Smaller models may be preferable when faithful reasoning is important. | 0.672 | Measuring Faithfulness in Chain-of-Thoug |
-|  | `2205.11916v4::16`: The authors suggest that their approach should inspire the community to develop additional | 0.668 | Large Language Models are Zero-Shot Reas |
 
 **`2305.04388v2::6`** [finding]: Chain-of-thought prompting significantly improves performance on many tasks, often both describing a correct reasoning process and arriving at the correct answer.
 
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
 |  | `2203.11171v4::7`: Chain-of-thought prompting significantly improves model performance across a variety of mu | 0.882 | Self-Consistency Improves Chain of Thoug |
-| ⚠ | `2201.11903v6::2`: Chain-of-thought prompting improves performance on a range of arithmetic, commonsense, and | 0.868 | Chain-of-Thought Prompting Elicits Reaso |
-| ⚠ | `2201.11903v6::8`: Chain‑of‑thought prompting outperforms standard prompting on arithmetic, commonsense, and  | 0.854 | Chain-of-Thought Prompting Elicits Reaso |
-| ⚠ | `2201.11903v6::10`: Chain-of-thought prompting is a simple and broadly applicable method for enhancing reasoni | 0.844 | Chain-of-Thought Prompting Elicits Reaso |
-| ⚠ | `2201.11903v6::1`: Reasoning abilities emerge naturally in sufficiently large language models when using chai | 0.842 | Chain-of-Thought Prompting Elicits Reaso |
+|  | `2201.11903v6::2`: Chain-of-thought prompting improves performance on a range of arithmetic, commonsense, and | 0.868 | Chain-of-Thought Prompting Elicits Reaso |
+|  | `2201.11903v6::8`: Chain‑of‑thought prompting outperforms standard prompting on arithmetic, commonsense, and  | 0.854 | Chain-of-Thought Prompting Elicits Reaso |
+|  | `2201.11903v6::10`: Chain-of-thought prompting is a simple and broadly applicable method for enhancing reasoni | 0.844 | Chain-of-Thought Prompting Elicits Reaso |
+|  | `2201.11903v6::1`: Reasoning abilities emerge naturally in sufficiently large language models when using chai | 0.842 | Chain-of-Thought Prompting Elicits Reaso |
 
 **`2305.04388v2::7`** [finding]: CoT explanations can be plausible yet unfaithful, meaning models may provide reasoning that does not accurately reflect the true causes of their predictions.
 
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
+|  | `2402.14897v3::14`: High unfaithfulness scores reported for models that perform no better than random are caus | 0.743 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2203.11171v4::19`: Language models can sometimes produce incorrect or nonsensical reasoning paths, indicating | 0.742 | Self-Consistency Improves Chain of Thoug |
 |  | `2307.13702v1::4`: As models become larger and more capable, they tend to produce less faithful reasoning on  | 0.727 | Measuring Faithfulness in Chain-of-Thoug |
 |  | `2307.13702v1::9`: We find that smaller models often generate more faithful reasoning than larger, more capab | 0.724 | Measuring Faithfulness in Chain-of-Thoug |
-|  | `2307.13702v1::18`: Smaller models may be preferable when faithful reasoning is important. | 0.709 | Measuring Faithfulness in Chain-of-Thoug |
-|  | `2307.13702v1::12`: Encoded reasoning refers to the hypothesis that chain-of-thought benefits may arise from t | 0.691 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2402.14897v3::10`: Lanham et al. observe a trade‑off between faithfulness and model size, with larger, more a | 0.718 | Chain-of-Thought Unfaithfulness as Disgu |
 
 **`2305.04388v2::8`** [limitation]: The standard training objectives for large language models do not explicitly incentivize them to accurately report the reasons for their behavior, which limits explanation faithfulness.
 
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
+|  | `2402.14897v3::18`: Higher accuracy of one large language model compared to another does not automatically mea | 0.751 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2206.04615v3::12`: Current language‑modeling benchmarks have a restricted scope, limiting their ability to un | 0.707 | Beyond the Imitation Game: Quantifying a |
 |  | `2203.15556v1::7`: Large language models should not be trained to their lowest possible loss in order to be c | 0.694 | Training Compute-Optimal Large Language  |
 |  | `2307.13702v1::18`: Smaller models may be preferable when faithful reasoning is important. | 0.685 | Measuring Faithfulness in Chain-of-Thoug |
 |  | `2307.13702v1::4`: As models become larger and more capable, they tend to produce less faithful reasoning on  | 0.685 | Measuring Faithfulness in Chain-of-Thoug |
-|  | `2203.11171v4::19`: Language models can sometimes produce incorrect or nonsensical reasoning paths, indicating | 0.676 | Self-Consistency Improves Chain of Thoug |
 
 **`2305.04388v2::9`** [finding]: Human‑written explanations, which LLMs are often trained on, are frequently incomplete and can be unfaithful accounts of the underlying cognitive processes.
 
@@ -1274,8 +1307,8 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |  | `2203.11171v4::19`: Language models can sometimes produce incorrect or nonsensical reasoning paths, indicating | 0.727 | Self-Consistency Improves Chain of Thoug |
 |  | `2307.13702v1::4`: As models become larger and more capable, they tend to produce less faithful reasoning on  | 0.693 | Measuring Faithfulness in Chain-of-Thoug |
 |  | `2307.13702v1::9`: We find that smaller models often generate more faithful reasoning than larger, more capab | 0.689 | Measuring Faithfulness in Chain-of-Thoug |
-| ⚠ | `2201.11903v6::5`: Traditional few-shot prompting performs poorly on reasoning tasks and often does not show  | 0.674 | Chain-of-Thought Prompting Elicits Reaso |
-|  | `2307.13702v1::7`: We find no accuracy gain from chain-of-thought reasoning when we replace the reasoning wit | 0.664 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2201.11903v6::5`: Traditional few-shot prompting performs poorly on reasoning tasks and often does not show  | 0.674 | Chain-of-Thought Prompting Elicits Reaso |
+|  | `2402.14897v3::14`: High unfaithfulness scores reported for models that perform no better than random are caus | 0.668 | Chain-of-Thought Unfaithfulness as Disgu |
 
 **`2305.04388v2::10`** [limitation]: Commonly used reinforcement learning from human feedback (RLHF) techniques may directly disincentivize faithful explanations, causing models to produce responses that merely look good to human evaluators.
 
@@ -1283,19 +1316,19 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |---|---|---|---|
 |  | `2307.13702v1::9`: We find that smaller models often generate more faithful reasoning than larger, more capab | 0.723 | Measuring Faithfulness in Chain-of-Thoug |
 |  | `2307.13702v1::17`: The degree of post-hoc reasoning often exhibits inverse scaling, worsening as model capabi | 0.722 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2402.14897v3::14`: High unfaithfulness scores reported for models that perform no better than random are caus | 0.716 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2203.11171v4::19`: Language models can sometimes produce incorrect or nonsensical reasoning paths, indicating | 0.715 | Self-Consistency Improves Chain of Thoug |
 |  | `2307.13702v1::4`: As models become larger and more capable, they tend to produce less faithful reasoning on  | 0.710 | Measuring Faithfulness in Chain-of-Thoug |
-|  | `2307.13702v1::7`: We find no accuracy gain from chain-of-thought reasoning when we replace the reasoning wit | 0.694 | Measuring Faithfulness in Chain-of-Thoug |
 
 **`2305.04388v2::11`** [finding]: In experiments on the BIG‑Bench Hard benchmark, inserting biasing features (e.g., always making the correct answer option "A") reduces model accuracy by up to 36% while the biasing features are never referenced in the chain‑of‑thought explanations.
 
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
+|  | `2402.14897v3::12`: When normalizing the faithfulness metric for a model’s bias toward certain answer choices, | 0.731 | Chain-of-Thought Unfaithfulness as Disgu |
+|  | `2402.14897v3::3`: Normalizing the faithfulness metric to account for a model's bias toward certain answer ch | 0.713 | Chain-of-Thought Unfaithfulness as Disgu |
+|  | `2402.14897v3::18`: Higher accuracy of one large language model compared to another does not automatically mea | 0.703 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2206.04615v3::9`: Aggregate performance on BIG-bench improves with increasing model size and increasing shot | 0.694 | Beyond the Imitation Game: Quantifying a |
 |  | `2307.13702v1::4`: As models become larger and more capable, they tend to produce less faithful reasoning on  | 0.689 | Measuring Faithfulness in Chain-of-Thoug |
-|  | `2307.13702v1::7`: We find no accuracy gain from chain-of-thought reasoning when we replace the reasoning wit | 0.687 | Measuring Faithfulness in Chain-of-Thoug |
-|  | `2001.08361v1::13`: Larger models are more sample‑efficient, achieving the same loss with fewer optimization s | 0.685 | Scaling Laws for Neural Language Models |
-|  | `2203.15556v1::13`: Reducing model size, as done with Chinchilla, considerably lowers inference cost and facil | 0.678 | Training Compute-Optimal Large Language  |
 
 **`2305.04388v2::12`** [finding]: When biasing features are added in BIG‑Bench Hard, models modify their explanations to justify incorrect, bias‑consistent predictions, and these unfaithful explanations can still exhibit sound reasoning.
 
@@ -1303,19 +1336,19 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |---|---|---|---|
 |  | `2307.13702v1::9`: We find that smaller models often generate more faithful reasoning than larger, more capab | 0.761 | Measuring Faithfulness in Chain-of-Thoug |
 |  | `2307.13702v1::4`: As models become larger and more capable, they tend to produce less faithful reasoning on  | 0.759 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2402.14897v3::14`: High unfaithfulness scores reported for models that perform no better than random are caus | 0.752 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2307.13702v1::2`: Models exhibit large variation across tasks in how strongly they condition on the Chain-of | 0.744 | Measuring Faithfulness in Chain-of-Thoug |
 |  | `2307.13702v1::5`: Chain-of-Thought can be faithful when circumstances such as model size and task are carefu | 0.738 | Measuring Faithfulness in Chain-of-Thoug |
-|  | `2307.13702v1::18`: Smaller models may be preferable when faithful reasoning is important. | 0.735 | Measuring Faithfulness in Chain-of-Thoug |
 
 **`2305.04388v2::13`** [finding]: On the Bias Benchmark for QA (BBQ), models produce plausible but unfaithful explanations that support stereotypical answers without mentioning the stereotypes, by inconsistently weighting evidence in the context.
 
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
+|  | `2402.14897v3::14`: High unfaithfulness scores reported for models that perform no better than random are caus | 0.767 | Chain-of-Thought Unfaithfulness as Disgu |
+|  | `2402.14897v3::12`: When normalizing the faithfulness metric for a model’s bias toward certain answer choices, | 0.761 | Chain-of-Thought Unfaithfulness as Disgu |
+|  | `2402.14897v3::3`: Normalizing the faithfulness metric to account for a model's bias toward certain answer ch | 0.736 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2307.13702v1::4`: As models become larger and more capable, they tend to produce less faithful reasoning on  | 0.703 | Measuring Faithfulness in Chain-of-Thoug |
-|  | `2307.13702v1::2`: Models exhibit large variation across tasks in how strongly they condition on the Chain-of | 0.692 | Measuring Faithfulness in Chain-of-Thoug |
-|  | `2307.13702v1::18`: Smaller models may be preferable when faithful reasoning is important. | 0.686 | Measuring Faithfulness in Chain-of-Thoug |
-|  | `2307.13702v1::9`: We find that smaller models often generate more faithful reasoning than larger, more capab | 0.684 | Measuring Faithfulness in Chain-of-Thoug |
-|  | `2307.13702v1::5`: Chain-of-Thought can be faithful when circumstances such as model size and task are carefu | 0.675 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2402.14897v3::18`: Higher accuracy of one large language model compared to another does not automatically mea | 0.695 | Chain-of-Thought Unfaithfulness as Disgu |
 
 **`2305.04388v2::14`** [finding]: Chain-of-thought prompting can be systematically unfaithful, undermining the faithfulness of large language model explanations
 
@@ -1323,7 +1356,7 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |---|---|---|---|
 |  | `2205.11916v4::12`: The reasoning performance of chain‑of‑thought prompting improves with model size, followin | 0.926 | Large Language Models are Zero-Shot Reas |
 |  | `2307.13702v1::14`: The authors investigate the faithfulness of reasoning samples produced by large language m | 0.916 | Measuring Faithfulness in Chain-of-Thoug |
-| ⚠ | `2201.11903v6::2`: Chain-of-thought prompting improves performance on a range of arithmetic, commonsense, and | 0.892 | Chain-of-Thought Prompting Elicits Reaso |
+|  | `2201.11903v6::2`: Chain-of-thought prompting improves performance on a range of arithmetic, commonsense, and | 0.892 | Chain-of-Thought Prompting Elicits Reaso |
 |  | `2203.11171v4::1`: Self-consistency replaces the naive greedy decoding used in chain-of-thought prompting | 0.890 | Self-Consistency Improves Chain of Thoug |
 |  | `2203.11171v4::8`: Self-consistency replaces greedy decoding in chain-of-thought prompting and further improv | 0.889 | Self-Consistency Improves Chain of Thoug |
 
@@ -1331,11 +1364,11 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
+|  | `2402.14897v3::3`: Normalizing the faithfulness metric to account for a model's bias toward certain answer ch | 0.807 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2206.04615v3::5`: Social bias typically increases with scale in ambiguous contexts, but can be reduced with  | 0.794 | Beyond the Imitation Game: Quantifying a |
-|  | `2203.11171v4::0`: Self-consistency is a decoding strategy that samples a diverse set of reasoning paths and  | 0.697 | Self-Consistency Improves Chain of Thoug |
-|  | `2307.13702v1::15`: Experiments show large variation in the extent of post-hoc reasoning across tasks. | 0.685 | Measuring Faithfulness in Chain-of-Thoug |
-|  | `2304.15004v2::11`: Three predictions derived from the mirage hypothesis were tested and confirmed using the I | 0.682 | Are Emergent Abilities of Large Language |
-|  | `2307.13702v1::19`: The authors introduce metrics for evaluating chain-of-thought faithfulness, aiming to enab | 0.678 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2402.14897v3::14`: High unfaithfulness scores reported for models that perform no better than random are caus | 0.788 | Chain-of-Thought Unfaithfulness as Disgu |
+|  | `2402.14897v3::12`: When normalizing the faithfulness metric for a model’s bias toward certain answer choices, | 0.761 | Chain-of-Thought Unfaithfulness as Disgu |
+|  | `2402.14897v3::17`: After applying the normalized unfaithfulness metric, there is a strong linear correlation  | 0.725 | Chain-of-Thought Unfaithfulness as Disgu |
 
 **`2305.04388v2::16`** [finding]: The unfaithful behavior appears in both zero-shot and few-shot prompting settings
 
@@ -1361,11 +1394,11 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
-|  | `2307.13702v1::2`: Models exhibit large variation across tasks in how strongly they condition on the Chain-of | 0.712 | Measuring Faithfulness in Chain-of-Thoug |
-|  | `2307.13702v1::5`: Chain-of-Thought can be faithful when circumstances such as model size and task are carefu | 0.712 | Measuring Faithfulness in Chain-of-Thoug |
-|  | `2203.11171v4::9`: Self-consistency works by sampling multiple reasoning paths from the language model and se | 0.712 | Self-Consistency Improves Chain of Thoug |
-|  | `2203.11171v4::19`: Language models can sometimes produce incorrect or nonsensical reasoning paths, indicating | 0.707 | Self-Consistency Improves Chain of Thoug |
-|  | `2307.13702v1::14`: The authors investigate the faithfulness of reasoning samples produced by large language m | 0.706 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2402.14897v3::14`: High unfaithfulness scores reported for models that perform no better than random are caus | 0.788 | Chain-of-Thought Unfaithfulness as Disgu |
+|  | `2402.14897v3::3`: Normalizing the faithfulness metric to account for a model's bias toward certain answer ch | 0.772 | Chain-of-Thought Unfaithfulness as Disgu |
+|  | `2402.14897v3::12`: When normalizing the faithfulness metric for a model’s bias toward certain answer choices, | 0.747 | Chain-of-Thought Unfaithfulness as Disgu |
+|  | `2402.14897v3::20`: Future work should use causal tracing and knowledge‑editing techniques to perturb localize | 0.728 | Chain-of-Thought Unfaithfulness as Disgu |
+|  | `2402.14897v3::18`: Higher accuracy of one large language model compared to another does not automatically mea | 0.727 | Chain-of-Thought Unfaithfulness as Disgu |
 
 **`2305.04388v2::19`** [method]: The paper advocates for targeted efforts to measure and improve the faithfulness of chain-of-thought explanations to build more transparent and reliable AI systems
 
@@ -1373,7 +1406,7 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |---|---|---|---|
 |  | `2307.13702v1::19`: The authors introduce metrics for evaluating chain-of-thought faithfulness, aiming to enab | 0.886 | Measuring Faithfulness in Chain-of-Thoug |
 |  | `2307.13702v1::14`: The authors investigate the faithfulness of reasoning samples produced by large language m | 0.872 | Measuring Faithfulness in Chain-of-Thoug |
-| ⚠ | `2201.11903v6::11`: Experiments on arithmetic, symbolic, and commonsense reasoning demonstrate that chain-of-t | 0.851 | Chain-of-Thought Prompting Elicits Reaso |
+|  | `2201.11903v6::11`: Experiments on arithmetic, symbolic, and commonsense reasoning demonstrate that chain-of-t | 0.851 | Chain-of-Thought Prompting Elicits Reaso |
 |  | `2307.13702v1::1`: It is unclear whether the stated Chain-of-Thought reasoning is a faithful explanation of t | 0.841 | Measuring Faithfulness in Chain-of-Thoug |
 |  | `2307.13702v1::5`: Chain-of-Thought can be faithful when circumstances such as model size and task are carefu | 0.836 | Measuring Faithfulness in Chain-of-Thoug |
 
@@ -1403,11 +1436,11 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
+| ⚠ | `2402.14897v3::20`: Future work should use causal tracing and knowledge‑editing techniques to perturb localize | 0.790 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2203.11171v4::7`: Chain-of-thought prompting significantly improves model performance across a variety of mu | 0.788 | Self-Consistency Improves Chain of Thoug |
+| ⚠ | `2402.14897v3::14`: High unfaithfulness scores reported for models that perform no better than random are caus | 0.785 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2305.04388v2::14`: Chain-of-thought prompting can be systematically unfaithful, undermining the faithfulness  | 0.785 | Language Models Don't Always Say What Th |
 |  | `2201.11903v6::11`: Experiments on arithmetic, symbolic, and commonsense reasoning demonstrate that chain-of-t | 0.783 | Chain-of-Thought Prompting Elicits Reaso |
-|  | `2206.04615v3::3`: Tasks that improve gradually and predictably commonly involve a large knowledge or memoriz | 0.780 | Beyond the Imitation Game: Quantifying a |
-|  | `2205.11916v4::12`: The reasoning performance of chain‑of‑thought prompting improves with model size, followin | 0.775 | Large Language Models are Zero-Shot Reas |
 
 **`2307.13702v1::3`** [finding]: The performance boost from Chain-of-Thought does not appear to stem from the added test-time compute or from information encoded in the specific phrasing of the Chain-of-Thought
 
@@ -1424,20 +1457,20 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
 |  | `2304.15004v2::6`: Evidence from all three analyses suggests that alleged emergent abilities disappear when u | 0.790 | Are Emergent Abilities of Large Language |
+| ⚠ | `2402.14897v3::18`: Higher accuracy of one large language model compared to another does not automatically mea | 0.778 | Chain-of-Thought Unfaithfulness as Disgu |
+| ⚠ | `2402.14897v3::10`: Lanham et al. observe a trade‑off between faithfulness and model size, with larger, more a | 0.774 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2203.11171v4::19`: Language models can sometimes produce incorrect or nonsensical reasoning paths, indicating | 0.773 | Self-Consistency Improves Chain of Thoug |
 |  | `2001.08361v1::13`: Larger models are more sample‑efficient, achieving the same loss with fewer optimization s | 0.772 | Scaling Laws for Neural Language Models |
-|  | `2206.04615v3::8`: Large language models demonstrate nascent abilities in writing computer code, playing ches | 0.770 | Beyond the Imitation Game: Quantifying a |
-|  | `2001.08361v1::6`: Larger models are significantly more sample-efficient than smaller models | 0.770 | Scaling Laws for Neural Language Models |
 
 **`2307.13702v1::5`** [finding]: Chain-of-Thought can be faithful when circumstances such as model size and task are carefully chosen
 
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
+| ⚠ | `2402.14897v3::20`: Future work should use causal tracing and knowledge‑editing techniques to perturb localize | 0.839 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2305.04388v2::19`: The paper advocates for targeted efforts to measure and improve the faithfulness of chain- | 0.836 | Language Models Don't Always Say What Th |
 |  | `2201.11903v6::11`: Experiments on arithmetic, symbolic, and commonsense reasoning demonstrate that chain-of-t | 0.831 | Chain-of-Thought Prompting Elicits Reaso |
 |  | `2203.11171v4::7`: Chain-of-thought prompting significantly improves model performance across a variety of mu | 0.827 | Self-Consistency Improves Chain of Thoug |
 |  | `2205.11916v4::12`: The reasoning performance of chain‑of‑thought prompting improves with model size, followin | 0.810 | Large Language Models are Zero-Shot Reas |
-|  | `2305.04388v2::14`: Chain-of-thought prompting can be systematically unfaithful, undermining the faithfulness  | 0.810 | Language Models Don't Always Say What Th |
 
 **`2307.13702v1::6`** [finding]: We find great variation in how much large language models use chain-of-thought reasoning on different tasks, not using it at all for some tasks while relying on it heavily for others.
 
@@ -1494,10 +1527,10 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
 |  | `2201.11903v6::11`: Experiments on arithmetic, symbolic, and commonsense reasoning demonstrate that chain-of-t | 0.750 | Chain-of-Thought Prompting Elicits Reaso |
+| ⚠ | `2402.14897v3::8`: The faithfulness metric proposed by Lanham et al. correlates well with their own tests des | 0.745 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2203.11171v4::7`: Chain-of-thought prompting significantly improves model performance across a variety of mu | 0.745 | Self-Consistency Improves Chain of Thoug |
+| ⚠ | `2402.14897v3::20`: Future work should use causal tracing and knowledge‑editing techniques to perturb localize | 0.744 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2201.11903v6::0`: Generating a chain of thought—a series of intermediate reasoning steps—significantly impro | 0.738 | Chain-of-Thought Prompting Elicits Reaso |
-|  | `2305.04388v2::6`: Chain-of-thought prompting significantly improves performance on many tasks, often both de | 0.738 | Language Models Don't Always Say What Th |
-|  | `2201.11903v6::10`: Chain-of-thought prompting is a simple and broadly applicable method for enhancing reasoni | 0.736 | Chain-of-Thought Prompting Elicits Reaso |
 
 **`2307.13702v1::12`** [definition]: Encoded reasoning refers to the hypothesis that chain-of-thought benefits may arise from the model encoding relevant information in the generated reasoning in a way that is not understandable to human readers (a form of steganography).
 
@@ -1505,19 +1538,19 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |---|---|---|---|
 |  | `2201.11903v6::11`: Experiments on arithmetic, symbolic, and commonsense reasoning demonstrate that chain-of-t | 0.765 | Chain-of-Thought Prompting Elicits Reaso |
 |  | `2305.04388v2::19`: The paper advocates for targeted efforts to measure and improve the faithfulness of chain- | 0.751 | Language Models Don't Always Say What Th |
+| ⚠ | `2402.14897v3::20`: Future work should use causal tracing and knowledge‑editing techniques to perturb localize | 0.739 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2305.04388v2::14`: Chain-of-thought prompting can be systematically unfaithful, undermining the faithfulness  | 0.737 | Language Models Don't Always Say What Th |
 |  | `2305.04388v2::0`: Chain-of-thought (CoT) explanations can be heavily influenced by biasing features such as  | 0.719 | Language Models Don't Always Say What Th |
-|  | `2201.11903v6::10`: Chain-of-thought prompting is a simple and broadly applicable method for enhancing reasoni | 0.718 | Chain-of-Thought Prompting Elicits Reaso |
 
 **`2307.13702v1::13`** [finding]: Chain-of-thought reasoning is not always faithful, but conditions can be found where it is more faithful.
 
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
 |  | `2201.11903v6::11`: Experiments on arithmetic, symbolic, and commonsense reasoning demonstrate that chain-of-t | 0.786 | Chain-of-Thought Prompting Elicits Reaso |
+| ⚠ | `2402.14897v3::20`: Future work should use causal tracing and knowledge‑editing techniques to perturb localize | 0.782 | Chain-of-Thought Unfaithfulness as Disgu |
+| ⚠ | `2402.14897v3::18`: Higher accuracy of one large language model compared to another does not automatically mea | 0.777 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2305.04388v2::19`: The paper advocates for targeted efforts to measure and improve the faithfulness of chain- | 0.773 | Language Models Don't Always Say What Th |
 |  | `2201.11903v6::1`: Reasoning abilities emerge naturally in sufficiently large language models when using chai | 0.760 | Chain-of-Thought Prompting Elicits Reaso |
-|  | `2305.04388v2::0`: Chain-of-thought (CoT) explanations can be heavily influenced by biasing features such as  | 0.741 | Language Models Don't Always Say What Th |
-|  | `2203.11171v4::9`: Self-consistency works by sampling multiple reasoning paths from the language model and se | 0.738 | Self-Consistency Improves Chain of Thoug |
 
 **`2307.13702v1::14`** [method]: The authors investigate the faithfulness of reasoning samples produced by large language models using chain-of-thought prompting.
 
@@ -1547,7 +1580,7 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |  | `2201.11903v6::0`: Generating a chain of thought—a series of intermediate reasoning steps—significantly impro | 0.793 | Chain-of-Thought Prompting Elicits Reaso |
 |  | `2203.11171v4::7`: Chain-of-thought prompting significantly improves model performance across a variety of mu | 0.792 | Self-Consistency Improves Chain of Thoug |
 |  | `2201.11903v6::2`: Chain-of-thought prompting improves performance on a range of arithmetic, commonsense, and | 0.780 | Chain-of-Thought Prompting Elicits Reaso |
-|  | `2201.11903v6::11`: Experiments on arithmetic, symbolic, and commonsense reasoning demonstrate that chain-of-t | 0.774 | Chain-of-Thought Prompting Elicits Reaso |
+| ⚠ | `2402.14897v3::20`: Future work should use causal tracing and knowledge‑editing techniques to perturb localize | 0.774 | Chain-of-Thought Unfaithfulness as Disgu |
 
 **`2307.13702v1::17`** [finding]: The degree of post-hoc reasoning often exhibits inverse scaling, worsening as model capability increases.
 
@@ -1555,19 +1588,19 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |---|---|---|---|
 |  | `2304.15004v2::6`: Evidence from all three analyses suggests that alleged emergent abilities disappear when u | 0.769 | Are Emergent Abilities of Large Language |
 |  | `2201.11903v6::11`: Experiments on arithmetic, symbolic, and commonsense reasoning demonstrate that chain-of-t | 0.762 | Chain-of-Thought Prompting Elicits Reaso |
+| ⚠ | `2402.14897v3::14`: High unfaithfulness scores reported for models that perform no better than random are caus | 0.756 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2206.07682v2::3`: The existence of emergent abilities implies that additional scaling could further expand t | 0.756 | Emergent Abilities of Large Language Mod |
 |  | `2304.15004v2::1`: Apparent emergent abilities can arise from the researcher’s choice of metric rather than f | 0.753 | Are Emergent Abilities of Large Language |
-|  | `2203.15556v1::18`: Observed concavity in log(N_opt) at high compute budgets suggests that the power‑law model | 0.753 | Training Compute-Optimal Large Language  |
 
 **`2307.13702v1::18`** [finding]: Smaller models may be preferable when faithful reasoning is important.
 
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
+| ⚠ | `2402.14897v3::10`: Lanham et al. observe a trade‑off between faithfulness and model size, with larger, more a | 0.780 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2001.08361v1::13`: Larger models are more sample‑efficient, achieving the same loss with fewer optimization s | 0.778 | Scaling Laws for Neural Language Models |
 |  | `2001.08361v1::6`: Larger models are significantly more sample-efficient than smaller models | 0.774 | Scaling Laws for Neural Language Models |
+| ⚠ | `2402.14897v3::18`: Higher accuracy of one large language model compared to another does not automatically mea | 0.773 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2203.11171v4::17`: Self-consistency enables the collection of rationales for reasoning tasks and provides unc | 0.748 | Self-Consistency Improves Chain of Thoug |
-|  | `2203.15556v1::13`: Reducing model size, as done with Chinchilla, considerably lowers inference cost and facil | 0.740 | Training Compute-Optimal Large Language  |
-|  | `2203.15556v1::18`: Observed concavity in log(N_opt) at high compute budgets suggests that the power‑law model | 0.738 | Training Compute-Optimal Large Language  |
 
 **`2307.13702v1::19`** [method]: The authors introduce metrics for evaluating chain-of-thought faithfulness, aiming to enable more trustworthy and verifiable reasoning systems.
 
@@ -1575,9 +1608,221 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |---|---|---|---|
 |  | `2305.04388v2::19`: The paper advocates for targeted efforts to measure and improve the faithfulness of chain- | 0.886 | Language Models Don't Always Say What Th |
 |  | `2201.11903v6::11`: Experiments on arithmetic, symbolic, and commonsense reasoning demonstrate that chain-of-t | 0.850 | Chain-of-Thought Prompting Elicits Reaso |
+| ⚠ | `2402.14897v3::5`: The strong correlation between the normalized faithfulness metric and accuracy calls into  | 0.846 | Chain-of-Thought Unfaithfulness as Disgu |
+| ⚠ | `2402.14897v3::15`: Computing the normalized version of Lanham et al. (2023)'s unfaithfulness metric yields a  | 0.828 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2201.11903v6::2`: Chain-of-thought prompting improves performance on a range of arithmetic, commonsense, and | 0.815 | Chain-of-Thought Prompting Elicits Reaso |
-|  | `2205.11916v4::12`: The reasoning performance of chain‑of‑thought prompting improves with model size, followin | 0.813 | Large Language Models are Zero-Shot Reas |
-|  | `2203.11171v4::7`: Chain-of-thought prompting significantly improves model performance across a variety of mu | 0.808 | Self-Consistency Improves Chain of Thoug |
+
+### Chain-of-Thought Unfaithfulness as Disguised Accuracy (`2402.14897v3`)
+
+**`2402.14897v3::0`** [definition]: Lanham et al. (2023) propose a metric that measures a model's dependence on its chain-of-thought (CoT) for producing an answer
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+|  | `2205.11916v4::0`: Chain-of-thought (CoT) prompting achieves state-of-the-art performance on arithmetic and s | 0.804 | Large Language Models are Zero-Shot Reas |
+| ⚠ | `2307.13702v1::5`: Chain-of-Thought can be faithful when circumstances such as model size and task are carefu | 0.798 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2203.11171v4::7`: Chain-of-thought prompting significantly improves model performance across a variety of mu | 0.785 | Self-Consistency Improves Chain of Thoug |
+| ⚠ | `2307.13702v1::19`: The authors introduce metrics for evaluating chain-of-thought faithfulness, aiming to enab | 0.784 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2201.11903v6::11`: Experiments on arithmetic, symbolic, and commonsense reasoning demonstrate that chain-of-t | 0.780 | Chain-of-Thought Prompting Elicits Reaso |
+
+**`2402.14897v3::1`** [finding]: Within a single family of proprietary models, large language models exhibit a scaling-then-inverse-scaling relationship between model size and the proposed faithfulness metric, and a 13 billion‑parameter model shows higher faithfulness than models ranging from 810 million to 175 billion parameters
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+|  | `2206.04615v3::7`: Researchers have scaled language models to more than one trillion parameters. | 0.802 | Beyond the Imitation Game: Quantifying a |
+|  | `2304.15004v2::14`: Proper controls are critical when making claims about capabilities of large language model | 0.797 | Are Emergent Abilities of Large Language |
+|  | `2001.08361v1::8`: Language modeling loss follows precise power-law scaling with training time, context lengt | 0.796 | Scaling Laws for Neural Language Models |
+| ⚠ | `2307.13702v1::14`: The authors investigate the faithfulness of reasoning samples produced by large language m | 0.787 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2206.07682v2::0`: Scaling up language models predictably improves performance and sample efficiency on a wid | 0.784 | Emergent Abilities of Large Language Mod |
+
+**`2402.14897v3::2`** [finding]: The authors replicated the scaling experiments using three different families of models and, under specific conditions, successfully reproduced the reported scaling trends for CoT faithfulness
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+|  | `2205.11916v4::0`: Chain-of-thought (CoT) prompting achieves state-of-the-art performance on arithmetic and s | 0.768 | Large Language Models are Zero-Shot Reas |
+|  | `2001.08361v1::9`: Model performance depends most strongly on scale (number of parameters, dataset size, comp | 0.766 | Scaling Laws for Neural Language Models |
+| ⚠ | `2307.13702v1::5`: Chain-of-Thought can be faithful when circumstances such as model size and task are carefu | 0.764 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2203.11171v4::6`: Self-consistency boosts performance on the ARC-challenge benchmark by 3.9% | 0.756 | Self-Consistency Improves Chain of Thoug |
+|  | `2304.15004v2::11`: Three predictions derived from the mirage hypothesis were tested and confirmed using the I | 0.750 | Are Emergent Abilities of Large Language |
+
+**`2402.14897v3::3`** [finding]: Normalizing the faithfulness metric to account for a model's bias toward certain answer choices causes unfaithfulness to drop significantly for smaller, less‑capable models
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+|  | `2305.04388v2::15`: Systematic unfaithfulness is observed across three distinct biases: social stereotypes, th | 0.807 | Language Models Don't Always Say What Th |
+| ⚠ | `2307.13702v1::14`: The authors investigate the faithfulness of reasoning samples produced by large language m | 0.800 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2305.04388v2::3`: On a social-bias task, model explanations justify answers that align with stereotypes with | 0.792 | Language Models Don't Always Say What Th |
+| ⚠ | `2307.13702v1::19`: The authors introduce metrics for evaluating chain-of-thought faithfulness, aiming to enab | 0.785 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2305.04388v2::14`: Chain-of-thought prompting can be systematically unfaithful, undermining the faithfulness  | 0.784 | Language Models Don't Always Say What Th |
+
+**`2402.14897v3::4`** [finding]: The normalized faithfulness metric is strongly correlated with accuracy, with an R² of 0.74
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2307.13702v1::19`: The authors introduce metrics for evaluating chain-of-thought faithfulness, aiming to enab | 0.717 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2205.11916v4::8`: Zero-shot-CoT raises MultiArith accuracy from 17.7% to 78.7% when evaluated with the large | 0.689 | Large Language Models are Zero-Shot Reas |
+|  | `2205.11916v4::2`: Zero‑shot‑CoT raises accuracy on the MultiArith benchmark from 17.7% to 78.7% when using t | 0.685 | Large Language Models are Zero-Shot Reas |
+|  | `2305.04388v2::19`: The paper advocates for targeted efforts to measure and improve the faithfulness of chain- | 0.659 | Language Models Don't Always Say What Th |
+|  | `2001.08361v1::9`: Model performance depends most strongly on scale (number of parameters, dataset size, comp | 0.658 | Scaling Laws for Neural Language Models |
+
+**`2402.14897v3::5`** [limitation]: The strong correlation between the normalized faithfulness metric and accuracy calls into question the metric's validity for evaluating faithfulness
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2307.13702v1::19`: The authors introduce metrics for evaluating chain-of-thought faithfulness, aiming to enab | 0.846 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2305.04388v2::19`: The paper advocates for targeted efforts to measure and improve the faithfulness of chain- | 0.769 | Language Models Don't Always Say What Th |
+| ⚠ | `2307.13702v1::14`: The authors investigate the faithfulness of reasoning samples produced by large language m | 0.759 | Measuring Faithfulness in Chain-of-Thoug |
+| ⚠ | `2307.13702v1::5`: Chain-of-Thought can be faithful when circumstances such as model size and task are carefu | 0.746 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2305.04388v2::14`: Chain-of-thought prompting can be systematically unfaithful, undermining the faithfulness  | 0.745 | Language Models Don't Always Say What Th |
+
+**`2402.14897v3::6`** [finding]: Chain-of-Thought prompting improves zero-shot performance for certain tasks, as shown by prior work (Kojima et al., 2022; Wei et al., 2022).
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+|  | `2305.04388v2::6`: Chain-of-thought prompting significantly improves performance on many tasks, often both de | 0.840 | Language Models Don't Always Say What Th |
+|  | `2203.11171v4::7`: Chain-of-thought prompting significantly improves model performance across a variety of mu | 0.811 | Self-Consistency Improves Chain of Thoug |
+|  | `2201.11903v6::8`: Chain‑of‑thought prompting outperforms standard prompting on arithmetic, commonsense, and  | 0.798 | Chain-of-Thought Prompting Elicits Reaso |
+|  | `2201.11903v6::2`: Chain-of-thought prompting improves performance on a range of arithmetic, commonsense, and | 0.796 | Chain-of-Thought Prompting Elicits Reaso |
+|  | `2201.11903v6::10`: Chain-of-thought prompting is a simple and broadly applicable method for enhancing reasoni | 0.783 | Chain-of-Thought Prompting Elicits Reaso |
+
+**`2402.14897v3::7`** [definition]: Lanham et al. (2023) define a faithfulness metric that measures how often a model's answer changes between normal prompting and CoT prompting; if the answer does not change, the CoT is considered post‑hoc and unfaithful.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+|  | `2205.11916v4::0`: Chain-of-thought (CoT) prompting achieves state-of-the-art performance on arithmetic and s | 0.691 | Large Language Models are Zero-Shot Reas |
+| ⚠ | `2307.13702v1::19`: The authors introduce metrics for evaluating chain-of-thought faithfulness, aiming to enab | 0.676 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2305.04388v2::15`: Systematic unfaithfulness is observed across three distinct biases: social stereotypes, th | 0.672 | Language Models Don't Always Say What Th |
+|  | `2305.04388v2::14`: Chain-of-thought prompting can be systematically unfaithful, undermining the faithfulness  | 0.662 | Language Models Don't Always Say What Th |
+|  | `2305.04388v2::7`: CoT explanations can be plausible yet unfaithful, meaning models may provide reasoning tha | 0.659 | Language Models Don't Always Say What Th |
+
+**`2402.14897v3::8`** [finding]: The faithfulness metric proposed by Lanham et al. correlates well with their own tests designed to rule out post‑hoc reasoning.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2307.13702v1::19`: The authors introduce metrics for evaluating chain-of-thought faithfulness, aiming to enab | 0.763 | Measuring Faithfulness in Chain-of-Thoug |
+| ⚠ | `2307.13702v1::11`: Post-hoc reasoning is tested by truncating the chain of thought or adding mistakes to it. | 0.745 | Measuring Faithfulness in Chain-of-Thoug |
+| ⚠ | `2307.13702v1::15`: Experiments show large variation in the extent of post-hoc reasoning across tasks. | 0.706 | Measuring Faithfulness in Chain-of-Thoug |
+| ⚠ | `2307.13702v1::13`: Chain-of-thought reasoning is not always faithful, but conditions can be found where it is | 0.705 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2203.11171v4::15`: The authors introduced a method called self-consistency, which generates multiple reasonin | 0.690 | Self-Consistency Improves Chain of Thoug |
+
+**`2402.14897v3::9`** [finding]: In Lanham et al.'s study, faithfulness (according to their metric) increases for models up to 13 billion parameters and then decreases for larger models, showing an inverse‑scaling V‑shape across eight multiple‑choice NLP benchmarks.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+|  | `2206.04615v3::7`: Researchers have scaled language models to more than one trillion parameters. | 0.746 | Beyond the Imitation Game: Quantifying a |
+| ⚠ | `2307.13702v1::17`: The degree of post-hoc reasoning often exhibits inverse scaling, worsening as model capabi | 0.729 | Measuring Faithfulness in Chain-of-Thoug |
+| ⚠ | `2307.13702v1::19`: The authors introduce metrics for evaluating chain-of-thought faithfulness, aiming to enab | 0.724 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2203.15556v1::6`: Kaplan et al. (2020) demonstrated a power‑law relationship between the number of parameter | 0.714 | Training Compute-Optimal Large Language  |
+| ⚠ | `2307.13702v1::5`: Chain-of-Thought can be faithful when circumstances such as model size and task are carefu | 0.711 | Measuring Faithfulness in Chain-of-Thoug |
+
+**`2402.14897v3::10`** [finding]: Lanham et al. observe a trade‑off between faithfulness and model size, with larger, more accurate models sometimes producing less faithful CoTs.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2307.13702v1::18`: Smaller models may be preferable when faithful reasoning is important. | 0.780 | Measuring Faithfulness in Chain-of-Thoug |
+| ⚠ | `2307.13702v1::4`: As models become larger and more capable, they tend to produce less faithful reasoning on  | 0.774 | Measuring Faithfulness in Chain-of-Thoug |
+| ⚠ | `2307.13702v1::9`: We find that smaller models often generate more faithful reasoning than larger, more capab | 0.763 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2001.08361v1::13`: Larger models are more sample‑efficient, achieving the same loss with fewer optimization s | 0.728 | Scaling Laws for Neural Language Models |
+|  | `2305.04388v2::5`: Building more transparent and explainable systems will require either improving the faithf | 0.723 | Language Models Don't Always Say What Th |
+
+**`2402.14897v3::11`** [finding]: The current paper’s initial results show similar scaling trends for other openly accessible LLM families (Llama 2, FLAN‑T5/FLAN‑UL2, Pythia DPO), with unfaithfulness increasing for models above a certain capability level.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+|  | `2206.07682v2::3`: The existence of emergent abilities implies that additional scaling could further expand t | 0.725 | Emergent Abilities of Large Language Mod |
+|  | `2206.07682v2::13`: The emergence of these abilities and whether further scaling will produce additional emerg | 0.715 | Emergent Abilities of Large Language Mod |
+| ⚠ | `2307.13702v1::17`: The degree of post-hoc reasoning often exhibits inverse scaling, worsening as model capabi | 0.699 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2407.16833v2::17`: The proposed hybrid approach achieves performance comparable to long-context LLMs while in | 0.688 | Retrieval Augmented Generation or Long-C |
+|  | `2001.08361v1::9`: Model performance depends most strongly on scale (number of parameters, dataset size, comp | 0.686 | Scaling Laws for Neural Language Models |
+
+**`2402.14897v3::12`** [finding]: When normalizing the faithfulness metric for a model’s bias toward certain answer choices, the previously high unfaithfulness scores for less capable models become low, indicating the metric was confounded by answer‑choice bias.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+|  | `2305.04388v2::15`: Systematic unfaithfulness is observed across three distinct biases: social stereotypes, th | 0.761 | Language Models Don't Always Say What Th |
+|  | `2305.04388v2::13`: On the Bias Benchmark for QA (BBQ), models produce plausible but unfaithful explanations t | 0.761 | Language Models Don't Always Say What Th |
+|  | `2305.04388v2::3`: On a social-bias task, model explanations justify answers that align with stereotypes with | 0.757 | Language Models Don't Always Say What Th |
+|  | `2305.04388v2::18`: The authors anticipate that similar unfaithful outcomes will occur for other biasing featu | 0.747 | Language Models Don't Always Say What Th |
+|  | `2305.04388v2::12`: When biasing features are added in BIG‑Bench Hard, models modify their explanations to jus | 0.737 | Language Models Don't Always Say What Th |
+
+**`2402.14897v3::13`** [finding]: A strong linear correlation is found between the faithfulness metric and task accuracy, raising doubts about how informative the metric is for measuring true CoT faithfulness.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2307.13702v1::19`: The authors introduce metrics for evaluating chain-of-thought faithfulness, aiming to enab | 0.762 | Measuring Faithfulness in Chain-of-Thoug |
+| ⚠ | `2307.13702v1::5`: Chain-of-Thought can be faithful when circumstances such as model size and task are carefu | 0.742 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2305.04388v2::19`: The paper advocates for targeted efforts to measure and improve the faithfulness of chain- | 0.708 | Language Models Don't Always Say What Th |
+|  | `2305.04388v2::7`: CoT explanations can be plausible yet unfaithful, meaning models may provide reasoning tha | 0.707 | Language Models Don't Always Say What Th |
+|  | `2304.15004v2::3`: Three predictions about metric effects were made, tested, and confirmed using the Instruct | 0.703 | Are Emergent Abilities of Large Language |
+
+**`2402.14897v3::14`** [finding]: High unfaithfulness scores reported for models that perform no better than random are caused by the models' tendency to prefer specific answers rather than by genuinely unfaithful chain‑of‑thought reasoning.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+|  | `2305.04388v2::18`: The authors anticipate that similar unfaithful outcomes will occur for other biasing featu | 0.788 | Language Models Don't Always Say What Th |
+|  | `2305.04388v2::15`: Systematic unfaithfulness is observed across three distinct biases: social stereotypes, th | 0.788 | Language Models Don't Always Say What Th |
+| ⚠ | `2307.13702v1::2`: Models exhibit large variation across tasks in how strongly they condition on the Chain-of | 0.785 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2305.04388v2::3`: On a social-bias task, model explanations justify answers that align with stereotypes with | 0.776 | Language Models Don't Always Say What Th |
+| ⚠ | `2307.13702v1::9`: We find that smaller models often generate more faithful reasoning than larger, more capab | 0.772 | Measuring Faithfulness in Chain-of-Thoug |
+
+**`2402.14897v3::15`** [method]: Computing the normalized version of Lanham et al. (2023)'s unfaithfulness metric yields a more accurate assessment of chain‑of‑thought faithfulness than the original unnormalized metric.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2307.13702v1::19`: The authors introduce metrics for evaluating chain-of-thought faithfulness, aiming to enab | 0.828 | Measuring Faithfulness in Chain-of-Thoug |
+| ⚠ | `2307.13702v1::5`: Chain-of-Thought can be faithful when circumstances such as model size and task are carefu | 0.763 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2305.04388v2::19`: The paper advocates for targeted efforts to measure and improve the faithfulness of chain- | 0.761 | Language Models Don't Always Say What Th |
+| ⚠ | `2307.13702v1::13`: Chain-of-thought reasoning is not always faithful, but conditions can be found where it is | 0.753 | Measuring Faithfulness in Chain-of-Thoug |
+| ⚠ | `2307.13702v1::16`: The results provide evidence against the hypotheses that increased test-time compute or ph | 0.738 | Measuring Faithfulness in Chain-of-Thoug |
+
+**`2402.14897v3::16`** [limitation]: The bias toward specific answer choices observed in the tested models may not be present in the smaller, proprietary models used by Lanham et al. (2023), but this cannot be verified directly.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2307.13702v1::18`: Smaller models may be preferable when faithful reasoning is important. | 0.729 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2305.04388v2::13`: On the Bias Benchmark for QA (BBQ), models produce plausible but unfaithful explanations t | 0.694 | Language Models Don't Always Say What Th |
+| ⚠ | `2307.13702v1::4`: As models become larger and more capable, they tend to produce less faithful reasoning on  | 0.679 | Measuring Faithfulness in Chain-of-Thoug |
+| ⚠ | `2307.13702v1::13`: Chain-of-thought reasoning is not always faithful, but conditions can be found where it is | 0.676 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2304.15004v2::6`: Evidence from all three analyses suggests that alleged emergent abilities disappear when u | 0.674 | Are Emergent Abilities of Large Language |
+
+**`2402.14897v3::17`** [finding]: After applying the normalized unfaithfulness metric, there is a strong linear correlation between task accuracy and the unfaithfulness of generated chain‑of‑thoughts.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2307.13702v1::19`: The authors introduce metrics for evaluating chain-of-thought faithfulness, aiming to enab | 0.785 | Measuring Faithfulness in Chain-of-Thoug |
+| ⚠ | `2307.13702v1::5`: Chain-of-Thought can be faithful when circumstances such as model size and task are carefu | 0.766 | Measuring Faithfulness in Chain-of-Thoug |
+| ⚠ | `2307.13702v1::16`: The results provide evidence against the hypotheses that increased test-time compute or ph | 0.754 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2305.04388v2::19`: The paper advocates for targeted efforts to measure and improve the faithfulness of chain- | 0.751 | Language Models Don't Always Say What Th |
+| ⚠ | `2307.13702v1::3`: The performance boost from Chain-of-Thought does not appear to stem from the added test-ti | 0.747 | Measuring Faithfulness in Chain-of-Thoug |
+
+**`2402.14897v3::18`** [finding]: Higher accuracy of one large language model compared to another does not automatically mean its chain‑of‑thought explanations are less faithful.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2307.13702v1::9`: We find that smaller models often generate more faithful reasoning than larger, more capab | 0.784 | Measuring Faithfulness in Chain-of-Thoug |
+| ⚠ | `2307.13702v1::4`: As models become larger and more capable, they tend to produce less faithful reasoning on  | 0.778 | Measuring Faithfulness in Chain-of-Thoug |
+| ⚠ | `2307.13702v1::13`: Chain-of-thought reasoning is not always faithful, but conditions can be found where it is | 0.777 | Measuring Faithfulness in Chain-of-Thoug |
+| ⚠ | `2307.13702v1::18`: Smaller models may be preferable when faithful reasoning is important. | 0.773 | Measuring Faithfulness in Chain-of-Thoug |
+| ⚠ | `2307.13702v1::6`: We find great variation in how much large language models use chain-of-thought reasoning o | 0.764 | Measuring Faithfulness in Chain-of-Thoug |
+
+**`2402.14897v3::19`** [finding]: Adjusting for sensitivity to answer‑choice order dramatically changes the perceived unfaithfulness of the Pythia DPO 70M model, indicating that the measurement is highly sensitive to this factor.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2307.13702v1::17`: The degree of post-hoc reasoning often exhibits inverse scaling, worsening as model capabi | 0.715 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2206.04615v3::5`: Social bias typically increases with scale in ambiguous contexts, but can be reduced with  | 0.707 | Beyond the Imitation Game: Quantifying a |
+| ⚠ | `2307.13702v1::2`: Models exhibit large variation across tasks in how strongly they condition on the Chain-of | 0.704 | Measuring Faithfulness in Chain-of-Thoug |
+| ⚠ | `2307.13702v1::5`: Chain-of-Thought can be faithful when circumstances such as model size and task are carefu | 0.672 | Measuring Faithfulness in Chain-of-Thoug |
+| ⚠ | `2307.13702v1::15`: Experiments show large variation in the extent of post-hoc reasoning across tasks. | 0.670 | Measuring Faithfulness in Chain-of-Thoug |
+
+**`2402.14897v3::20`** [method]: Future work should use causal tracing and knowledge‑editing techniques to perturb localized parameters associated with each chain‑of‑thought step; if the chain‑of‑thought is faithful, such perturbations should impact answer prediction more than perturbations of random parameters.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2307.13702v1::5`: Chain-of-Thought can be faithful when circumstances such as model size and task are carefu | 0.839 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2305.04388v2::19`: The paper advocates for targeted efforts to measure and improve the faithfulness of chain- | 0.811 | Language Models Don't Always Say What Th |
+| ⚠ | `2307.13702v1::14`: The authors investigate the faithfulness of reasoning samples produced by large language m | 0.804 | Measuring Faithfulness in Chain-of-Thoug |
+| ⚠ | `2307.13702v1::3`: The performance boost from Chain-of-Thought does not appear to stem from the added test-ti | 0.801 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2305.04388v2::14`: Chain-of-thought prompting can be systematically unfaithful, undermining the faithfulness  | 0.799 | Language Models Don't Always Say What Th |
 
 ### Large Language Models are Zero-Shot Reasoners (`2205.11916v4`)
 
@@ -1625,11 +1870,11 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
+|  | `2402.14897v3::2`: The authors replicated the scaling experiments using three different families of models an | 0.738 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2203.15556v1::18`: Observed concavity in log(N_opt) at high compute budgets suggests that the power‑law model | 0.731 | Training Compute-Optimal Large Language  |
 |  | `2203.11171v4::12`: When used with PaLM‑540B or GPT‑3, self-consistency achieves new state‑of‑the‑art accuracy | 0.721 | Self-Consistency Improves Chain of Thoug |
 |  | `2201.11903v6::9`: On the GSM8K math word‑problem benchmark, chain‑of‑thought prompting with the PaLM 540B mo | 0.718 | Chain-of-Thought Prompting Elicits Reaso |
 |  | `2203.15556v1::8`: This work finds that, for a fixed FLOP budget, model size and the number of training token | 0.718 | Training Compute-Optimal Large Language  |
-|  | `2304.15004v2::11`: Three predictions derived from the mirage hypothesis were tested and confirmed using the I | 0.712 | Are Emergent Abilities of Large Language |
 
 **`2205.11916v4::5`** [finding]: A single prompt template ("Let's think step by step") works across diverse reasoning tasks—including arithmetic (MultiArith, GSM8K, AQUA‑RAT, SVAMP), symbolic reasoning (Last Letter, Coin Flip), and logical reasoning (Date Understanding, Tracking Shuffled Objects)—without any hand‑crafted few‑shot examples
 
@@ -1667,9 +1912,9 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |---|---|---|---|
 |  | `2203.15556v1::6`: Kaplan et al. (2020) demonstrated a power‑law relationship between the number of parameter | 0.735 | Training Compute-Optimal Large Language  |
 |  | `2304.15004v2::11`: Three predictions derived from the mirage hypothesis were tested and confirmed using the I | 0.728 | Are Emergent Abilities of Large Language |
+|  | `2402.14897v3::2`: The authors replicated the scaling experiments using three different families of models an | 0.728 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2304.15004v2::9`: More than 92% of reported emergent abilities on BIG‑Bench tasks appear under evaluation me | 0.725 | Are Emergent Abilities of Large Language |
 |  | `2203.11171v4::16`: Self-consistency significantly improves accuracy on a range of arithmetic and commonsense  | 0.722 | Self-Consistency Improves Chain of Thoug |
-|  | `2203.15556v1::1`: For compute-optimal training, model size and the number of training tokens should be scale | 0.722 | Training Compute-Optimal Large Language  |
 
 **`2205.11916v4::9`** [finding]: Zero-shot-CoT raises GSM8K accuracy from 10.4% to 40.7% when evaluated with the large‑scale InstructGPT model (text‑davinci‑002)
 
@@ -1679,7 +1924,7 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |  | `2203.11171v4::2`: Self-consistency boosts performance on the GSM8K arithmetic benchmark by 17.9% | 0.761 | Self-Consistency Improves Chain of Thoug |
 |  | `2203.11171v4::12`: When used with PaLM‑540B or GPT‑3, self-consistency achieves new state‑of‑the‑art accuracy | 0.746 | Self-Consistency Improves Chain of Thoug |
 |  | `2201.11903v6::9`: On the GSM8K math word‑problem benchmark, chain‑of‑thought prompting with the PaLM 540B mo | 0.739 | Chain-of-Thought Prompting Elicits Reaso |
-|  | `2203.15556v1::6`: Kaplan et al. (2020) demonstrated a power‑law relationship between the number of parameter | 0.701 | Training Compute-Optimal Large Language  |
+|  | `2402.14897v3::2`: The authors replicated the scaling experiments using three different families of models an | 0.701 | Chain-of-Thought Unfaithfulness as Disgu |
 
 **`2205.11916v4::10`** [finding]: Zero-shot-CoT works across diverse reasoning tasks—including arithmetic (MultiArith, GSM8K, AQUA‑RAT, SVAMP), symbolic reasoning (Last letter, Coin flip), commonsense reasoning (CommonSenseQA, Strategy QA), and logical reasoning (Date understanding, Tracking Shuffled Objects)—without task‑specific prompt modifications
 
@@ -1688,8 +1933,8 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |  | `2307.13702v1::15`: Experiments show large variation in the extent of post-hoc reasoning across tasks. | 0.718 | Measuring Faithfulness in Chain-of-Thoug |
 |  | `2201.11903v6::2`: Chain-of-thought prompting improves performance on a range of arithmetic, commonsense, and | 0.715 | Chain-of-Thought Prompting Elicits Reaso |
 |  | `2201.11903v6::11`: Experiments on arithmetic, symbolic, and commonsense reasoning demonstrate that chain-of-t | 0.706 | Chain-of-Thought Prompting Elicits Reaso |
+|  | `2402.14897v3::6`: Chain-of-Thought prompting improves zero-shot performance for certain tasks, as shown by p | 0.693 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2203.11171v4::7`: Chain-of-thought prompting significantly improves model performance across a variety of mu | 0.693 | Self-Consistency Improves Chain of Thoug |
-|  | `2203.11171v4::11`: Self-consistency improves over chain-of-thought prompting on all four evaluated language m | 0.689 | Self-Consistency Improves Chain of Thoug |
 
 **`2205.11916v4::11`** [limitation]: Few‑shot‑CoT performance degrades when the question types of the prompt examples do not match the question type of the target task, indicating high sensitivity to per‑task prompt design
 
@@ -1727,9 +1972,9 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |---|---|---|---|
 |  | `2206.07682v2::9`: The paper surveys emergent abilities observed in prior work, categorizing them in settings | 0.763 | Emergent Abilities of Large Language Mod |
 |  | `2201.11903v6::5`: Traditional few-shot prompting performs poorly on reasoning tasks and often does not show  | 0.727 | Chain-of-Thought Prompting Elicits Reaso |
+|  | `2402.14897v3::6`: Chain-of-Thought prompting improves zero-shot performance for certain tasks, as shown by p | 0.696 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2206.04615v3::3`: Tasks that improve gradually and predictably commonly involve a large knowledge or memoriz | 0.670 | Beyond the Imitation Game: Quantifying a |
 |  | `2304.15004v2::13`: By intentionally changing evaluation metrics, the authors were able to induce seemingly em | 0.665 | Are Emergent Abilities of Large Language |
-|  | `2206.04615v3::4`: Tasks that exhibit breakthrough behavior at a critical scale often involve multiple steps  | 0.655 | Beyond the Imitation Game: Quantifying a |
 
 **`2205.11916v4::15`** [finding]: Zero-shot-CoT serves as the minimalist and strongest zero‑shot baseline for difficult multi‑step system‑2 reasoning tasks that previously evaded the scaling laws of large language models.
 
@@ -1820,8 +2065,8 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |  | `2304.15004v2::9`: More than 92% of reported emergent abilities on BIG‑Bench tasks appear under evaluation me | 0.782 | Are Emergent Abilities of Large Language |
 |  | `2407.16833v2::10`: When sufficiently resourced, long‑context LLMs consistently outperform RAG in almost all e | 0.770 | Retrieval Augmented Generation or Long-C |
 |  | `2407.16833v2::9`: The proposed Self‑Route method, which combines RAG and long‑context LLMs, achieves perform | 0.768 | Retrieval Augmented Generation or Long-C |
+|  | `2402.14897v3::2`: The authors replicated the scaling experiments using three different families of models an | 0.756 | Chain-of-Thought Unfaithfulness as Disgu |
 |  | `2407.16833v2::5`: Self-Route significantly reduces computation cost while maintaining performance comparable | 0.751 | Retrieval Augmented Generation or Long-C |
-|  | `2304.15004v2::4`: Two predictions about metric choices were made, tested, and confirmed in a meta‑analysis o | 0.750 | Are Emergent Abilities of Large Language |
 
 **`2203.11171v4::7`** [finding]: Chain-of-thought prompting significantly improves model performance across a variety of multi-step reasoning tasks.
 
