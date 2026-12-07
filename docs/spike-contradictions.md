@@ -16,6 +16,33 @@
 | [2307.13702v1](https://arxiv.org/abs/2307.13702v1) | Measuring Faithfulness in Chain-of-Thought Reasoning | cot_faithfulness | no (distractor) | False |
 | [2205.11916v4](https://arxiv.org/abs/2205.11916v4) | Large Language Models are Zero-Shot Reasoners | cot_faithfulness | no (distractor) | False |
 | [2203.11171v4](https://arxiv.org/abs/2203.11171v4) | Self-Consistency Improves Chain of Thought Reasoning in Language Models | cot_faithfulness | no (distractor) | False |
+| [2310.03025v2](https://arxiv.org/abs/2310.03025v2) | Retrieval meets Long Context Large Language Models | rag_long_context | yes (rag_vs_lc) | False |
+| [2407.16833v2](https://arxiv.org/abs/2407.16833v2) | Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach | rag_long_context | yes (rag_vs_lc) | False |
+
+## Go / no-go thresholds — fixed 2026-12-07, before any label (D1)
+
+Decided by the project owner (the values proposed in `docs/plan-p0-p3.md`) and committed **before a single pair was labelled**, so the verdict is a test rather than a post-hoc reading of the data. Do not change them after labelling starts.
+
+- **GO** if **≥ 8 of ~12 expected-counterpart anchors** have a real contradiction (labelled CONTRADICTS) in their own top-5, **and** **≥ 5 distinct real CONTRADICTS pairs** are labelled.
+- **NO-GO, low recall:** redesign candidate generation (concept-bucketed candidates or a second fulltext leg) before P2 locks the schema.
+- **NO-GO, recall fine but few real contradictions:** a corpus/section problem. Widen the sections or revisit the topics before P2.
+
+Recall is scored **one-way**: the real counterpart is in the anchor's *own* top-5. `scripts/spike_metrics.py` also prints recall under a symmetric union of both directions as evidence for the candidate-generation design (see the `faithfulness` pair below); it does not change the threshold.
+
+**Known bias (D2):** the `rag_vs_lc` pair was added on its own, without same-topic distractor papers, so its claims compete for top-5 slots only with off-topic claims. Its recall is optimistic.
+
+## How to label
+
+`docs/spike-labels.csv` has one row per (claim, top-5 neighbour): 420 rows. Fill in two columns and nothing else:
+
+- `role`, on all five rows of each claim you pick as an anchor: `counterpart` (~12, where you expect an opposing claim in the partner paper) or `control` (~8, where you expect none). Leave every other claim's rows blank.
+- `label`, on each anchor row: `CONTRADICTS`, `SUPPORTS` or `NEITHER`.
+
+Then run `uv run python scripts/spike_metrics.py` and paste its output into the Verdict section. The script prints the numbers next to the thresholds; it does not write the verdict.
+
+## Verdict
+
+_Not labelled yet. Written by the project owner after labelling._
 
 ## Extraction prompt (verbatim — this is P2's starting point)
 
@@ -41,7 +68,7 @@ Human message template: `Paper: {title}\n\nSection ({section}):\n{content}` — 
 
 ## HEADLINE RESULT
 
-For each known-contradicting pair: does a claim from paper A appear in paper B's *own* top-5 neighbours, and vice versa? Each claim's top-5 was computed against **all 71 claims from all 10 papers**, not just the pair partner — so the two directions are not guaranteed symmetric.
+For each known-contradicting pair: does a claim from paper A appear in paper B's *own* top-5 neighbours, and vice versa? Each claim's top-5 was computed against **all 84 claims from all 12 papers**, not just the pair partner — so the two directions are not guaranteed symmetric.
 
 ### `emergence`: Emergent Abilities of Large Language Models ↔ Are Emergent Abilities of Large Language Models a Mirage?
 
@@ -53,19 +80,24 @@ For each known-contradicting pair: does a claim from paper A appear in paper B's
 - **A→B**: **no claim from paper A has any paper-B claim in its top-5.**
 - **B→A**: `2305.04388v2::3` finds `2201.11903v6::2` in its own top-5, at **rank 1**, score **0.793**.
 
+### `rag_vs_lc`: Retrieval meets Long Context Large Language Models ↔ Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach
+
+- **A→B**: `2310.03025v2::0` finds `2407.16833v2::1` in its own top-5, at **rank 1**, score **0.903**.
+- **B→A**: `2407.16833v2::1` finds `2310.03025v2::0` in its own top-5, at **rank 1**, score **0.903**.
+
 ## Similarity score distribution
 
-Across all 355 cross-paper top-5 entries (71 claims × up to 5 neighbours each, other-paper only):
+Across all 420 cross-paper top-5 entries (84 claims × up to 5 neighbours each, other-paper only):
 
 | min | median | mean | p90 | max |
 |---|---|---|---|---|
-| 0.569 | 0.749 | 0.741 | 0.814 | 0.873 |
+| 0.573 | 0.754 | 0.751 | 0.828 | 0.903 |
 
 For reference, `LINK_MIN_SIM_CEILING` (the lowest cosine at which a real contradiction appeared) should be set once the pairs below are hand-labelled — **not** from this distribution alone, since this is the distribution of *all* top-5 entries, most of which are same-topic-but-not-contradicting.
 
 ## Token usage (real data for the P1 audit)
 
-Totals across all 10 extraction calls: **7070 input, 4677 output (1989 of that reasoning), 11747 total tokens.** Well under the spike's ~80K budget. **Zero empty completions** — gpt-oss-120b at `reasoning_effort=low`, `max_completion_tokens=2000` returned usable content on every one of these 10 calls.
+Totals across all 12 extraction calls: **8538 input, 5648 output (2445 of that reasoning), 14186 total tokens.** Well under the spike's ~80K budget. **Zero empty completions** — gpt-oss-120b at `reasoning_effort=low`, `max_completion_tokens=2000` returned usable content on every one of these 12 calls.
 
 | ArXiv ID | prompt | completion | reasoning | finish_reason | claims |
 |---|---|---|---|---|---|
@@ -79,8 +111,10 @@ Totals across all 10 extraction calls: **7070 input, 4677 output (1989 of that r
 | 2307.13702v1 | 736 | 491 | 255 | stop | 7 |
 | 2205.11916v4 | 766 | 552 | 235 | stop | 6 |
 | 2203.11171v4 | 994 | 598 | 209 | stop | 10 |
+| 2310.03025v2 | 884 | 611 | 277 | stop | 7 |
+| 2407.16833v2 | 584 | 360 | 179 | stop | 6 |
 
-**Caveat this is not yet a P1-quality audit:** 10 calls, one model (`gpt-oss-120b`), one `reasoning_effort` (`low`), one prompt version, single abstract+conclusion sections (not the full per-section batching P2 will use). Real per-call sizes here are noticeably smaller than the spec's ~3-5K/call estimate — worth re-checking against real full-paper sections in the P1 audit rather than assuming this generalizes.
+**Caveat this is not yet a P1-quality audit:** 12 calls, one model (`gpt-oss-120b`), one `reasoning_effort` (`low`), one prompt version, single abstract+conclusion sections (not the full per-section batching P2 will use). Real per-call sizes here are noticeably smaller than the spec's ~3-5K/call estimate — worth re-checking against real full-paper sections in the P1 audit rather than assuming this generalizes.
 
 ## All claims and their top-5 cross-paper neighbours
 
@@ -93,10 +127,10 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
 |  | `2001.08361v1::5`: Larger language models are significantly more sample‑efficient than smaller ones. | 0.867 | Scaling Laws for Neural Language Models |
+|  | `2310.03025v2::1`: Retrieval augmentation significantly improves the performance of large language models reg | 0.831 | Retrieval meets Long Context Large Langu |
 |  | `2201.11903v6::0`: Generating a chain of thought—a series of intermediate reasoning steps—significantly impro | 0.829 | Chain-of-Thought Prompting Elicits Reaso |
 |  | `2205.11916v4::5`: The strong performance of a single prompt across diverse tasks suggests that large languag | 0.805 | Large Language Models are Zero-Shot Reas |
 |  | `2001.08361v1::0`: The cross-entropy loss of language models scales as a power-law with model size, dataset s | 0.793 | Scaling Laws for Neural Language Models |
-|  | `2201.11903v6::3`: Prompting a 540 billion‑parameter language model with eight chain-of-thought exemplars ach | 0.789 | Chain-of-Thought Prompting Elicits Reaso |
 
 **`2206.07682v2::1`** [definition]: An emergent ability is defined as a capability that is absent in smaller models but present in larger models.
 
@@ -258,9 +292,9 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |---|---|---|---|
 |  | `2001.08361v1::2`: Simple equations accurately describe how overfitting depends on model size and dataset siz | 0.774 | Scaling Laws for Neural Language Models |
 |  | `2001.08361v1::3`: Simple equations accurately describe how training speed depends on model size. | 0.773 | Scaling Laws for Neural Language Models |
+|  | `2310.03025v2::1`: Retrieval augmentation significantly improves the performance of large language models reg | 0.761 | Retrieval meets Long Context Large Langu |
 |  | `2001.08361v1::5`: Larger language models are significantly more sample‑efficient than smaller ones. | 0.761 | Scaling Laws for Neural Language Models |
 |  | `2206.07682v2::0`: Scaling up language models predictably improves performance and sample efficiency on a wid | 0.752 | Emergent Abilities of Large Language Mod |
-|  | `2001.08361v1::6`: Compute‑efficient training is achieved by training very large models on a relatively modes | 0.722 | Scaling Laws for Neural Language Models |
 
 **`2206.04615v3::2`** [finding]: Tasks that improve gradually and predictably commonly involve a large knowledge or memorization component
 
@@ -307,10 +341,10 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
 |  | `2201.11903v6::3`: Prompting a 540 billion‑parameter language model with eight chain-of-thought exemplars ach | 0.753 | Chain-of-Thought Prompting Elicits Reaso |
+|  | `2407.16833v2::5`: The study benchmarks Retrieval Augmented Generation and long-context LLMs on various publi | 0.738 | Retrieval Augmented Generation or Long-C |
 |  | `2304.15004v2::5`: By selecting appropriate metrics, the authors were able to induce seemingly emergent abili | 0.734 | Are Emergent Abilities of Large Language |
-|  | `2001.08361v1::0`: The cross-entropy loss of language models scales as a power-law with model size, dataset s | 0.712 | Scaling Laws for Neural Language Models |
-|  | `2206.07682v2::0`: Scaling up language models predictably improves performance and sample efficiency on a wid | 0.710 | Emergent Abilities of Large Language Mod |
-|  | `2205.11916v4::0`: Adding the phrase "Let's think step by step" before each answer enables large language mod | 0.709 | Large Language Models are Zero-Shot Reas |
+|  | `2310.03025v2::1`: Retrieval augmentation significantly improves the performance of large language models reg | 0.723 | Retrieval meets Long Context Large Langu |
+|  | `2310.03025v2::4`: Simple retrieval augmentation enables 4K‑context LLMs to perform comparably to 16K‑context | 0.718 | Retrieval meets Long Context Large Langu |
 
 ### Training Compute-Optimal Large Language Models (`2203.15556v1`)
 
@@ -338,11 +372,11 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
+|  | `2310.03025v2::3`: The retrieval‑augmented Llama2‑70B‑32k model is faster at generation than its non‑retrieva | 0.722 | Retrieval meets Long Context Large Langu |
 |  | `2206.07682v2::0`: Scaling up language models predictably improves performance and sample efficiency on a wid | 0.712 | Emergent Abilities of Large Language Mod |
 |  | `2001.08361v1::5`: Larger language models are significantly more sample‑efficient than smaller ones. | 0.712 | Scaling Laws for Neural Language Models |
 |  | `2201.11903v6::3`: Prompting a 540 billion‑parameter language model with eight chain-of-thought exemplars ach | 0.710 | Chain-of-Thought Prompting Elicits Reaso |
 |  | `2206.04615v3::6`: OpenAI GPT models, Google-internal dense transformer architectures, and Switch-style spars | 0.707 | Beyond the Imitation Game: Quantifying a |
-|  | `2205.11916v4::2`: Zero-shot-CoT significantly outperforms standard zero-shot performance on a range of reaso | 0.677 | Large Language Models are Zero-Shot Reas |
 
 **`2203.15556v1::3`** [finding]: Chinchilla achieves a state‑of‑the‑art average accuracy of 67.5 % on the MMLU benchmark, a 7 % improvement over Gopher.
 
@@ -350,9 +384,9 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |---|---|---|---|
 |  | `2206.07682v2::0`: Scaling up language models predictably improves performance and sample efficiency on a wid | 0.590 | Emergent Abilities of Large Language Mod |
 |  | `2203.11171v4::1`: Self-consistency improves accuracy on the GSM8K arithmetic benchmark by 17.9% compared to  | 0.589 | Self-Consistency Improves Chain of Thoug |
+|  | `2310.03025v2::3`: The retrieval‑augmented Llama2‑70B‑32k model is faster at generation than its non‑retrieva | 0.587 | Retrieval meets Long Context Large Langu |
 |  | `2203.11171v4::2`: Self-consistency improves accuracy on the SVAMP arithmetic benchmark by 11.0% compared to  | 0.585 | Self-Consistency Improves Chain of Thoug |
 |  | `2201.11903v6::3`: Prompting a 540 billion‑parameter language model with eight chain-of-thought exemplars ach | 0.580 | Chain-of-Thought Prompting Elicits Reaso |
-|  | `2206.04615v3::1`: Performance is remarkably similar across model classes, though sparsity provides benefits | 0.579 | Beyond the Imitation Game: Quantifying a |
 
 **`2203.15556v1::4`** [limitation]: The analysis assumes the efficient computational frontier follows a power‑law relationship between compute budget, model size, and number of training tokens, but observes concavity at high compute budgets, suggesting possible overestimation of optimal model size.
 
@@ -371,8 +405,8 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |  | `2206.07682v2::2`: Emergent abilities cannot be predicted simply by extrapolating the performance of smaller  | 0.630 | Emergent Abilities of Large Language Mod |
 |  | `2206.07682v2::4`: Meaningful performance of emergent abilities has only been observed at a certain computati | 0.617 | Emergent Abilities of Large Language Mod |
 |  | `2001.08361v1::6`: Compute‑efficient training is achieved by training very large models on a relatively modes | 0.612 | Scaling Laws for Neural Language Models |
+|  | `2310.03025v2::5`: Extending the context window of a 70B‑parameter model to 64K tokens would require substant | 0.587 | Retrieval meets Long Context Large Langu |
 |  | `2206.07682v2::3`: The existence of emergent abilities implies that additional scaling could further expand t | 0.573 | Emergent Abilities of Large Language Mod |
-|  | `2304.15004v2::7`: Lack of public release of models and their outputs can hinder independent scientific inves | 0.569 | Are Emergent Abilities of Large Language |
 
 **`2203.15556v1::6`** [limitation]: All training runs in the study were conducted on less than one epoch of data, so results may not generalize to multi‑epoch training regimes.
 
@@ -391,8 +425,8 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |  | `2001.08361v1::0`: The cross-entropy loss of language models scales as a power-law with model size, dataset s | 0.658 | Scaling Laws for Neural Language Models |
 |  | `2203.11171v4::9`: Language models can sometimes generate incorrect or nonsensical reasoning paths, indicatin | 0.650 | Self-Consistency Improves Chain of Thoug |
 |  | `2206.07682v2::0`: Scaling up language models predictably improves performance and sample efficiency on a wid | 0.633 | Emergent Abilities of Large Language Mod |
+|  | `2407.16833v2::0`: When resources are sufficient, long-context LLMs consistently outperform Retrieval Augment | 0.620 | Retrieval Augmented Generation or Long-C |
 |  | `2001.08361v1::5`: Larger language models are significantly more sample‑efficient than smaller ones. | 0.620 | Scaling Laws for Neural Language Models |
-|  | `2307.13702v1::6`: The authors introduce metrics for evaluating CoT faithfulness to facilitate increasing the | 0.609 | Measuring Faithfulness in Chain-of-Thoug |
 
 ### Scaling Laws for Neural Language Models (`2001.08361v1`)
 
@@ -403,18 +437,18 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |  | `2206.07682v2::0`: Scaling up language models predictably improves performance and sample efficiency on a wid | 0.793 | Emergent Abilities of Large Language Mod |
 |  | `2304.15004v2::0`: Recent work claims that large language models display emergent abilities that appear sharp | 0.767 | Are Emergent Abilities of Large Language |
 |  | `2206.07682v2::3`: The existence of emergent abilities implies that additional scaling could further expand t | 0.752 | Emergent Abilities of Large Language Mod |
-|  | `2203.15556v1::4`: The analysis assumes the efficient computational frontier follows a power‑law relationship | 0.732 | Training Compute-Optimal Large Language  |
-|  | `2201.11903v6::4`: Chain‑of‑thought reasoning is an emergent property of model scale that allows sufficiently | 0.728 | Chain-of-Thought Prompting Elicits Reaso |
+|  | `2310.03025v2::1`: Retrieval augmentation significantly improves the performance of large language models reg | 0.748 | Retrieval meets Long Context Large Langu |
+|  | `2407.16833v2::5`: The study benchmarks Retrieval Augmented Generation and long-context LLMs on various publi | 0.741 | Retrieval Augmented Generation or Long-C |
 
 **`2001.08361v1::1`** [finding]: Within a wide range, architectural details such as network width or depth have minimal effects on loss scaling.
 
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
+|  | `2407.16833v2::3`: Self-Route reduces computation cost while maintaining performance comparable to long-conte | 0.666 | Retrieval Augmented Generation or Long-C |
+|  | `2407.16833v2::4`: Retrieval Augmented Generation remains a viable option when input length considerably exce | 0.629 | Retrieval Augmented Generation or Long-C |
 |  | `2203.11171v4::8`: A limitation of self-consistency is increased computational cost, though using a small num | 0.624 | Self-Consistency Improves Chain of Thoug |
+|  | `2310.03025v2::0`: A 4K‑context LLM augmented with simple retrieval at generation achieves performance compar | 0.606 | Retrieval meets Long Context Large Langu |
 |  | `2203.15556v1::4`: The analysis assumes the efficient computational frontier follows a power‑law relationship | 0.606 | Training Compute-Optimal Large Language  |
-|  | `2206.04615v3::1`: Performance is remarkably similar across model classes, though sparsity provides benefits | 0.605 | Beyond the Imitation Game: Quantifying a |
-|  | `2206.07682v2::4`: Meaningful performance of emergent abilities has only been observed at a certain computati | 0.594 | Emergent Abilities of Large Language Mod |
-|  | `2203.15556v1::1`: For compute-optimal training, model size and number of training tokens should be scaled eq | 0.590 | Training Compute-Optimal Large Language  |
 
 **`2001.08361v1::2`** [finding]: Simple equations accurately describe how overfitting depends on model size and dataset size.
 
@@ -424,7 +458,7 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |  | `2203.15556v1::4`: The analysis assumes the efficient computational frontier follows a power‑law relationship | 0.771 | Training Compute-Optimal Large Language  |
 |  | `2206.07682v2::0`: Scaling up language models predictably improves performance and sample efficiency on a wid | 0.704 | Emergent Abilities of Large Language Mod |
 |  | `2203.15556v1::1`: For compute-optimal training, model size and number of training tokens should be scaled eq | 0.700 | Training Compute-Optimal Large Language  |
-|  | `2206.04615v3::0`: Model performance and calibration both improve with scale, but are poor in absolute terms  | 0.689 | Beyond the Imitation Game: Quantifying a |
+|  | `2407.16833v2::4`: Retrieval Augmented Generation remains a viable option when input length considerably exce | 0.692 | Retrieval Augmented Generation or Long-C |
 
 **`2001.08361v1::3`** [finding]: Simple equations accurately describe how training speed depends on model size.
 
@@ -443,18 +477,18 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |  | `2203.15556v1::4`: The analysis assumes the efficient computational frontier follows a power‑law relationship | 0.760 | Training Compute-Optimal Large Language  |
 |  | `2203.15556v1::1`: For compute-optimal training, model size and number of training tokens should be scaled eq | 0.714 | Training Compute-Optimal Large Language  |
 |  | `2203.11171v4::8`: A limitation of self-consistency is increased computational cost, though using a small num | 0.696 | Self-Consistency Improves Chain of Thoug |
+|  | `2407.16833v2::3`: Self-Route reduces computation cost while maintaining performance comparable to long-conte | 0.658 | Retrieval Augmented Generation or Long-C |
 |  | `2206.07682v2::0`: Scaling up language models predictably improves performance and sample efficiency on a wid | 0.643 | Emergent Abilities of Large Language Mod |
-|  | `2206.07682v2::3`: The existence of emergent abilities implies that additional scaling could further expand t | 0.642 | Emergent Abilities of Large Language Mod |
 
 **`2001.08361v1::5`** [finding]: Larger language models are significantly more sample‑efficient than smaller ones.
 
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
 |  | `2206.07682v2::0`: Scaling up language models predictably improves performance and sample efficiency on a wid | 0.867 | Emergent Abilities of Large Language Mod |
+|  | `2310.03025v2::1`: Retrieval augmentation significantly improves the performance of large language models reg | 0.801 | Retrieval meets Long Context Large Langu |
 |  | `2206.07682v2::3`: The existence of emergent abilities implies that additional scaling could further expand t | 0.795 | Emergent Abilities of Large Language Mod |
 |  | `2201.11903v6::0`: Generating a chain of thought—a series of intermediate reasoning steps—significantly impro | 0.781 | Chain-of-Thought Prompting Elicits Reaso |
 |  | `2203.15556v1::0`: Current large language models are significantly undertrained because model size has been i | 0.778 | Training Compute-Optimal Large Language  |
-|  | `2304.15004v2::0`: Recent work claims that large language models display emergent abilities that appear sharp | 0.776 | Are Emergent Abilities of Large Language |
 
 **`2001.08361v1::6`** [method]: Compute‑efficient training is achieved by training very large models on a relatively modest amount of data and stopping training well before convergence.
 
@@ -620,7 +654,7 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |  | `2205.11916v4::2`: Zero-shot-CoT significantly outperforms standard zero-shot performance on a range of reaso | 0.647 | Large Language Models are Zero-Shot Reas |
 |  | `2304.15004v2::3`: Three predictions about metric effects were made, tested, and confirmed on the InstructGPT | 0.642 | Are Emergent Abilities of Large Language |
 |  | `2305.04388v2::4`: Improving the faithfulness of CoT explanations will require targeted measurement and impro | 0.631 | Language Models Don't Always Say What Th |
-|  | `2203.11171v4::2`: Self-consistency improves accuracy on the SVAMP arithmetic benchmark by 11.0% compared to  | 0.630 | Self-Consistency Improves Chain of Thoug |
+|  | `2310.03025v2::3`: The retrieval‑augmented Llama2‑70B‑32k model is faster at generation than its non‑retrieva | 0.631 | Retrieval meets Long Context Large Langu |
 
 **`2307.13702v1::4`** [finding]: As models become larger and more capable, they produce less faithful reasoning on most tasks studied.
 
@@ -680,9 +714,9 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |---|---|---|---|
 |  | `2203.11171v4::2`: Self-consistency improves accuracy on the SVAMP arithmetic benchmark by 11.0% compared to  | 0.756 | Self-Consistency Improves Chain of Thoug |
 |  | `2307.13702v1::6`: The authors introduce metrics for evaluating CoT faithfulness to facilitate increasing the | 0.725 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2310.03025v2::2`: Retrieval‑augmented Llama2‑70B with a 32K context window outperforms GPT‑3.5‑turbo‑16k and | 0.714 | Retrieval meets Long Context Large Langu |
 |  | `2201.11903v6::2`: Experiments on three large language models demonstrate that chain-of-thought prompting imp | 0.712 | Chain-of-Thought Prompting Elicits Reaso |
 |  | `2203.11171v4::1`: Self-consistency improves accuracy on the GSM8K arithmetic benchmark by 17.9% compared to  | 0.707 | Self-Consistency Improves Chain of Thoug |
-|  | `2203.11171v4::3`: Self-consistency improves accuracy on the AQuA arithmetic benchmark by 12.2% compared to s | 0.702 | Self-Consistency Improves Chain of Thoug |
 
 **`2205.11916v4::3`** [finding]: Similar magnitude improvements are observed when applying Zero-shot-CoT to the 540‑billion‑parameter PaLM model, indicating the method generalizes across off‑the‑shelf large models
 
@@ -691,8 +725,8 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |  | `2206.04615v3::6`: OpenAI GPT models, Google-internal dense transformer architectures, and Switch-style spars | 0.707 | Beyond the Imitation Game: Quantifying a |
 |  | `2206.04615v3::1`: Performance is remarkably similar across model classes, though sparsity provides benefits | 0.706 | Beyond the Imitation Game: Quantifying a |
 |  | `2001.08361v1::2`: Simple equations accurately describe how overfitting depends on model size and dataset siz | 0.683 | Scaling Laws for Neural Language Models |
+|  | `2310.03025v2::3`: The retrieval‑augmented Llama2‑70B‑32k model is faster at generation than its non‑retrieva | 0.678 | Retrieval meets Long Context Large Langu |
 |  | `2203.11171v4::6`: Self-consistency yields significant accuracy gains across four large language models of va | 0.677 | Self-Consistency Improves Chain of Thoug |
-|  | `2206.04615v3::0`: Model performance and calibration both improve with scale, but are poor in absolute terms  | 0.676 | Beyond the Imitation Game: Quantifying a |
 
 **`2205.11916v4::4`** [method]: Zero-shot-CoT is a single zero‑shot prompt that elicits chain‑of‑thought reasoning from large language models across many tasks, contrasting with prior few‑shot (in‑context) approaches that require task‑specific exemplars
 
@@ -732,9 +766,9 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |---|---|---|---|
 |  | `2201.11903v6::3`: Prompting a 540 billion‑parameter language model with eight chain-of-thought exemplars ach | 0.788 | Chain-of-Thought Prompting Elicits Reaso |
 |  | `2201.11903v6::2`: Experiments on three large language models demonstrate that chain-of-thought prompting imp | 0.777 | Chain-of-Thought Prompting Elicits Reaso |
+|  | `2407.16833v2::3`: Self-Route reduces computation cost while maintaining performance comparable to long-conte | 0.732 | Retrieval Augmented Generation or Long-C |
 |  | `2307.13702v1::6`: The authors introduce metrics for evaluating CoT faithfulness to facilitate increasing the | 0.726 | Measuring Faithfulness in Chain-of-Thoug |
 |  | `2205.11916v4::1`: The same zero-shot prompt increases GSM8K accuracy from 10.4% to 40.7% with text-davinci-0 | 0.722 | Large Language Models are Zero-Shot Reas |
-|  | `2201.11903v6::5`: Chain‑of‑thought prompting is presented as a simple and broadly applicable method for enha | 0.716 | Chain-of-Thought Prompting Elicits Reaso |
 
 **`2203.11171v4::2`** [finding]: Self-consistency improves accuracy on the SVAMP arithmetic benchmark by 11.0% compared to standard chain-of-thought prompting.
 
@@ -773,8 +807,8 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |  | `2201.11903v6::2`: Experiments on three large language models demonstrate that chain-of-thought prompting imp | 0.772 | Chain-of-Thought Prompting Elicits Reaso |
 |  | `2304.15004v2::3`: Three predictions about metric effects were made, tested, and confirmed on the InstructGPT | 0.739 | Are Emergent Abilities of Large Language |
 |  | `2307.13702v1::6`: The authors introduce metrics for evaluating CoT faithfulness to facilitate increasing the | 0.736 | Measuring Faithfulness in Chain-of-Thoug |
+|  | `2407.16833v2::3`: Self-Route reduces computation cost while maintaining performance comparable to long-conte | 0.732 | Retrieval Augmented Generation or Long-C |
 |  | `2304.15004v2::4`: Two predictions about metric choices were made, tested, and confirmed in a meta‑analysis o | 0.725 | Are Emergent Abilities of Large Language |
-|  | `2201.11903v6::5`: Chain‑of‑thought prompting is presented as a simple and broadly applicable method for enha | 0.711 | Chain-of-Thought Prompting Elicits Reaso |
 
 **`2203.11171v4::6`** [finding]: Self-consistency yields significant accuracy gains across four large language models of varying scales, including UL2, GPT‑3 (code‑davinci‑001 and code‑davinci‑002), LaMDA‑137B, and PaLM‑540B.
 
@@ -801,10 +835,10 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 | Label | Neighbour | Score | Paper |
 |---|---|---|---|
 |  | `2203.15556v1::4`: The analysis assumes the efficient computational frontier follows a power‑law relationship | 0.742 | Training Compute-Optimal Large Language  |
+|  | `2407.16833v2::3`: Self-Route reduces computation cost while maintaining performance comparable to long-conte | 0.740 | Retrieval Augmented Generation or Long-C |
 |  | `2206.07682v2::4`: Meaningful performance of emergent abilities has only been observed at a certain computati | 0.712 | Emergent Abilities of Large Language Mod |
 |  | `2001.08361v1::4`: These scaling relationships enable the determination of the optimal allocation of a fixed  | 0.696 | Scaling Laws for Neural Language Models |
 |  | `2206.07682v2::3`: The existence of emergent abilities implies that additional scaling could further expand t | 0.682 | Emergent Abilities of Large Language Mod |
-|  | `2206.04615v3::1`: Performance is remarkably similar across model classes, though sparsity provides benefits | 0.655 | Beyond the Imitation Game: Quantifying a |
 
 **`2203.11171v4::9`** [limitation]: Language models can sometimes generate incorrect or nonsensical reasoning paths, indicating a need for better grounding of generated rationales.
 
@@ -815,3 +849,137 @@ Organized by paper. Every claim's full top-5 is listed here so ~20 anchors can b
 |  | `2307.13702v1::4`: As models become larger and more capable, they produce less faithful reasoning on most tas | 0.735 | Measuring Faithfulness in Chain-of-Thoug |
 |  | `2205.11916v4::0`: Adding the phrase "Let's think step by step" before each answer enables large language mod | 0.733 | Large Language Models are Zero-Shot Reas |
 |  | `2201.11903v6::4`: Chain‑of‑thought reasoning is an emergent property of model scale that allows sufficiently | 0.731 | Chain-of-Thought Prompting Elicits Reaso |
+
+### Retrieval meets Long Context Large Language Models (`2310.03025v2`)
+
+**`2310.03025v2::0`** [finding]: A 4K‑context LLM augmented with simple retrieval at generation achieves performance comparable to a finetuned LLM with a 16K context window on long‑context tasks, while requiring much less computation.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2407.16833v2::1`: Retrieval Augmented Generation incurs significantly lower computational cost than long-con | 0.903 | Retrieval Augmented Generation or Long-C |
+| ⚠ | `2407.16833v2::0`: When resources are sufficient, long-context LLMs consistently outperform Retrieval Augment | 0.878 | Retrieval Augmented Generation or Long-C |
+| ⚠ | `2407.16833v2::5`: The study benchmarks Retrieval Augmented Generation and long-context LLMs on various publi | 0.855 | Retrieval Augmented Generation or Long-C |
+| ⚠ | `2407.16833v2::4`: Retrieval Augmented Generation remains a viable option when input length considerably exce | 0.852 | Retrieval Augmented Generation or Long-C |
+| ⚠ | `2407.16833v2::2`: The proposed Self-Route method dynamically routes queries to either Retrieval Augmented Ge | 0.812 | Retrieval Augmented Generation or Long-C |
+
+**`2310.03025v2::1`** [finding]: Retrieval augmentation significantly improves the performance of large language models regardless of their context‑window size (4K, 16K, or 32K).
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2407.16833v2::5`: The study benchmarks Retrieval Augmented Generation and long-context LLMs on various publi | 0.880 | Retrieval Augmented Generation or Long-C |
+| ⚠ | `2407.16833v2::4`: Retrieval Augmented Generation remains a viable option when input length considerably exce | 0.876 | Retrieval Augmented Generation or Long-C |
+| ⚠ | `2407.16833v2::1`: Retrieval Augmented Generation incurs significantly lower computational cost than long-con | 0.862 | Retrieval Augmented Generation or Long-C |
+| ⚠ | `2407.16833v2::0`: When resources are sufficient, long-context LLMs consistently outperform Retrieval Augment | 0.844 | Retrieval Augmented Generation or Long-C |
+|  | `2206.07682v2::0`: Scaling up language models predictably improves performance and sample efficiency on a wid | 0.831 | Emergent Abilities of Large Language Mod |
+
+**`2310.03025v2::2`** [finding]: Retrieval‑augmented Llama2‑70B with a 32K context window outperforms GPT‑3.5‑turbo‑16k and Davinci003 on the average score across nine long‑context tasks including question answering, query‑based summarization, and in‑context few‑shot learning.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2407.16833v2::5`: The study benchmarks Retrieval Augmented Generation and long-context LLMs on various publi | 0.820 | Retrieval Augmented Generation or Long-C |
+| ⚠ | `2407.16833v2::1`: Retrieval Augmented Generation incurs significantly lower computational cost than long-con | 0.816 | Retrieval Augmented Generation or Long-C |
+| ⚠ | `2407.16833v2::0`: When resources are sufficient, long-context LLMs consistently outperform Retrieval Augment | 0.816 | Retrieval Augmented Generation or Long-C |
+| ⚠ | `2407.16833v2::4`: Retrieval Augmented Generation remains a viable option when input length considerably exce | 0.813 | Retrieval Augmented Generation or Long-C |
+| ⚠ | `2407.16833v2::2`: The proposed Self-Route method dynamically routes queries to either Retrieval Augmented Ge | 0.742 | Retrieval Augmented Generation or Long-C |
+
+**`2310.03025v2::3`** [finding]: The retrieval‑augmented Llama2‑70B‑32k model is faster at generation than its non‑retrieval Llama2‑70B‑32k baseline while achieving higher performance.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2407.16833v2::1`: Retrieval Augmented Generation incurs significantly lower computational cost than long-con | 0.809 | Retrieval Augmented Generation or Long-C |
+| ⚠ | `2407.16833v2::4`: Retrieval Augmented Generation remains a viable option when input length considerably exce | 0.791 | Retrieval Augmented Generation or Long-C |
+| ⚠ | `2407.16833v2::5`: The study benchmarks Retrieval Augmented Generation and long-context LLMs on various publi | 0.774 | Retrieval Augmented Generation or Long-C |
+| ⚠ | `2407.16833v2::0`: When resources are sufficient, long-context LLMs consistently outperform Retrieval Augment | 0.774 | Retrieval Augmented Generation or Long-C |
+|  | `2206.04615v3::1`: Performance is remarkably similar across model classes, though sparsity provides benefits | 0.738 | Beyond the Imitation Game: Quantifying a |
+
+**`2310.03025v2::4`** [finding]: Simple retrieval augmentation enables 4K‑context LLMs to perform comparably to 16K‑context LLMs, offering greater inference efficiency.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2407.16833v2::1`: Retrieval Augmented Generation incurs significantly lower computational cost than long-con | 0.866 | Retrieval Augmented Generation or Long-C |
+| ⚠ | `2407.16833v2::0`: When resources are sufficient, long-context LLMs consistently outperform Retrieval Augment | 0.862 | Retrieval Augmented Generation or Long-C |
+| ⚠ | `2407.16833v2::5`: The study benchmarks Retrieval Augmented Generation and long-context LLMs on various publi | 0.841 | Retrieval Augmented Generation or Long-C |
+| ⚠ | `2407.16833v2::4`: Retrieval Augmented Generation remains a viable option when input length considerably exce | 0.812 | Retrieval Augmented Generation or Long-C |
+| ⚠ | `2407.16833v2::2`: The proposed Self-Route method dynamically routes queries to either Retrieval Augmented Ge | 0.796 | Retrieval Augmented Generation or Long-C |
+
+**`2310.03025v2::5`** [limitation]: Extending the context window of a 70B‑parameter model to 64K tokens would require substantially more computation, making it a non‑trivial limitation.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+|  | `2203.15556v1::4`: The analysis assumes the efficient computational frontier follows a power‑law relationship | 0.701 | Training Compute-Optimal Large Language  |
+|  | `2203.15556v1::1`: For compute-optimal training, model size and number of training tokens should be scaled eq | 0.697 | Training Compute-Optimal Large Language  |
+| ⚠ | `2407.16833v2::4`: Retrieval Augmented Generation remains a viable option when input length considerably exce | 0.689 | Retrieval Augmented Generation or Long-C |
+|  | `2206.07682v2::3`: The existence of emergent abilities implies that additional scaling could further expand t | 0.677 | Emergent Abilities of Large Language Mod |
+|  | `2203.11171v4::8`: A limitation of self-consistency is increased computational cost, though using a small num | 0.660 | Self-Consistency Improves Chain of Thoug |
+
+**`2310.03025v2::6`** [limitation]: The “lost‑in‑the‑middle” phenomenon remains an open research problem; continued pretraining with UL2 loss is proposed as a potential mitigation strategy.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+|  | `2304.15004v2::6`: Emergent ability claims may be confounded by a failure to control for multiple comparisons | 0.700 | Are Emergent Abilities of Large Language |
+| ⚠ | `2407.16833v2::4`: Retrieval Augmented Generation remains a viable option when input length considerably exce | 0.695 | Retrieval Augmented Generation or Long-C |
+| ⚠ | `2407.16833v2::1`: Retrieval Augmented Generation incurs significantly lower computational cost than long-con | 0.680 | Retrieval Augmented Generation or Long-C |
+|  | `2304.15004v2::3`: Three predictions about metric effects were made, tested, and confirmed on the InstructGPT | 0.679 | Are Emergent Abilities of Large Language |
+|  | `2304.15004v2::7`: Lack of public release of models and their outputs can hinder independent scientific inves | 0.677 | Are Emergent Abilities of Large Language |
+
+### Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach (`2407.16833v2`)
+
+**`2407.16833v2::0`** [finding]: When resources are sufficient, long-context LLMs consistently outperform Retrieval Augmented Generation in average performance across benchmark datasets.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2310.03025v2::0`: A 4K‑context LLM augmented with simple retrieval at generation achieves performance compar | 0.878 | Retrieval meets Long Context Large Langu |
+| ⚠ | `2310.03025v2::4`: Simple retrieval augmentation enables 4K‑context LLMs to perform comparably to 16K‑context | 0.862 | Retrieval meets Long Context Large Langu |
+| ⚠ | `2310.03025v2::1`: Retrieval augmentation significantly improves the performance of large language models reg | 0.844 | Retrieval meets Long Context Large Langu |
+| ⚠ | `2310.03025v2::2`: Retrieval‑augmented Llama2‑70B with a 32K context window outperforms GPT‑3.5‑turbo‑16k and | 0.816 | Retrieval meets Long Context Large Langu |
+| ⚠ | `2310.03025v2::3`: The retrieval‑augmented Llama2‑70B‑32k model is faster at generation than its non‑retrieva | 0.774 | Retrieval meets Long Context Large Langu |
+
+**`2407.16833v2::1`** [finding]: Retrieval Augmented Generation incurs significantly lower computational cost than long-context LLMs.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2310.03025v2::0`: A 4K‑context LLM augmented with simple retrieval at generation achieves performance compar | 0.903 | Retrieval meets Long Context Large Langu |
+| ⚠ | `2310.03025v2::4`: Simple retrieval augmentation enables 4K‑context LLMs to perform comparably to 16K‑context | 0.866 | Retrieval meets Long Context Large Langu |
+| ⚠ | `2310.03025v2::1`: Retrieval augmentation significantly improves the performance of large language models reg | 0.862 | Retrieval meets Long Context Large Langu |
+| ⚠ | `2310.03025v2::2`: Retrieval‑augmented Llama2‑70B with a 32K context window outperforms GPT‑3.5‑turbo‑16k and | 0.816 | Retrieval meets Long Context Large Langu |
+| ⚠ | `2310.03025v2::3`: The retrieval‑augmented Llama2‑70B‑32k model is faster at generation than its non‑retrieva | 0.809 | Retrieval meets Long Context Large Langu |
+
+**`2407.16833v2::2`** [method]: The proposed Self-Route method dynamically routes queries to either Retrieval Augmented Generation or long-context LLMs based on model self-reflection.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2310.03025v2::0`: A 4K‑context LLM augmented with simple retrieval at generation achieves performance compar | 0.812 | Retrieval meets Long Context Large Langu |
+| ⚠ | `2310.03025v2::4`: Simple retrieval augmentation enables 4K‑context LLMs to perform comparably to 16K‑context | 0.796 | Retrieval meets Long Context Large Langu |
+| ⚠ | `2310.03025v2::1`: Retrieval augmentation significantly improves the performance of large language models reg | 0.754 | Retrieval meets Long Context Large Langu |
+| ⚠ | `2310.03025v2::2`: Retrieval‑augmented Llama2‑70B with a 32K context window outperforms GPT‑3.5‑turbo‑16k and | 0.742 | Retrieval meets Long Context Large Langu |
+|  | `2203.11171v4::0`: Self-consistency is a decoding strategy that replaces the naive greedy decoding used in ch | 0.729 | Self-Consistency Improves Chain of Thoug |
+
+**`2407.16833v2::3`** [finding]: Self-Route reduces computation cost while maintaining performance comparable to long-context LLMs.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2310.03025v2::0`: A 4K‑context LLM augmented with simple retrieval at generation achieves performance compar | 0.759 | Retrieval meets Long Context Large Langu |
+|  | `2203.11171v4::2`: Self-consistency improves accuracy on the SVAMP arithmetic benchmark by 11.0% compared to  | 0.740 | Self-Consistency Improves Chain of Thoug |
+|  | `2203.11171v4::8`: A limitation of self-consistency is increased computational cost, though using a small num | 0.740 | Self-Consistency Improves Chain of Thoug |
+|  | `2203.11171v4::5`: Self-consistency improves accuracy on the ARC‑challenge benchmark by 3.9% compared to stan | 0.732 | Self-Consistency Improves Chain of Thoug |
+|  | `2203.11171v4::1`: Self-consistency improves accuracy on the GSM8K arithmetic benchmark by 17.9% compared to  | 0.732 | Self-Consistency Improves Chain of Thoug |
+
+**`2407.16833v2::4`** [limitation]: Retrieval Augmented Generation remains a viable option when input length considerably exceeds the model's context window size.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2310.03025v2::1`: Retrieval augmentation significantly improves the performance of large language models reg | 0.876 | Retrieval meets Long Context Large Langu |
+| ⚠ | `2310.03025v2::0`: A 4K‑context LLM augmented with simple retrieval at generation achieves performance compar | 0.852 | Retrieval meets Long Context Large Langu |
+| ⚠ | `2310.03025v2::2`: Retrieval‑augmented Llama2‑70B with a 32K context window outperforms GPT‑3.5‑turbo‑16k and | 0.813 | Retrieval meets Long Context Large Langu |
+| ⚠ | `2310.03025v2::4`: Simple retrieval augmentation enables 4K‑context LLMs to perform comparably to 16K‑context | 0.812 | Retrieval meets Long Context Large Langu |
+| ⚠ | `2310.03025v2::3`: The retrieval‑augmented Llama2‑70B‑32k model is faster at generation than its non‑retrieva | 0.791 | Retrieval meets Long Context Large Langu |
+
+**`2407.16833v2::5`** [definition]: The study benchmarks Retrieval Augmented Generation and long-context LLMs on various public datasets using three latest large language models.
+
+| Label | Neighbour | Score | Paper |
+|---|---|---|---|
+| ⚠ | `2310.03025v2::1`: Retrieval augmentation significantly improves the performance of large language models reg | 0.880 | Retrieval meets Long Context Large Langu |
+| ⚠ | `2310.03025v2::0`: A 4K‑context LLM augmented with simple retrieval at generation achieves performance compar | 0.855 | Retrieval meets Long Context Large Langu |
+| ⚠ | `2310.03025v2::4`: Simple retrieval augmentation enables 4K‑context LLMs to perform comparably to 16K‑context | 0.841 | Retrieval meets Long Context Large Langu |
+| ⚠ | `2310.03025v2::2`: Retrieval‑augmented Llama2‑70B with a 32K context window outperforms GPT‑3.5‑turbo‑16k and | 0.820 | Retrieval meets Long Context Large Langu |
+| ⚠ | `2310.03025v2::3`: The retrieval‑augmented Llama2‑70B‑32k model is faster at generation than its non‑retrieva | 0.774 | Retrieval meets Long Context Large Langu |
