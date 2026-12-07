@@ -49,10 +49,17 @@ test-int:
 audit-budgets:
 	uv run python scripts/audit_token_budgets.py
 
+## --- Implemented (Phase 2) ---
+
+# Ingest the first N manifest papers into local Neo4j. Live Groq calls (free tier), all cached:
+# a re-run makes no LLM call and no HTTP request. Stops cleanly on quota; re-run to resume.
+N ?= 30
+ingest:
+	docker compose up -d neo4j
+	uv run python scripts/ingest.py --limit $(N)
+
 ## --- Not yet implemented (fail loudly, don't pretend to succeed) ---
 
-ingest:
-	@echo "not yet implemented (P2)"; exit 1
 
 eval-smoke:
 	@echo "not yet implemented (P5)"; exit 1
