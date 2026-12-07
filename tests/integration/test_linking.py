@@ -16,6 +16,7 @@ from __future__ import annotations
 import math
 import os
 from collections.abc import AsyncIterator, Sequence
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -29,6 +30,7 @@ from papertrail.ingestion.concept_linker import link_concepts
 from papertrail.ingestion.pair_ledger import ADJUDICATED, FAILED, PairLedger, PairRecord
 from papertrail.ingestion.relation_linker import AdjudicationResult, LinkSettings, link_relations
 from papertrail.ingestion.schema import ensure_schema
+from papertrail.ingestion.snapshot import export_records, import_records, read_jsonl, write_jsonl
 from papertrail.ingestion.writer import GraphWriter
 from papertrail.retrieval.relations import related_claims
 
@@ -276,3 +278,35 @@ async def test_concepts_merge_normalised_names_idempotently(driver: AsyncDriver)
         h=a.content_hash,
     )
     assert names == ["test-concept widgets"]
+
+
+async def test_snapshot_round_trip_restores_identical_records(
+    driver: AsyncDriver, tmp_path: Path
+) -> None:
+    await _write(driver, "test-p1", [("a", _vec(1, 0, 0))])
+    await _write(driver, "test-p2", [("b", _vec(1, 0.1, 0))])
+    await link_relations(
+        ScopedStore(driver, DB), PairLedger(driver, DB), Fixed(Relation.CONTRADICTS), SETTINGS
+    )
+    await link_concepts(driver, DB)
+    papers = ["test-p1", "test-p2"]
+    before = await export_records(driver, DB, papers)
+    path = tmp_path / "snap.jsonl"
+    write_jsonl(before, path)
+    assert before[0]["counts"] == {
+        "ABOUT": 2,
+        "ADJUDICATED": 1,
+        "CONTRADICTS": 1,
+        "Claim": 2,
+        "Concept": 1,
+        "HAS_CLAIM": 2,
+        "Paper": 2,
+    }
+
+    await _cleanup(driver)  # the "fresh database" for these papers
+    assert await export_records(driver, DB, papers) == [
+        {"kind": "meta", "version": 1, "counts": {}}
+    ]
+    await import_records(driver, DB, read_jsonl(path), DIM)
+    await import_records(driver, DB, read_jsonl(path), DIM)  # idempotent
+    assert await export_records(driver, DB, papers) == before  # every property, embeddings too

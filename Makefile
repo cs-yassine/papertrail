@@ -11,7 +11,8 @@ NEO4J_TEST_PASSWORD := localtestpass123
 NEO4J_TEST_URI := bolt://localhost:7687
 
 .PHONY: dev check test test-int \
-        ingest eval-smoke eval-full run-api run-ui demo audit-budgets snapshot-graph
+        ingest eval-smoke eval-full run-api run-ui demo audit-budgets snapshot-graph \
+        link project-linking
 
 ## --- Implemented (Phase 0) ---
 
@@ -58,6 +59,24 @@ ingest:
 	docker compose up -d neo4j
 	uv run python scripts/ingest.py --limit $(N)
 
+## --- Implemented (Phase 3) ---
+
+# Concepts + SUPPORTS/CONTRADICTS. Live Groq calls (free tier), cached; every run recomputes
+# candidates for all claims and the ledger skips finished pairs, so re-running resumes.
+LIMIT ?=
+link:
+	docker compose up -d neo4j
+	uv run python -m scripts.link $(if $(LIMIT),--limit $(LIMIT),)
+
+# The linking-cost checkpoint. SAMPLE=1 runs the live token sample (LINK_SAMPLE_SIZE calls);
+# otherwise pass TPC=<tokens per call> from an earlier sample. Writes nothing to config.
+project-linking:
+	uv run python -m scripts.project_linking $(if $(SAMPLE),--sample,--tokens-per-call $(TPC))
+
+# Export the local graph to var/snapshots/ (gitignored). Aura push is Phase 11.
+snapshot-graph:
+	uv run python -m scripts.snapshot_graph
+
 ## --- Not yet implemented (fail loudly, don't pretend to succeed) ---
 
 
@@ -76,5 +95,3 @@ run-ui:
 demo:
 	@echo "not yet implemented (P9)"; exit 1
 
-snapshot-graph:
-	@echo "not yet implemented (P3)"; exit 1

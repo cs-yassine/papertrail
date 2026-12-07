@@ -119,6 +119,12 @@ class Settings(BaseSettings):
     link_call_max_output_tokens: int = 8_000
     link_call_max_llm_calls: int = 4
     link_call_max_cost_usd: float = 0.10  # list-price equivalent; real spend is $0
+    corpus_target_papers: int = 100  # v0.5 corpus (CLAUDE.md: start with 100)
+    link_sample_size: int = 20  # live adjudications that measure tokens per call
+    link_sample_seed: int = 0
+    # Lever L1 re-projection: in+out tokens per anchor at k=3 over k=5, measured in the P1
+    # audit (656 / 880, docs/costs.md). Only used to project L1, never to link.
+    link_l1_token_ratio: float = 0.745
     # scripts/concepts_check.py, pre-registered in docs/costs.md before it ran: concepts
     # suppress claims if mean claims/paper with them < this ratio x without them.
     concepts_check_papers: int = 5
