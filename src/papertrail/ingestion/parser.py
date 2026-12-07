@@ -1,4 +1,5 @@
-"""Fetched HTML → the sections extraction reads: abstract, introduction, conclusion.
+"""Fetched HTML → the sections extraction reads: abstract, introduction, conclusion
+(or a closing discussion when there is no conclusion).
 
 arXiv's HTML and ar5iv are both LaTeXML output: each top-level section is a ``<section>``
 whose ``<h2 class="ltx_title ltx_title_section">`` names it (the spike proved this split).
@@ -19,11 +20,16 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from papertrail.domain.models import PaperMeta, ParsedPaper, Section, SectionName
 from papertrail.ingestion.arxiv_client import FetchedHtml
 
-# Heading keyword → section. First match wins, in document order.
+# Heading keyword → section. First match wins, in document order. "discussion" is a fallback:
+# it is kept only when the paper has no conclusion section (some papers close with a
+# Discussion instead), and its claims are labelled "discussion", not "conclusion".
 _WANTED: tuple[tuple[SectionName, str], ...] = (
     ("introduction", "introduction"),
     ("conclusion", "conclusion"),
+    ("discussion", "discussion"),
 )
+# LaTeXML puts section titles in h2 or, under a "part" level, in h3/h4.
+_SECTION_HEADINGS = ("h2", "h3", "h4")
 _NOISE_TAGS = ("script", "style", "annotation", "annotation-xml", "figure", "table")
 
 
@@ -39,12 +45,12 @@ def _clean(text: str) -> str:
 
 
 def find_sections(html: str, min_chars: int) -> dict[SectionName, str]:
-    """Introduction and conclusion text, whichever the page has."""
+    """Introduction and conclusion (or, failing that, discussion) text, whichever exist."""
     soup = BeautifulSoup(html, "html.parser")
     for tag in soup.find_all(_NOISE_TAGS):
         tag.decompose()
     found: dict[SectionName, str] = {}
-    for heading in soup.find_all("h2", class_="ltx_title_section"):
+    for heading in soup.find_all(_SECTION_HEADINGS, class_="ltx_title_section"):
         title = _clean(heading.get_text(" ")).lower()
         for name, keyword in _WANTED:
             if name in found or keyword not in title:
@@ -58,6 +64,8 @@ def find_sections(html: str, min_chars: int) -> dict[SectionName, str]:
                 body = body[len(heading_text) :].strip()
             if len(body) >= min_chars:
                 found[name] = body
+    if "conclusion" in found:
+        found.pop("discussion", None)
     return found
 
 

@@ -12,7 +12,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 Kind = Literal["finding", "method", "limitation", "definition"]
-SectionName = Literal["abstract", "introduction", "conclusion"]
+SectionName = Literal["abstract", "introduction", "conclusion", "discussion"]
 SectionSource = Literal["arxiv_html", "ar5iv", "abstract_only"]
 
 

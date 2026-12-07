@@ -44,10 +44,22 @@ def test_arxiv_html_yields_abstract_intro_and_conclusion() -> None:
     assert parsed.dropped_chunks == {}
 
 
-def test_ar5iv_page_without_a_conclusion_heading_gives_introduction_only() -> None:
+def test_without_a_conclusion_the_closing_discussion_is_read_and_labelled() -> None:
     parsed = parse_paper(META, FetchedHtml("ar5iv", _html("ar5iv.html")), RULES)
     assert parsed.source == "ar5iv"
-    assert [s.name for s in parsed.sections] == ["abstract", "introduction"]
+    assert [s.name for s in parsed.sections] == ["abstract", "introduction", "discussion"]
+
+
+def test_a_discussion_is_ignored_when_a_conclusion_exists() -> None:
+    page = _html("arxiv_html.html").replace("2 </span>Method", "2 </span>Discussion")
+    parsed = parse_paper(META, FetchedHtml("arxiv_html", page), RULES)
+    assert [s.name for s in parsed.sections] == ["abstract", "introduction", "conclusion"]
+
+
+def test_h3_section_headings_are_found() -> None:
+    page = _html("arxiv_html.html").replace("<h2 ", "<h3 ").replace("</h2>", "</h3>")
+    parsed = parse_paper(META, FetchedHtml("arxiv_html", page), RULES)
+    assert [s.name for s in parsed.sections] == ["abstract", "introduction", "conclusion"]
 
 
 def test_page_without_section_headings_falls_back_to_abstract_only() -> None:
