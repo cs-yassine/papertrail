@@ -1,0 +1,30 @@
+{"arxiv_id": "2206.07682v2", "title": "Emergent Abilities of Large Language Models", "topic": "emergent_abilities", "anchor": true, "pair_key": "emergence"}
+{"arxiv_id": "2304.15004v2", "title": "Are Emergent Abilities of Large Language Models a Mirage?", "topic": "emergent_abilities", "anchor": true, "pair_key": "emergence"}
+{"arxiv_id": "2307.13702v1", "title": "Measuring Faithfulness in Chain-of-Thought Reasoning", "topic": "cot_faithfulness", "anchor": true, "pair_key": "faithfulness"}
+{"arxiv_id": "2402.14897v3", "title": "Chain-of-Thought Unfaithfulness as Disguised Accuracy", "topic": "cot_faithfulness", "anchor": true, "pair_key": "faithfulness"}
+{"arxiv_id": "2310.03025v2", "title": "Retrieval meets Long Context Large Language Models", "topic": "rag_long_context", "anchor": true, "pair_key": "rag_vs_lc"}
+{"arxiv_id": "2407.16833v2", "title": "Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach", "topic": "rag_long_context", "anchor": true, "pair_key": "rag_vs_lc"}
+{"arxiv_id": "2206.04615v3", "title": "Beyond the Imitation Game: Quantifying and extrapolating the capabilities of language models", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2201.11903v6", "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2307.03172v3", "title": "Lost in the Middle: How Language Models Use Long Contexts", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2203.15556v1", "title": "Training Compute-Optimal Large Language Models", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2305.04388v2", "title": "Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2409.01666v1", "title": "In Defense of RAG in the Era of Long-Context Language Models", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2001.08361v1", "title": "Scaling Laws for Neural Language Models", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2205.11916v4", "title": "Large Language Models are Zero-Shot Reasoners", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2501.01880v1", "title": "Long Context vs. RAG for LLMs: An Evaluation and Revisits", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2309.01809v2", "title": "Are Emergent Abilities in Large Language Models just In-Context Learning?", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2203.11171v4", "title": "Self-Consistency Improves Chain of Thought Reasoning in Language Models", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2406.13121v1", "title": "Can Long-Context Language Models Subsume Retrieval, RAG, SQL, and More?", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2403.15796v3", "title": "Understanding Emergent Abilities of Language Models from the Loss Perspective", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2301.13379v3", "title": "Faithful Chain-of-Thought Reasoning", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2410.05983v1", "title": "Long-Context LLMs Meet RAG: Overcoming Challenges for Long Inputs in RAG", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2310.03262v3", "title": "Predicting Emergent Abilities with Infinite Resolution Evaluation", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2307.11768v2", "title": "Question Decomposition Improves the Faithfulness of Model-Generated Reasoning", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2406.15319v3", "title": "LongRAG: Enhancing Retrieval-Augmented Generation with Long-context LLMs", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2306.09479v2", "title": "Inverse Scaling: When Bigger Isn't Better", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2503.08679v6", "title": "Chain-of-Thought Reasoning In The Wild Is Not Always Faithful", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2005.11401v4", "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2005.14165v4", "title": "Language Models are Few-Shot Learners", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2212.10001v2", "title": "Towards Understanding Chain-of-Thought Prompting: An Empirical Study of What Matters", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2209.07686v2", "title": "Text and Patterns: For Effective Chain of Thought, It Takes Two to Tango", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}

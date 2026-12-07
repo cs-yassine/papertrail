@@ -75,3 +75,14 @@ class ListRecorder:
 
     def record(self, call: CallRecord) -> None:
         self.calls.append(call)
+
+
+@dataclass
+class TeeRecorder:
+    """Sends every record to several recorders, e.g. the log and a run's own call list."""
+
+    recorders: tuple[CallRecorder, ...]
+
+    def record(self, call: CallRecord) -> None:
+        for recorder in self.recorders:
+            recorder.record(call)

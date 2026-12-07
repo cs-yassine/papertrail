@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<!-- Synthetic fixture: copies only the structure of arxiv.org/html (LaTeXML) pages.
+     No text from any real paper. -->
+<html lang="en"><head><title>Synthetic paper</title><script>var x = 1;</script></head>
+<body><div class="ltx_page_main"><article class="ltx_document">
+<h1 class="ltx_title ltx_title_document">A Synthetic Study of Widgets</h1>
+<div class="ltx_abstract"><h6 class="ltx_title ltx_title_abstract">Abstract</h6>
+<p class="ltx_p">This abstract on the page is ignored; the API abstract is used.</p></div>
+<section id="S1" class="ltx_section">
+<h2 class="ltx_title ltx_title_section"><span class="ltx_tag ltx_tag_section">1 </span>Introduction</h2>
+<div class="ltx_para"><p class="ltx_p">Widgets are small devices. We show that blue widgets outperform red widgets by
+12 percent on the WidgetBench benchmark, with <math alttext="k=3"><mi>k</mi><mo>=</mo><mn>3</mn><annotation encoding="application/x-tex">k=3</annotation></math> trials.
+Prior work assumed colour does not matter. Our results suggest otherwise, and we release code.
+This paragraph exists to make the section longer than the minimum length used by the parser.</p></div>
+<figure class="ltx_figure"><figcaption>Figure 1: a caption that must not be extracted.</figcaption></figure>
+</section>
+<section id="S2" class="ltx_section">
+<h2 class="ltx_title ltx_title_section"><span class="ltx_tag ltx_tag_section">2 </span>Method</h2>
+<div class="ltx_para"><p class="ltx_p">The method section is not extracted in this phase, whatever its length may be.
+It talks about widgets at length so that it would pass the minimum length if it were wanted.</p></div>
+</section>
+<section id="S3" class="ltx_section">
+<h2 class="ltx_title ltx_title_section"><span class="ltx_tag ltx_tag_section">3 </span>Conclusions</h2>
+<div class="ltx_para"><p class="ltx_p">Blue widgets are better than red widgets on WidgetBench. A limitation is that we
+tested only two colours. Future work should test green widgets and other benchmarks as well,
+and this sentence pads the section past the minimum length used by the parser tests.</p></div>
+</section>
+</article></div></body></html>
