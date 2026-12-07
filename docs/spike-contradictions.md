@@ -20,7 +20,7 @@
 | [2310.03025v2](https://arxiv.org/abs/2310.03025v2) | Retrieval meets Long Context Large Language Models | rag_long_context | yes (rag_vs_lc) | abstract, introduction, conclusion |
 | [2407.16833v2](https://arxiv.org/abs/2407.16833v2) | Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach | rag_long_context | yes (rag_vs_lc) | abstract, introduction, conclusion |
 
-## Go / no-go thresholds — fixed 2026-12-07, before any label (D1)
+## Go / no-go thresholds — fixed 2026-12-07, before any label
 
 Decided by the project owner (the values proposed in `docs/plan-p0-p3.md`) and committed **before a single pair was labelled**, so the verdict is a test rather than a post-hoc reading of the data. Do not change them after labelling starts.
 
@@ -30,7 +30,7 @@ Decided by the project owner (the values proposed in `docs/plan-p0-p3.md`) and c
 
 Recall is scored **one-way**: the real counterpart is in the anchor's *own* top-5. `scripts/spike_metrics.py` also prints recall under a symmetric union of both directions as evidence for the candidate-generation design (see the `faithfulness` pair below); it does not change the threshold.
 
-**Known bias (D2):** the `rag_vs_lc` pair was added on its own, without same-topic distractor papers, so its claims compete for top-5 slots only with off-topic claims. Its recall is optimistic.
+**Known bias (RAG vs long-context pair):** the `rag_vs_lc` pair was added on its own, without same-topic distractor papers, so its claims compete for top-5 slots only with off-topic claims. Its recall is optimistic.
 
 ## How to label
 
@@ -54,7 +54,7 @@ Then run `uv run python scripts/spike_metrics.py` and paste its output into the 
 - **CoT faithfulness yields no CONTRADICTS edges.** 0 of 4 in all three rounds, across two pairs. With Wei vs Turpin, Wei never asserts faithfulness. With Lanham vs Bentham, retrieval finds the counterpart claims, but the disagreement is hedged or methodological, which the rule labels NEITHER. Questions about this topic should not expect conflict surfacing; the gold set's conflict items must come from the other topics, or count as known misses.
 - **The margin is zero.** One judgement-call row (`2304.15004v2::12` vs `2206.07682v2::12`) decides 8 vs 7.
 - **The evidence is model labels.** Hand labels on `docs/spike-labels.csv` remain open and would strengthen or overturn this.
-- **`rag_vs_lc` has no distractors**, so its recall is optimistic (see the D2 note).
+- **`rag_vs_lc` has no distractors**, so its recall is optimistic (see the known-bias note).
 - These belong in the README's limitations section when it is written. A separate edge type for methodological challenges was considered and not adopted.
 
 ## Round 1 — Claude's labels, model labels, NOT the owner's (2026-12-07)
