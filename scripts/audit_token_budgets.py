@@ -1,7 +1,7 @@
 """Live token audit for EXTRACTION and ADJUDICATE (`make audit-budgets`).
 
 Measures, on real Groq calls through the full guarded stack (budgeted, cached, rate-limited):
-1. EXTRACTION on MODEL_LARGE with the final extraction prompt (``claim_extractor``, extract-v1);
+1. EXTRACTION on MODEL_LARGE with the shipped prompt (``claim_extractor``);
 2. ADJUDICATE on MODEL_SMALL with 5 and with 3 candidates per anchor claim.
 
 Prints p50/p95 output tokens (output *includes* reasoning), reasoning tokens, empty and

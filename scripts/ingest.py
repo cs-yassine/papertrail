@@ -57,7 +57,9 @@ def paper_budget(s: Settings) -> Budget:
     )
 
 
-def print_report(report: IngestReport, total_in_manifest: int, limit: int) -> None:
+def print_report(
+    report: IngestReport, total_in_manifest: int, limit: int, min_mean_claims: float
+) -> None:
     written = [o for o in report.outcomes if o.status == "written"]
     print(f"\n=== Ingest report (limit {limit} of {total_in_manifest} in the manifest) ===")
     for o in report.outcomes:
@@ -85,6 +87,11 @@ def print_report(report: IngestReport, total_in_manifest: int, limit: int) -> No
             f"  claims per written paper: mean {statistics.mean(per_paper):.2f}, "
             f"min {min(per_paper)}, max {max(per_paper)}"
         )
+        if statistics.mean(per_paper) < min_mean_claims:
+            print(
+                f"  BELOW THE PRE-REGISTERED FLOOR of {min_mean_claims} claims per paper: "
+                "stop and ask before going on (docs/costs.md)"
+            )
         print(f"  abstract-only papers: {sum(o.source == 'abstract_only' for o in written)}")
         with_drops = {o.arxiv_id: o.dropped_chunks for o in written if o.dropped_chunks}
         print(f"  papers with dropped chunks: {with_drops or 'none'}")
@@ -127,7 +134,12 @@ async def run(limit: int, fetch_only: bool) -> None:
             )
             report = await ingest(entries, deps, fetch_only=fetch_only)
         report.embeddings_computed = embedder.computed
-        print_report(report, len(load_manifest(s.ingest_manifest_path)), limit)
+        print_report(
+            report,
+            len(load_manifest(s.ingest_manifest_path)),
+            limit,
+            s.extract_v2_min_claims_per_paper,
+        )
         counts = await GraphWriter(driver, s.neo4j_database, s.embedding_dim).graph_counts()
         print(
             f"\nGraph now: {counts.papers} Paper, {counts.claims} Claim "
