@@ -419,6 +419,35 @@ requests and a fresh TPM window).
 
 ---
 
+### extract-v2 re-extraction at N=30 — measured 2026-12-08
+
+`make ingest N=30` (log `var/ingest_v2_n30.log`). The rolling window was empty when it started
+(19:10 UTC). The run made **no quota stop**.
+
+- **Papers:** 30 written, 0 failed, 0 skipped. No refetch; the text came from the fetch cache.
+- **Calls:** 101 live calls on gpt-oss-120b, all served by it.
+- **Tokens:** 117,323 in / 56,830 out (21,529 reasoning) = **174,153 total**. The plan estimated
+  ~150K. Per paper that is ~5.8K tokens and 3.4 calls, against 5.0K and 3.3 on v1. The three
+  new rules make the system prompt longer and the claims wordier.
+- **Yield:** **17.27 claims per paper** (min 9, max 29), against 15.8 on v1. The pre-registered
+  floor of ≥ 10 is **met**.
+- **Graph:** 967 claims. **518 active** (all `extract-v2`) and **449 superseded** (`extract-v1`).
+  The other 24 v1 claims came back with identical text, so they kept their hash and stayed
+  active under v2. Nothing was deleted.
+- **Hedges:** active claims containing a hedge word (may, might, could, suggest, likely,
+  hypothesize, appear, possibly, conceivably): **52 of 518**, against 23 of 449 among the
+  superseded v1 claims. This is a regex count, not a review.
+- **Cited work:** 5 active claims name "et al.". All 5 are the citing paper's own position or
+  method about that work, which v2 allows. The owner review (G4) is the real check.
+- **Contested claims survived** in all six anchor papers, with their conditions and hedges, e.g.
+  2407.16833 "When resourced sufficiently, long-context LLMs consistently outperforms RAG …",
+  and 2304.15004 "Emergent abilities may be a mirage …".
+- **Re-key dry run** (`scripts/rekey_gold.py`): 214 of 449 superseded claims have no active
+  match at cosine ≥ 0.9. No gold set exists yet, so nothing breaks. After P5, though, a prompt
+  change like this one would mean repairing about half the gold items by hand.
+- **Next quota reading:** 120b usage is 174K in the rolling window, so the next 120b-heavy job
+  (the 3b ingest) waits ~24h.
+
 ## Throughput projections
 
 ### Measured: extraction cost per paper (Phase 0.5 spike, 2026-09-25, n=10)

@@ -1,0 +1,34 @@
+# P3a hand review: 10 sampled extract-v2 claims (owner)
+
+Sampled from the N=30 graph after the extract-v2 re-extraction on 2026-12-08: 518 active claims,
+all `extract-v2`, gpt-oss-120b. Command: `uv run python scripts/sample_claims.py --n 10 --seed 1`.
+The seed differs from the P2 review (seed 0), so this is a new sample.
+
+**Bar (pre-registered in `docs/costs.md` before the run):** pass = **at most 1 of 10** with a
+cited-work error or a dropped-hedge error. Otherwise, `extract-v3` comes before scaling to 100.
+
+Write one verdict per row:
+- **ok**: atomic, self-contained, faithful to the paper.
+- **attribution**: the claim restates other work as this paper's own. A paper's own position
+  *about* other work is fine.
+- **hedge dropped**: the paper hedges ("may", "suggests", "likely"), but the claim states it flatly.
+- **condition dropped**: a condition or scope the paper states is missing. This is new in v2.
+  It doesn't count toward the bar, but it is reported.
+- or a short reason it is not a good claim (not atomic, needs context, not in the paper, trivial).
+
+These verdicts are the owner's. Claude has not filled this sheet.
+
+Sample of 10 active claims (seed 1, of 518 total)
+
+| # | paper | section | kind | claim | verdict (owner) |
+|---|---|---|---|---|---|
+| 1 | 2410.05983v1 | introduction | finding | Using stronger retrievers is not a mitigation mechanism and can even make performance degradation more severe. | |
+| 2 | 2307.03172v3 | introduction | finding | Using 50 documents instead of 20 retrieved documents only marginally improves performance (∼ 1.5% for GPT-3.5-Turbo and ∼ 1% for claude-1.3). | |
+| 3 | 2304.15004v2 | introduction | finding | We make, test and confirm three predictions based on our alternative hypotheses using the InstructGPT / GPT‑3 model family. | |
+| 4 | 2406.15319v3 | introduction | finding | LongRAG achieves an EM of 62.7% on NQ and 64.3% on HotpotQA when using off‑the‑shelf retrievers and long‑context LMs. | |
+| 5 | 2005.11401v4 | abstract | method | We explore a general-purpose fine-tuning recipe for retrieval-augmented generation (RAG) that combines pre-trained parametric and non-parametric memory for language generation. | |
+| 6 | 2205.11916v4 | abstract | method | Adding the phrase "Let's think step by step" before each answer enables large language models to act as decent zero-shot reasoners. | |
+| 7 | 2309.01809v2 | abstract | finding | Our findings suggest that purported emergent abilities are not truly emergent, but result from a combination of in-context learning, model memory, and linguistic knowledge. | |
+| 8 | 2307.13702v1 | introduction | finding | We find no accuracy gain from CoT when we replace the CoT with uninformative filler text (all periods), suggesting that the extra test-time compute alone is not responsible for performance-improving computation. | |
+| 9 | 2005.11401v4 | discussion | method | We illustrated how the retrieval index can be hot-swapped to update the model without requiring any retraining. | |
+| 10 | 2206.04615v3 | discussion | finding | Innovations in training, prompting, and inference strategy have shown improved performance relative to scale. | |

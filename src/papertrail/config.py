@@ -125,6 +125,9 @@ class Settings(BaseSettings):
     # Lever L1 re-projection: in+out tokens per anchor at k=3 over k=5, measured in the P1
     # audit (656 / 880, docs/costs.md). Only used to project L1, never to link.
     link_l1_token_ratio: float = 0.745
+    # D8 blind relabel (docs/labelling-guide.md), set by the owner before any pair was labelled.
+    relabel_pairs: int = 12
+    relabel_min_agreement: int = 10  # three-class agreement, owner vs adjudicate-v2
     # scripts/concepts_check.py, pre-registered in docs/costs.md before it ran: concepts
     # suppress claims if mean claims/paper with them < this ratio x without them.
     concepts_check_papers: int = 5
