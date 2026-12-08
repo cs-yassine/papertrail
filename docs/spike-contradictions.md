@@ -57,6 +57,19 @@ Then run `uv run python scripts/spike_metrics.py` and paste its output into the 
 - **`rag_vs_lc` has no distractors**, so its recall is optimistic (see the known-bias note).
 - These belong in the README's limitations section when it is written. A separate edge type for methodological challenges was considered and not adopted.
 
+**Owner spot-check of Claude's round-3 labels (2026-12-08): owner agreement 6/13 on the third and last pass. The bar was at least 11/13, so the check fails.** The sheet is `docs/reviews/spike_spot_check.md`, with the 10 distinct pairs Claude labelled CONTRADICTS and 3 random Lanham–Bentham NEITHER pairs. The sheet was shuffled with Claude's labels hidden. Its intro did say which kinds of pair it held.
+- **The three passes:** 4/13 (rushed, by the owner's own account), 3/13, then 6/13. Passes 2 and 3 were made after the owner had seen earlier results and Claude's comments on specific rows, so they are not blind.
+- **Third pass:** the owner confirms 3 CONTRADICTS pairs, all `rag_vs_lc`: `2310.03025v2::0` vs `2407.16833v2::14`, `2310.03025v2::11` vs `2407.16833v2::14`, and `2310.03025v2::11` vs `2407.16833v2::8`.
+  - All 5 `emergence` pairs are NEITHER, the deciding row included.
+  - All 3 NEITHER controls agree.
+- **The emergence disagreement is Claude's error under the rule as written.** Three of the five emergence pairs (rows 3, 6, 11) pair Wei et al. with hedged claims from Schaeffer et al. ("hypothesize", "suggests ... may not"). The rule labels hedged doubt NEITHER.
+- **The round-3 thresholds on the owner's labels:** recall 3 of 12 (≥ 8 needed) and 3 distinct pairs (≥ 5 needed), so both fail. `emergence` is 0 of 4, `rag_vs_lc` 3 of 4 and `faithfulness` 0 of 4.
+- **Decided by the project owner (2026-12-08): proceed, limits documented.** Phase 3 links with the strict rule unchanged.
+  - Contradiction edges are expected mainly in `rag_vs_lc`.
+  - `emergence` and `faithfulness` are expected to yield mostly SUPPORTS and NEITHER, because their disagreements are hedged or depend on conditions.
+  - The adjudicator's CONTRADICTS review (≥ 4 of 5 correct) is the next human check of the rule.
+  - The README's limitations section must say that the round-3 GO rested on model labels that the owner's spot-check did not confirm.
+
 ## Round 1 — Claude's labels, model labels, NOT the owner's (2026-12-07)
 
 Round 1 extracted from abstract + conclusion in one call per paper. Its full claim and neighbour tables are in git at commit `4458aa5` (this file); its labels are in `docs/spike-labels-claude-round1.csv`, keyed to round-1 claim IDs, which round 2 reassigns.
