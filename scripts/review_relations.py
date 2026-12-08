@@ -2,7 +2,7 @@
 
 Output: `docs/reviews/p3_relations.md`.
 
-    uv run python -m scripts.review_relations --contradicts 5 --disputes 5 --supports 3 --seed 0 \
+    uv run python -m scripts.review_relations --contradicts 3 --disputes 2 --supports 3 --seed 0 \
         --out docs/reviews/p3_relations.md
 
 Only live edges are sampled: both claims active, via ``retrieval.relations``. Each row shows
@@ -72,8 +72,8 @@ async def main(counts: dict[str, int], seed: int, out: Path | None) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--contradicts", type=int, default=5)
-    parser.add_argument("--disputes", type=int, default=5)
+    parser.add_argument("--contradicts", type=int, default=3)
+    parser.add_argument("--disputes", type=int, default=2)
     parser.add_argument("--supports", type=int, default=3)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--out", type=Path, default=None)

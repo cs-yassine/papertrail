@@ -388,9 +388,11 @@ definitions are those of `docs/labelling-guide.md`. Proposed by Claude:
   before any pair was labelled:** the blind relabel in the guide.
   The owner and `adjudicate-v2` agree on **at least 10 of 12** fresh pairs, over three classes:
   disagree (contradicts or disputes), supports, neither.
-- **Adjudicator precision (replaces the bar above; awaiting the owner's confirmation):** the owner reviews 5 CONTRADICTS,
-  5 DISPUTES and 3 SUPPORTS from the N=30 link, judged by the guide. Pass = **at least 4 of 5
-  correct for CONTRADICTS and for DISPUTES separately**. The SUPPORTS are reported as-is.
+- **Adjudicator precision (replaces the bar above; set by the owner 2026-12-08, before any
+  link run):** the owner reviews 5 disagreement edges (3 CONTRADICTS + 2 DISPUTES when both
+  exist, otherwise filled from the other kind) and 3 SUPPORTS from the N=30 link, judged by
+  the guide. Pass = **at least 4 of the 5 disagreement edges carry the right relation**
+  (combined). Each wrong edge is reported with its kind. The SUPPORTS are reported as-is.
 - **L2 ceiling:** unchanged in meaning. It is re-checked against the lowest real
   CONTRADICTS **or** DISPUTES cosine at N=30, since candidate generation has to find both.
 
