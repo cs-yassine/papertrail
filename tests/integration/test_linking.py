@@ -144,7 +144,7 @@ class Fixed:
                     None if failed else "r",
                     c.cosine,
                     "fake-small",
-                    "adjudicate-v1",
+                    "adjudicate-v2",
                 )
                 for c in candidates
             ],
@@ -169,16 +169,14 @@ async def test_vector_scores_are_raw_cosine_and_inactive_or_same_paper_are_marke
     assert b.content_hash in {n.claim.content_hash for n in got.values()}
 
 
-async def test_contradiction_written_once_canonical_and_found_from_both_ends(
-    driver: AsyncDriver,
+@pytest.mark.parametrize("relation", [Relation.CONTRADICTS, Relation.DISPUTES])
+async def test_disagreement_written_once_canonical_and_found_from_both_ends(
+    driver: AsyncDriver, relation: Relation
 ) -> None:
+    name = relation.value.upper()
     (a,) = await _write(driver, "test-p1", [("x", _vec(1, 0, 0))])
     (b,) = await _write(driver, "test-p2", [("y", _vec(1, 0.1, 0))])
-    store, ledger, adj = (
-        ScopedStore(driver, DB),
-        PairLedger(driver, DB),
-        Fixed(Relation.CONTRADICTS),
-    )
+    store, ledger, adj = ScopedStore(driver, DB), PairLedger(driver, DB), Fixed(relation)
     for _ in range(2):
         await link_relations(store, ledger, adj, SETTINGS)
     assert len(adj.asked) == 1  # second run and the other side both skip the done pair
@@ -187,7 +185,7 @@ async def test_contradiction_written_once_canonical_and_found_from_both_ends(
     assert (
         await _scalar(
             driver,
-            "MATCH ()-[r:CONTRADICTS]->() WHERE startNode(r).arxiv_id STARTS WITH 'test-' "
+            f"MATCH ()-[r:{name}]->() WHERE startNode(r).arxiv_id STARTS WITH 'test-' "
             "RETURN count(r)",
         )
         == 1
@@ -195,7 +193,7 @@ async def test_contradiction_written_once_canonical_and_found_from_both_ends(
     assert (
         await _scalar(
             driver,
-            "MATCH (x:Claim {content_hash: $lo})-[r:CONTRADICTS]->(y:Claim {content_hash: $hi}) "
+            f"MATCH (x:Claim {{content_hash: $lo}})-[r:{name}]->(y:Claim {{content_hash: $hi}}) "
             "RETURN count(r)",
             lo=lo,
             hi=hi,
@@ -204,8 +202,8 @@ async def test_contradiction_written_once_canonical_and_found_from_both_ends(
     )
     from_a = await related_claims(driver, DB, [a.content_hash])
     from_b = await related_claims(driver, DB, [b.content_hash])
-    assert [(r.target, r.relation) for r in from_a] == [(b.content_hash, "CONTRADICTS")]
-    assert [(r.target, r.relation) for r in from_b] == [(a.content_hash, "CONTRADICTS")]
+    assert [(r.target, r.relation) for r in from_a] == [(b.content_hash, name)]
+    assert [(r.target, r.relation) for r in from_b] == [(a.content_hash, name)]
     assert await ledger.done_pairs() >= {(lo, hi)}
 
 

@@ -64,11 +64,16 @@ Then run `uv run python scripts/spike_metrics.py` and paste its output into the 
   - All 3 NEITHER controls agree.
 - **The emergence disagreement is Claude's error under the rule as written.** Three of the five emergence pairs (rows 3, 6, 11) pair Wei et al. with hedged claims from Schaeffer et al. ("hypothesize", "suggests ... may not"). The rule labels hedged doubt NEITHER.
 - **The round-3 thresholds on the owner's labels:** recall 3 of 12 (≥ 8 needed) and 3 distinct pairs (≥ 5 needed), so both fail. `emergence` is 0 of 4, `rag_vs_lc` 3 of 4 and `faithfulness` 0 of 4.
-- **Decided by the project owner (2026-12-08): proceed, limits documented.** Phase 3 links with the strict rule unchanged.
-  - Contradiction edges are expected mainly in `rag_vs_lc`.
-  - `emergence` and `faithfulness` are expected to yield mostly SUPPORTS and NEITHER, because their disagreements are hedged or depend on conditions.
-  - The adjudicator's CONTRADICTS review (≥ 4 of 5 correct) is the next human check of the rule.
-  - The README's limitations section must say that the round-3 GO rested on model labels that the owner's spot-check did not confirm.
+- **The owner's three passes also disagree with each other** (4, 3 and 6 of 13). So the strict rule cannot be applied consistently, by a human or a model.
+
+**Outcome (owner decision, 2026-12-08): on the owner's labels, the pre-registered rule gives NO-GO for the strict CONTRADICTS-only design. The design is revised rather than overridden.**
+- An earlier note in this file said "proceed, limits documented". That note is withdrawn: it would have read as a GO, when the pre-registered rule says NO-GO.
+- **The revision (ADR-0016):**
+  - a second, weaker relation, DISPUTES (hedged or conditional opposition on the same question), next to the strict CONTRADICTS;
+  - both relations defined in one owner-owned guide, `docs/labelling-guide.md`;
+  - the adjudicator prompt (`adjudicate-v2`) quotes the guide word for word.
+- **Before any live adjudication:** a blind relabel on fresh pairs the owner has never seen must pass the bar written in the guide. The bar is confirmed by the owner before labelling.
+- The README's limitations section must say this: the round-3 GO rested on model labels; the owner's check did not confirm them; and the definition was then revised and re-tested.
 
 ## Round 1 — Claude's labels, model labels, NOT the owner's (2026-12-07)
 

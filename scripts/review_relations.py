@@ -1,6 +1,8 @@
-"""Sample SUPPORTS/CONTRADICTS pairs for the owner's review (`docs/reviews/p3_relations.md`).
+"""Sample CONTRADICTS/DISPUTES/SUPPORTS pairs for the owner's review.
 
-    uv run python -m scripts.review_relations --contradicts 5 --supports 3 --seed 0 \
+Output: `docs/reviews/p3_relations.md`.
+
+    uv run python -m scripts.review_relations --contradicts 5 --disputes 5 --supports 3 --seed 0 \
         --out docs/reviews/p3_relations.md
 
 Only live edges are sampled: both claims active, via ``retrieval.relations``. Each row shows
@@ -26,10 +28,14 @@ def _cell(value: object) -> str:
     return str(value).replace("|", "\|").replace("\n", " ")
 
 
-def render(rows: list[dict[str, object]], n_contra: int, n_supp: int, seed: int) -> str:
+def render(rows: list[dict[str, object]], counts: dict[str, int], seed: int) -> str:
     rng = random.Random(seed)
-    out = [f"Sample (seed {seed}) of live typed edges; the verdicts are the owner's.", ""]
-    for relation, n in (("CONTRADICTS", n_contra), ("SUPPORTS", n_supp)):
+    out = [
+        f"Sample (seed {seed}) of live typed edges; the verdicts are the owner's, "
+        "judged by docs/labelling-guide.md.",
+        "",
+    ]
+    for relation, n in counts.items():
         pool = [r for r in rows if r["relation"] == relation]
         picked = rng.sample(pool, min(n, len(pool)))
         out += [
@@ -49,14 +55,14 @@ def render(rows: list[dict[str, object]], n_contra: int, n_supp: int, seed: int)
     return "\n".join(out)
 
 
-async def main(n_contra: int, n_supp: int, seed: int, out: Path | None) -> None:
+async def main(counts: dict[str, int], seed: int, out: Path | None) -> None:
     s = get_settings()
     driver = AsyncGraphDatabase.driver(s.neo4j_uri, auth=(s.neo4j_user, s.neo4j_password))
     try:
         rows = await active_relations(driver, s.neo4j_database)
     finally:
         await driver.close()
-    text = render(rows, n_contra, n_supp, seed)
+    text = render(rows, counts, seed)
     if out is None:
         print(text)
     else:
@@ -67,8 +73,10 @@ async def main(n_contra: int, n_supp: int, seed: int, out: Path | None) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--contradicts", type=int, default=5)
+    parser.add_argument("--disputes", type=int, default=5)
     parser.add_argument("--supports", type=int, default=3)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args()
-    asyncio.run(main(args.contradicts, args.supports, args.seed, args.out))
+    counts = {"CONTRADICTS": args.contradicts, "DISPUTES": args.disputes, "SUPPORTS": args.supports}
+    asyncio.run(main(counts, args.seed, args.out))

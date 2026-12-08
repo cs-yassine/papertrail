@@ -1,4 +1,4 @@
-"""Link the local graph: concepts, then SUPPORTS/CONTRADICTS (`make link`).
+"""Link the local graph: concepts, then SUPPORTS/CONTRADICTS/DISPUTES (`make link`).
 
     uv run python -m scripts.link                # concepts + one full linking pass
     uv run python -m scripts.link --limit 20     # at most 20 adjudication calls
@@ -24,6 +24,7 @@ from neo4j import AsyncDriver, AsyncGraphDatabase
 
 from papertrail.config import Settings, get_settings
 from papertrail.domain.budget import Budget
+from papertrail.domain.relations import DISAGREEMENTS
 from papertrail.domain.tasks import Task
 from papertrail.ingestion.candidates import CandidateStore
 from papertrail.ingestion.concept_linker import link_concepts
@@ -76,15 +77,16 @@ async def print_graph_relations(driver: AsyncDriver, database: str) -> None:
     rows = await active_relations(driver, database)
     by = Counter((str(r["relation"]), topic_of(r)) for r in rows)
     print("\nLive typed edges in the graph (both claims active):")
-    for relation in ("CONTRADICTS", "SUPPORTS"):
+    for relation in ("CONTRADICTS", "DISPUTES", "SUPPORTS"):
         total = sum(n for (rel, _), n in by.items() if rel == relation)
         print(f"  {relation}: {total}")
         for (rel, topic), n in sorted(by.items()):
             if rel == relation:
                 print(f"    {topic}: {n}")
-    cos = [float(str(r["cosine"])) for r in rows if r["relation"] == "CONTRADICTS"]
-    if cos:
-        print(f"  CONTRADICTS cosine: min {min(cos):.3f}, median {statistics.median(cos):.3f}")
+    for relation in ("CONTRADICTS", "DISPUTES"):
+        cos = [float(str(r["cosine"])) for r in rows if r["relation"] == relation]
+        if cos:
+            print(f"  {relation} cosine: min {min(cos):.3f}, median {statistics.median(cos):.3f}")
 
 
 def print_report(report: LinkReport, s: Settings) -> None:
@@ -112,9 +114,11 @@ def print_report(report: LinkReport, s: Settings) -> None:
             f"  FALLBACK SHARE ABOVE {s.link_fallback_warn_share:.0%}: verdicts come from two "
             "models; report it"
         )
-    summary = report.cosine_summary()
-    if summary:
-        print(f"  this run's CONTRADICTS cosine: min {summary[0]:.3f}, median {summary[1]:.3f}")
+    for relation in sorted(DISAGREEMENTS):
+        summary = report.cosine_summary(relation)
+        if summary:
+            name = relation.value.upper()
+            print(f"  this run's {name} cosine: min {summary[0]:.3f}, median {summary[1]:.3f}")
     if report.candidate_counts:
         print(f"  candidates per anchor: mean {statistics.mean(report.candidate_counts):.2f}")
     if report.quota_stop is not None:

@@ -13,9 +13,15 @@ from pydantic import BaseModel, Field
 
 
 class Relation(StrEnum):
+    """Definitions: ``docs/labelling-guide.md`` (ADR-0016). DISPUTES is the weaker disagreement."""
+
     SUPPORTS = "supports"
     CONTRADICTS = "contradicts"
+    DISPUTES = "disputes"
     NEITHER = "neither"
+
+
+DISAGREEMENTS = frozenset({Relation.CONTRADICTS, Relation.DISPUTES})
 
 
 class PairVerdict(BaseModel):

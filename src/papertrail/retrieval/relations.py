@@ -1,7 +1,7 @@
 """Reading claim relations: the one query every later reader must use.
 
-- It follows **only** the typed edges, SUPPORTS and CONTRADICTS, undirected. It never follows
-  ADJUDICATED, which is the pair ledger (it holds NEITHER verdicts and failed pairs).
+- It follows **only** the typed edges, SUPPORTS, CONTRADICTS and DISPUTES, undirected. It never
+  follows ADJUDICATED, which is the pair ledger (it holds NEITHER verdicts and failed pairs).
 - **Both ends must be active.** An edge whose claim was later superseded by re-extraction is
   stale and is skipped (ADR-0004: nothing is deleted, so filtering is how it is ignored).
 
@@ -15,10 +15,10 @@ from dataclasses import dataclass
 
 from neo4j import AsyncDriver
 
-RELATION_TYPES = ("SUPPORTS", "CONTRADICTS")
+RELATION_TYPES = ("SUPPORTS", "CONTRADICTS", "DISPUTES")
 
 RELATED = """
-MATCH (a:Claim {status: 'active'})-[r:SUPPORTS|CONTRADICTS]-(b:Claim {status: 'active'})
+MATCH (a:Claim {status: 'active'})-[r:SUPPORTS|CONTRADICTS|DISPUTES]-(b:Claim {status: 'active'})
 WHERE a.content_hash IN $hashes
 RETURN a.content_hash AS source, b.content_hash AS target, type(r) AS relation,
        r.rationale AS rationale, r.cosine AS cosine
@@ -26,7 +26,7 @@ ORDER BY source, relation, target
 """
 
 ALL_ACTIVE = """
-MATCH (a:Claim {status: 'active'})-[r:SUPPORTS|CONTRADICTS]->(b:Claim {status: 'active'})
+MATCH (a:Claim {status: 'active'})-[r:SUPPORTS|CONTRADICTS|DISPUTES]->(b:Claim {status: 'active'})
 MATCH (pa:Paper)-[:HAS_CLAIM]->(a), (pb:Paper)-[:HAS_CLAIM]->(b)
 RETURN a.content_hash AS lo, b.content_hash AS hi, type(r) AS relation,
        r.rationale AS rationale, r.cosine AS cosine, r.adjudicated_by AS adjudicated_by,

@@ -200,7 +200,7 @@ class FakeAdjudicator:
                     None if self.fail else "r",
                     c.cosine,
                     "m",
-                    "adjudicate-v1",
+                    "adjudicate-v2",
                 )
                 for c in candidates
             ],
@@ -220,7 +220,7 @@ async def test_a_pair_is_asked_once_and_a_rerun_asks_nothing() -> None:
     first = await link_relations(store, ledger, adj, SETTINGS)
     assert adj.asked == [("a", ("b",))]  # b's turn finds the pair already done
     assert first.verdicts == {"contradicts": 1}
-    assert first.contradiction_cosines == [0.9]
+    assert first.disagreement_cosines == {"contradicts": [0.9]}
     again = await link_relations(store, ledger, adj, SETTINGS)
     assert len(adj.asked) == 1 and again.anchors_called == 0
 
@@ -282,3 +282,11 @@ async def test_answered_share_counts_anchors_by_model() -> None:
     store = Store([A], {"a": [nb("b", "p2", 0.9)]})
     report = await link_relations(store, MemLedger(), FakeAdjudicator(), SETTINGS)
     assert report.answered_share("m") == 1.0
+
+
+async def test_disputes_is_tracked_as_its_own_disagreement() -> None:
+    store = Store([A], {"a": [nb("b", "p2", 0.8)]})
+    report = await link_relations(store, MemLedger(), FakeAdjudicator(Relation.DISPUTES), SETTINGS)
+    assert report.verdicts == {"disputes": 1}
+    assert report.cosine_summary(Relation.DISPUTES) == (0.8, 0.8)
+    assert report.cosine_summary(Relation.CONTRADICTS) is None

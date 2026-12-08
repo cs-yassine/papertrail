@@ -8,7 +8,7 @@ from __future__ import annotations
 import pytest
 
 from papertrail.domain.concepts import normalize_concept_name
-from papertrail.domain.relations import AdjudicationBatch, Relation, canonical_pair
+from papertrail.domain.relations import DISAGREEMENTS, AdjudicationBatch, Relation, canonical_pair
 
 
 def test_canonical_pair_is_order_invariant_and_lowest_hash_first() -> None:
@@ -26,6 +26,11 @@ def test_verdicts_parse_from_lowercase_labels() -> None:
         {"verdicts": [{"candidate": 1, "relation": "contradicts", "rationale": "x"}]}
     )
     assert batch.verdicts[0].relation is Relation.CONTRADICTS
+
+
+def test_disputes_is_a_disagreement_and_neither_supports_nor_neither_are() -> None:
+    assert Relation("disputes") is Relation.DISPUTES
+    assert {Relation.CONTRADICTS, Relation.DISPUTES} == DISAGREEMENTS
 
 
 def test_concept_variants_merge_but_synonyms_do_not() -> None:

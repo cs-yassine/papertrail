@@ -35,7 +35,7 @@ from papertrail.ingestion.schema import ensure_schema
 
 FORMAT_VERSION = 1
 KEYS = {"Paper": "arxiv_id", "Claim": "content_hash", "Concept": "name"}
-CLAIM_EDGES = ("ADJUDICATED", "SUPPORTS", "CONTRADICTS")
+CLAIM_EDGES = ("ADJUDICATED", "SUPPORTS", "CONTRADICTS", "DISPUTES")
 REL_ENDS = {
     "HAS_CLAIM": ("Paper", "Claim"),
     "ABOUT": ("Claim", "Concept"),

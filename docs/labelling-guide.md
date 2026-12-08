@@ -1,0 +1,71 @@
+# Labelling guide: how two claims relate
+
+**Owner:** Yassine. **Status:** DRAFT by Claude, 2026-12-08. The owner edits it and decides
+when it is final. The worked examples below carry Claude's draft labels until the owner
+confirms or changes each one.
+
+This guide is the single definition of "papers disagree" (ADR-0016). Three things use the same
+definitions:
+- the adjudicator prompt, which quotes the block between the markers below word for word (a unit
+  test fails if they drift apart);
+- every human labelling and review pass;
+- evaluation.
+
+To change a definition, edit it here, copy it into the prompt, and bump the prompt version.
+
+## Definitions
+
+<!-- definitions:start -->
+- Two claims are about the same question when both answer the same comparison, effect or property (for example: does retrieval on a short context match a long-context model on long-context tasks?). Claims about different questions are neither, however similar their words.
+- contradicts: same question, opposite answers, neither claim hedged, and the two cannot both be true as stated.
+- disputes: same question, and one claim argues against, questions or substantially qualifies the other's finding, but both could be true as stated: one of them is hedged (may, might, suggests, likely, hypothesize), or a stated condition or scope limits the opposition.
+- supports: same question, same answer: the candidate states the same finding as the anchor, or directly implies it.
+- neither: anything else: a different question, compatible claims, different conditions or scope with no opposition between the findings, or one claim merely restating or citing the other.
+- A claim with several parts is judged on the part that answers the shared question. If one part opposes the other claim and another part agrees with it, the opposition decides.
+- When unsure between contradicts and disputes, answer disputes. When unsure whether there is any opposition or support at all, answer neither.
+<!-- definitions:end -->
+
+**How to apply them, in order:**
+1. Same question? If not, the answer is **neither**.
+2. Same answer? Then **supports**, but only if one states or implies the other. Merely
+   compatible claims are **neither**.
+3. Opposite answers? Then **contradicts** if both are flat and cannot both hold, and
+   **disputes** if a hedge or a stated condition lets both hold.
+
+Relations are judged per claim pair, not per paper. The same two papers can support each other
+on one question and contradict each other on another (examples 1 and 7).
+
+## Worked examples (Claude's draft labels; owner to confirm)
+
+These are rows from the spike spot-check (`docs/reviews/spike_spot_check.md`). Because they
+appear here, they can no longer serve as a blind test. The blind relabel uses pairs the owner has
+never seen (see "Relabel protocol").
+
+| # | claim A | claim B | draft label | why |
+|---|---|---|---|---|
+| 1 | `2310.03025v2::11` A 4K-context LLM with simple retrieval-augmentation can achieve performance comparable to a 16K long-context LLM while being more inference-efficient | `2407.16833v2::14` Long-context LLMs (LC) demonstrate superior performance in long-context understanding compared to RAG. | **contradicts** | Same question (RAG on a short context vs a long-context model), opposite answers, neither claim hedged. |
+| 2 | `2310.03025v2::11` (as above) | `2407.16833v2::8` Long-context LLMs (LC) surpass RAG in long-context understanding, while RAG is significantly more cost-efficient | **contradicts** | A claim with two parts. The performance part opposes A flatly; the cost part agrees with A. The opposition decides. |
+| 3 | `2310.03025v2::11` (as above) | `2407.16833v2::10` When sufficiently resourced, long-context LLMs consistently outperform RAG in almost all experimental settings | **disputes** | Opposite answers, but B states a condition ("when sufficiently resourced") that A's 4K setting need not meet, so both can be true. |
+| 4 | `2206.07682v2::2` Emergent abilities cannot be predicted simply by extrapolating the performance of smaller models. | `2304.15004v2::10` The authors hypothesize that emergent abilities are a mirage caused primarily by the researcher's choice of nonlinear or discontinuous metrics … | **disputes** | B argues against A's finding, but as a hypothesis (hedged). |
+| 5 | `2304.15004v2::12` A meta-analysis of published benchmarks shows that emergent abilities only appear for specific metrics and disappear when the metric is changed, indicating the phenomenon is metric-dependent rather than intrinsic to model families | `2206.07682v2::12` Emergent abilities are a recently discovered consequence of scaling up language models | **disputes** | A is flat and opposes B's framing. But "a consequence of scaling" and "appears only under some metrics" can both hold, so the opposition is a substantial qualification, not a contradiction. This was the spike's deciding row. |
+| 6 | `2307.13702v1::4` As models become larger and more capable, they tend to produce less faithful reasoning on most tasks studied | `2402.14897v3::18` Higher accuracy of one large language model compared to another does not automatically mean its chain-of-thought explanations are less faithful. | **disputes** | B questions the inference behind A's finding (that capability means less faithfulness) without stating the opposite. This is the faithfulness disagreement the strict rule could not record. |
+| 7 | `2310.03025v2::0` A retrieval-augmented LLM with a 4K context window achieves comparable performance to a fine-tuned model with a 16K context window … while requiring much less computation. | `2407.16833v2::0` Retrieval Augmented Generation (RAG) is a powerful tool for LLMs to efficiently process overly lengthy contexts. | **supports** | Same question on efficiency, same answer. The same two papers contradict each other in example 1. |
+| 8 | `2407.16833v2::10` When sufficiently resourced, long-context LLMs consistently outperform RAG … | `2310.03025v2::12` The best model, Llama2-70B-32k-ret, outperforms GPT-3.5-turbo-16k and Davinci003 in average score … | **neither** | B ranks specific models, which is a different question from RAG vs long context. |
+| 9 | `2402.14897v3::18` (as in 6) | `2307.13702v1::6` We find great variation in how much LLMs use chain-of-thought reasoning on different tasks … | **neither** | Different question: whether faithfulness tracks accuracy, vs how much models rely on CoT per task. |
+
+## Relabel protocol (D8): proposed by Claude, the owner confirms the bar before labelling
+
+1. After the extract-v2 re-extraction, sample **12 fresh pairs** the owner has never seen. They
+   come from the candidate lists between the three contested paper pairs (2206.07682 ↔ 2304.15004,
+   2310.03025 ↔ 2407.16833, 2307.13702 ↔ 2402.14897), excluding the 13 spot-check pairs, with seed 0. No LLM
+   is used to pick them.
+2. The owner labels them blind, using this guide. No label of any kind is shown.
+3. `adjudicate-v2` labels the same pairs in a dry run: a few live calls on MODEL_SMALL.
+4. **Proposed bar:** owner and `adjudicate-v2` agree on **at least 10 of 12** pairs, over three
+   classes: *disagree* (contradicts or disputes), supports, neither. Agreement over all four
+   labels is reported, but it is not a gate.
+5. The 13 spot-check rows are relabelled under the guide and reported next to the result,
+   marked as not blind.
+
+Below the bar, the definitions get another revision before any linking. The result goes in
+`docs/spike-contradictions.md`.

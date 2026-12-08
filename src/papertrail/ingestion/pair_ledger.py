@@ -8,9 +8,9 @@ One canonical ``(lo:Claim)-[:ADJUDICATED]->(hi:Claim)`` edge per unordered pair 
 - ``adjudication_failed``: the call failed or returned an unusable answer. It is **retried**
   on the next run, never silently counted as NEITHER (the Lore fail-open pattern).
 
-A SUPPORTS or CONTRADICTS verdict also writes the typed edge, in the same canonical direction
-and the same transaction. Typed edges are queried undirected. The ledger lives in the graph,
-so it travels with the snapshot. Retrieval must never traverse ADJUDICATED (Phase 4).
+A SUPPORTS, CONTRADICTS or DISPUTES verdict also writes the typed edge, in the same canonical
+direction and the same transaction. Typed edges are queried undirected. The ledger lives in the
+graph, so it travels with the snapshot. Retrieval must never traverse ADJUDICATED (Phase 4).
 
 After each write, the stored pairs are read back in a separate session (a successful call is
 not a persisted write).
@@ -28,7 +28,11 @@ from papertrail.domain.relations import Relation, canonical_pair
 
 ADJUDICATED = "adjudicated"
 FAILED = "adjudication_failed"
-TYPED = {Relation.SUPPORTS: "SUPPORTS", Relation.CONTRADICTS: "CONTRADICTS"}
+TYPED = {
+    Relation.SUPPORTS: "SUPPORTS",
+    Relation.CONTRADICTS: "CONTRADICTS",
+    Relation.DISPUTES: "DISPUTES",
+}
 
 
 class LedgerWriteError(PaperTrailError):
