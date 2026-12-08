@@ -10,8 +10,10 @@ owner set them before any pair was labelled.
 - **sample** draws pairs from the current candidate lists (`candidates.select_candidates`,
   the live link settings) between the papers of each contested pair in the manifest (the
   ``anchor`` papers sharing a ``pair_key``). Each contested pair gets the same share, so one
-  topic cannot fill the sheet. Pairs whose two texts both appear in the spike spot-check are
-  excluded, because the owner has seen them. The sheet shows no cosine, label or rationale.
+  topic cannot fill the sheet. A pair is excluded if both its texts closely match the two
+  sides of a spot-check row (word containment ≥ ``RELABEL_SEEN_OVERLAP``), because the owner has
+  seen those, and re-extraction rewords claims slightly, so exact matching misses them.
+  The sheet shows no cosine, label or rationale.
 - **adjudicate** asks adjudicate-v2 one pair per call, through the guarded LLM path. It
   writes the verdicts to ``var/`` (gitignored), never to the graph or the ledger, so the owner
   cannot see them before labelling.
@@ -64,12 +66,34 @@ def contested_papers(manifest_lines: Sequence[str]) -> dict[str, frozenset[str]]
     return {k: frozenset(v) for k, v in groups.items() if len(v) == 2}
 
 
-def seen_text_pairs(sheet: str) -> set[frozenset[str]]:
-    """Normalized text pairs of the spot-check rows (`id` text | `id` text)."""
+def seen_text_pairs(sheet: str) -> list[tuple[str, str]]:
+    """The two claim texts of each spot-check row (`id` text | `id` text)."""
     row = re.compile(r"^\| \d+ \| `[^`]+` (.*?) \| `[^`]+` (.*?) \|", re.M)
-    return {
-        frozenset((normalize_claim_text(a), normalize_claim_text(b))) for a, b in row.findall(sheet)
-    }
+    return [(a, b) for a, b in row.findall(sheet)]
+
+
+def overlap(a: str, b: str) -> float:
+    """Share of the shorter text's words found in the longer one (overlap coefficient).
+
+    Containment, not Jaccard: re-extraction often adds a clause ("Perhaps surprisingly, we
+    find that ..."), which drags Jaccard down while the reader still recognises the claim.
+    """
+    wa, wb = _words(a), _words(b)
+    return len(wa & wb) / min(len(wa), len(wb)) if wa and wb else 0.0
+
+
+def _words(text: str) -> set[str]:
+    """Word tokens split on any non-word character (claims use non-breaking hyphens)."""
+    return set(re.findall(r"\w+", normalize_claim_text(text)))
+
+
+def was_seen(a: str, b: str, seen: Sequence[tuple[str, str]], min_overlap: float) -> bool:
+    """Both texts closely match the two sides of one seen pair, in either order."""
+    return any(
+        (overlap(a, x) >= min_overlap and overlap(b, y) >= min_overlap)
+        or (overlap(a, y) >= min_overlap and overlap(b, x) >= min_overlap)
+        for x, y in seen
+    )
 
 
 def draw(pool: dict[str, list[Pair]], n: int, seed: int) -> list[Pair]:
@@ -133,7 +157,7 @@ def render_sheet(pairs: Sequence[Pair], seed: int) -> str:
     return "\n".join(lines) + "\n"
 
 
-async def _pool(seen: set[frozenset[str]]) -> dict[str, list[Pair]]:
+async def _pool(seen: Sequence[tuple[str, str]]) -> dict[str, list[Pair]]:
     s = get_settings()
     contested = contested_papers(MANIFEST.read_text(encoding="utf-8").splitlines())
     partner = {a: k for k, papers in contested.items() for a in papers}
@@ -153,10 +177,7 @@ async def _pool(seen: set[frozenset[str]]) -> dict[str, list[Pair]]:
             ):
                 if cand.claim.arxiv_id not in contested[key]:
                     continue
-                texts = frozenset(
-                    (normalize_claim_text(anchor.text), normalize_claim_text(cand.claim.text))
-                )
-                if texts in seen:
+                if was_seen(anchor.text, cand.claim.text, seen, s.relabel_seen_overlap):
                     continue
                 lo_hash, _ = canonical_pair(anchor.content_hash, cand.claim.content_hash)
                 first = lo_hash == anchor.content_hash

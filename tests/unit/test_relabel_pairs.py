@@ -18,6 +18,7 @@ from scripts.relabel_pairs import (
     owner_labels,
     render_sheet,
     seen_text_pairs,
+    was_seen,
 )
 
 from papertrail.ingestion.candidates import LinkClaim
@@ -39,10 +40,17 @@ def test_contested_pairs_come_from_the_manifest_anchor_flags() -> None:
     assert contested_papers(lines) == {"x": frozenset({"a1", "a2"})}
 
 
-def test_spot_check_rows_are_recognised_by_text() -> None:
-    sheet = "| 1 | `p::1` Claim  One. | `q::2` claim two | 0.8 |  |NEITHER |\n"
+def test_reworded_spot_check_pairs_count_as_seen_in_either_order() -> None:
+    sheet = (
+        "| 1 | `p::1` LC demonstrate superior performance in long-context understanding. "
+        "| `q::2` A 4K LLM with retrieval performs comparable to a 16K long-context LLM | 0.8 |\n"
+    )
     seen = seen_text_pairs(sheet)
-    assert len(seen) == 1 and all(len(pair) == 2 for pair in seen)
+    assert len(seen) == 1
+    reworded = "The 4K LLMs with simple retrieval perform comparable to 16K long-context LLMs"
+    lc = "LC demonstrate superior performance in long-context understanding compared to RAG."
+    assert was_seen(reworded, lc, seen, 0.6)
+    assert not was_seen(reworded, "Emergent abilities are a mirage.", seen, 0.6)
 
 
 def test_draw_gives_each_contested_pair_an_equal_share_reproducibly() -> None:
