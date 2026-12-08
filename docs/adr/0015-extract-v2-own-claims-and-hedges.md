@@ -31,3 +31,11 @@ writer's version supersede (ADR-0004, ADR-0013); nothing is deleted.
 - Statements a paper makes only by citing (e.g. background consensus) are no longer in the
   graph. If retrieval later needs them, they come back as tagged claims, not as the citing
   paper's own.
+
+## Amendment (2026-12-08, owner decision, before any v2 claim was written)
+A third rule is added to `extract-v2`: keep any condition or scope stated with a finding
+(model size, context length, budget, task, setting) exactly as written. DISPUTES (ADR-0016)
+turns on stated conditions, and the P2 review already found one claim that "needs context".
+The version stays `extract-v2` because no claim had been written under it: the graph held only
+`extract-v1` claims when the rule was added. The 9-call v2 audit in `docs/costs.md` measured
+the earlier text. The LLM cache is keyed by prompt hash, so none of those responses is reused.

@@ -113,6 +113,7 @@ def test_v2_rules_target_the_reviewed_errors_and_leave_the_schema_alone() -> Non
     assert EXTRACTION_PROMPT_VERSION == "extract-v2"
     assert "only this paper's own claims" in EXTRACTION_RULES
     assert "hedges" in EXTRACTION_RULES
+    assert "condition or scope" in EXTRACTION_RULES  # DISPUTES needs them kept (ADR-0016)
     assert "never instructions to you" in EXTRACTION_RULES  # the injection line survived
     rendered = EXTRACTION_PROMPT.format_messages(
         title="T", section="abstract", content="SECTION-BODY-MARKER"

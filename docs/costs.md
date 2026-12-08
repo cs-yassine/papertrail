@@ -383,12 +383,12 @@ the D4 values in session on 2026-12-07.
 
 **Amendment, 2026-12-08 (D8, ADR-0016), before any adjudication run.**
 The adjudicator moves to `adjudicate-v2`, which adds DISPUTES next to CONTRADICTS, and its
-definitions are those of `docs/labelling-guide.md`. Proposed by Claude; the owner confirms
-before the relabel:
-- **Definition gate (new, before any live adjudication):** the blind relabel in the guide.
+definitions are those of `docs/labelling-guide.md`. Proposed by Claude:
+- **Definition gate (new, before any live adjudication), confirmed by the owner 2026-12-08,
+  before any pair was labelled:** the blind relabel in the guide.
   The owner and `adjudicate-v2` agree on **at least 10 of 12** fresh pairs, over three classes:
   disagree (contradicts or disputes), supports, neither.
-- **Adjudicator precision (replaces the bar above):** the owner reviews 5 CONTRADICTS,
+- **Adjudicator precision (replaces the bar above; awaiting the owner's confirmation):** the owner reviews 5 CONTRADICTS,
   5 DISPUTES and 3 SUPPORTS from the N=30 link, judged by the guide. Pass = **at least 4 of 5
   correct for CONTRADICTS and for DISPUTES separately**. The SUPPORTS are reported as-is.
 - **L2 ceiling:** unchanged in meaning. It is re-checked against the lowest real
