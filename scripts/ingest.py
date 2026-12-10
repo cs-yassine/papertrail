@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import json
 import statistics
 from dataclasses import replace
 from pathlib import Path
@@ -24,6 +23,7 @@ from pathlib import Path
 import httpx
 from neo4j import AsyncGraphDatabase
 
+from papertrail import catalog
 from papertrail.config import Settings, get_settings
 from papertrail.domain.budget import Budget
 from papertrail.domain.models import ManifestEntry
@@ -40,12 +40,11 @@ from papertrail.retrieval.embedder import local_embedder
 
 
 def load_manifest(path: Path) -> list[ManifestEntry]:
-    lines = path.read_text(encoding="utf-8").splitlines()
-    entries = [ManifestEntry.model_validate(json.loads(line)) for line in lines if line.strip()]
-    ids = [e.arxiv_id for e in entries]
-    if len(ids) != len(set(ids)):
-        raise SystemExit(f"{path}: duplicate arxiv_id in the manifest")
-    return entries
+    """The manifest, validated against data/topics.yaml (ADR-0017); a bad entry stops the run."""
+    try:
+        return catalog.load_manifest(path, catalog.load_topics(get_settings().topics_path))
+    except catalog.CatalogError as e:
+        raise SystemExit(str(e)) from e
 
 
 def paper_budget(s: Settings) -> Budget:

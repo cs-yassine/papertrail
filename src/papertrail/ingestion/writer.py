@@ -116,6 +116,8 @@ def _paper_props(paper: ParsedPaper) -> dict[str, Any]:
         "topic": m.topic,
         "anchor": m.anchor,
         "pair_key": m.pair_key,
+        "stance": m.stance,
+        "stance_source": m.stance_source,
         "section_source": paper.source,
         "dropped_chunks": sum(paper.dropped_chunks.values()),
     }

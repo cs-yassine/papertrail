@@ -1,0 +1,28 @@
+# Contested topics and their named positions (owner-approved 2026-12-10, ADR-0017).
+# Each paper in data/corpus_manifest.jsonl gets one of its topic's two positions, or
+# "neutral" (on topic, takes no side: methods, benchmarks, background). Stances are the
+# owner's labels (stance_source: owner), never a model's. The rules below are shown next
+# to the labelling dropdown.
+emergent_abilities:
+  question: "Are emergent abilities real, or an artifact of how they're measured?"
+  positions: [real, measurement_artifact]
+  rules: >-
+    real: the paper argues abilities appear sharply or unpredictably with scale.
+    measurement_artifact: it argues the sharpness comes from the metric, the resolution
+    or the evaluation, and performance is smooth or predictable underneath.
+    neutral: scaling or capability work that takes no side on this question.
+rag_long_context:
+  question: "Does retrieval still help when models have long context windows?"
+  positions: [retrieval_still_helps, long_context_suffices]
+  rules: >-
+    retrieval_still_helps: retrieval adds accuracy or efficiency even with long context.
+    Hybrid papers that combine RAG and long context belong here.
+    long_context_suffices: long-context models match or replace retrieval.
+    neutral: benchmarks, retrievers or context-extension methods that take no side.
+cot_faithfulness:
+  question: "Does chain-of-thought reflect the model's actual reasoning?"
+  positions: [largely_faithful, often_unfaithful]
+  rules: >-
+    Method papers are labelled by what they claim about ORDINARY chain-of-thought.
+    Says it is not faithful enough: often_unfaithful. Makes no such claim: neutral.
+    largely_faithful: the paper finds that the stated reasoning mostly drives the answer.

@@ -12,7 +12,7 @@ NEO4J_TEST_URI := bolt://localhost:7687
 
 .PHONY: dev check test test-int \
         ingest eval-smoke eval-full run-api run-ui demo audit-budgets snapshot-graph \
-        link project-linking
+        link project-linking apply-stances workbench
 
 ## --- Implemented (Phase 0) ---
 
@@ -72,6 +72,14 @@ link:
 # otherwise pass TPC=<tokens per call> from an earlier sample. Writes nothing to config.
 project-linking:
 	uv run python -m scripts.project_linking $(if $(SAMPLE),--sample,--tokens-per-call $(TPC))
+
+# Set owner-labelled stances from the manifest on ingested papers (no LLM; ADR-0017).
+apply-stances:
+	uv run python -m scripts.apply_stances
+
+# Local review workbench (dev only; read-only graph, writes docs/reviews/*.csv).
+workbench:
+	uv run streamlit run scripts/workbench.py
 
 # Export the local graph to var/snapshots/ (gitignored). Aura push is Phase 11.
 snapshot-graph:

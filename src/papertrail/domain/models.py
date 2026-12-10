@@ -33,6 +33,10 @@ class ManifestEntry(BaseModel):
     topic: str = Field(min_length=1)
     anchor: bool
     pair_key: str | None = None
+    # Owner-labelled paper stance (ADR-0017); absent until labelled. Checked against
+    # data/topics.yaml by papertrail.catalog.load_manifest.
+    stance: str | None = None
+    stance_source: str | None = None
 
 
 class PaperMeta(BaseModel):
@@ -48,6 +52,8 @@ class PaperMeta(BaseModel):
     topic: str
     anchor: bool
     pair_key: str | None = None
+    stance: str | None = None
+    stance_source: str | None = None
 
 
 class Section(BaseModel):
