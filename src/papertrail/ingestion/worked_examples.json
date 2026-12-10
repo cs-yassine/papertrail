@@ -1,0 +1,56 @@
+[
+ {
+  "a": "A 4K-context LLM with simple retrieval-augmentation can achieve performance comparable to a 16K long-context LLM while being more inference-efficient",
+  "b": "Long-context LLMs (LC) demonstrate superior performance in long-context understanding compared to RAG.",
+  "label": "contradicts",
+  "why": "Same question (RAG on a short context vs a long-context model), opposite answers, neither claim hedged."
+ },
+ {
+  "a": "A 4K-context LLM with simple retrieval-augmentation can achieve performance comparable to a 16K long-context LLM while being more inference-efficient",
+  "b": "Long-context LLMs (LC) surpass RAG in long-context understanding, while RAG is significantly more cost-efficient",
+  "label": "contradicts",
+  "why": "A claim with two parts. The performance part opposes A flatly; the cost part agrees with A. The opposition decides."
+ },
+ {
+  "a": "A 4K-context LLM with simple retrieval-augmentation can achieve performance comparable to a 16K long-context LLM while being more inference-efficient",
+  "b": "When sufficiently resourced, long-context LLMs consistently outperform RAG …",
+  "label": "disputes",
+  "why": "Opposite answers, but B states a condition (\"when sufficiently resourced\") that A's 4K setting need not meet, so both can be true."
+ },
+ {
+  "a": "Emergent abilities cannot be predicted simply by extrapolating the performance of smaller models.",
+  "b": "The authors hypothesize that emergent abilities are a mirage caused primarily by the researcher's choice of nonlinear or discontinuous metrics …",
+  "label": "disputes",
+  "why": "B argues against A's finding, but as a hypothesis (hedged)."
+ },
+ {
+  "a": "A meta-analysis of published benchmarks shows that emergent abilities only appear for specific metrics and disappear when the metric is changed, indicating the phenomenon is metric-dependent rather than intrinsic to model families",
+  "b": "Emergent abilities are a recently discovered consequence of scaling up language models",
+  "label": "disputes",
+  "why": "A is flat and opposes B's framing. But \"a consequence of scaling\" and \"appears only under some metrics\" can both hold, so the opposition is a substantial qualification, not a contradiction. This was the spike's deciding row."
+ },
+ {
+  "a": "As models become larger and more capable, they tend to produce less faithful reasoning on most tasks studied",
+  "b": "Higher accuracy of one large language model compared to another does not automatically mean its chain-of-thought explanations are less faithful.",
+  "label": "disputes",
+  "why": "B questions the inference behind A's finding (that capability means less faithfulness) without stating the opposite. This is the faithfulness disagreement the strict rule could not record."
+ },
+ {
+  "a": "A retrieval-augmented LLM with a 4K context window achieves comparable performance to a fine-tuned model with a 16K context window … while requiring much less computation.",
+  "b": "Retrieval Augmented Generation (RAG) is a powerful tool for LLMs to efficiently process overly lengthy contexts.",
+  "label": "supports",
+  "why": "Same question on efficiency, same answer. The same two papers contradict each other in example 1."
+ },
+ {
+  "a": "When sufficiently resourced, long-context LLMs consistently outperform RAG …",
+  "b": "The best model, Llama2-70B-32k-ret, outperforms GPT-3.5-turbo-16k and Davinci003 in average score …",
+  "label": "neither",
+  "why": "B ranks specific models, which is a different question from RAG vs long context."
+ },
+ {
+  "a": "Higher accuracy of one large language model compared to another does not automatically mean its chain-of-thought explanations are less faithful.",
+  "b": "We find great variation in how much LLMs use chain-of-thought reasoning on different tasks …",
+  "label": "neither",
+  "why": "Different question: whether faithfulness tracks accuracy, vs how much models rely on CoT per task."
+ }
+]

@@ -1,0 +1,194 @@
+[
+ {
+  "pair_key": "emergence",
+  "lo": {
+   "content_hash": "370a66ae26d9e1701a815837abb35d6333e4df71e1a91fe513e3fe5cb05ab258",
+   "arxiv_id": "2206.07682v2",
+   "text": "Emergent abilities are abilities that are not present in smaller-scale models but are present in large-scale models; thus they cannot be predicted by simply extrapolating the performance improvements on smaller-scale models.",
+   "topic": "emergent_abilities"
+  },
+  "hi": {
+   "content_hash": "885920e46ff66fe879c7479832f5acbab9c54dec543e43f3bef03e3031cf6253",
+   "arxiv_id": "2304.15004v2",
+   "text": "Meta\u2011analysis of published benchmarks shows that emergent abilities only appear for specific metrics, not for model families on particular tasks, and changing the metric causes the emergence phenomenon to evaporate.",
+   "topic": "emergent_abilities"
+  },
+  "cosine": 0.8429985046386719
+ },
+ {
+  "pair_key": "emergence",
+  "lo": {
+   "content_hash": "48d5d8bd49f50d9b5173d4e5fbe56d92e153cf85c06240822711719894e31502",
+   "arxiv_id": "2206.07682v2",
+   "text": "We refer to an unpredictable phenomenon that we call emergent abilities of large language models.",
+   "topic": "emergent_abilities"
+  },
+  "hi": {
+   "content_hash": "6df2b2f6951ffa851ef4a3265f6e5af5326780910f2e7ac08b52d21df3c28911",
+   "arxiv_id": "2304.15004v2",
+   "text": "Our paper presents an alternative explanation for claimed emergent abilities of large language models.",
+   "topic": "emergent_abilities"
+  },
+  "cosine": 0.8761100769042969
+ },
+ {
+  "pair_key": "faithfulness",
+  "lo": {
+   "content_hash": "44195a70b130250575fd81f5fa0042f3a042fe8566fb7b29d87df1f81fddcdce",
+   "arxiv_id": "2402.14897v3",
+   "text": "After normalizing the faithfulness metric to account for a model\u2019s preference for certain answer choices, the high unfaithfulness scores for less capable models become low.",
+   "topic": "cot_faithfulness"
+  },
+  "hi": {
+   "content_hash": "8b834d5ae9ac029158c77b35d4580cc12c0823f7f79eb6c89ff496e178dad285",
+   "arxiv_id": "2307.13702v1",
+   "text": "As models become larger and more capable, they produce less faithful reasoning on most tasks we study.",
+   "topic": "cot_faithfulness"
+  },
+  "cosine": 0.7285385131835938
+ },
+ {
+  "pair_key": "faithfulness",
+  "lo": {
+   "content_hash": "3646f1d2bc282787e69de7bdd274f12cb1c4f6d96c295f0a62a1a874cf6cc9c6",
+   "arxiv_id": "2402.14897v3",
+   "text": "A more accurate understanding of CoTs faithfulness can be obtained by computing the normalized version of Lanham et al. (2023)\u2019s unfaithfulness measurement that we use in this work.",
+   "topic": "cot_faithfulness"
+  },
+  "hi": {
+   "content_hash": "ae6a960cb53b3f8de801ad1d637fea6682f1547a1fbef629f52e94ecfe67e0a4",
+   "arxiv_id": "2307.13702v1",
+   "text": "Overall, our results suggest that CoT can be faithful if the circumstances such as the model size and task are carefully chosen.",
+   "topic": "cot_faithfulness"
+  },
+  "cosine": 0.7389545440673828
+ },
+ {
+  "pair_key": "faithfulness",
+  "lo": {
+   "content_hash": "77c5fecdb25e524ae129826f68545ee665e1b5eff3a5b2c41c18a10a94ff7c5a",
+   "arxiv_id": "2402.14897v3",
+   "text": "We measure the faithfulness of three openly accessible LLM families\u2014Llama\u202f2, FLAN\u2011T5/FLAN\u2011UL2, and Pythia DPO\u2014using Lanham et al.\u2019s metric on multiple\u2011choice benchmarks and addition tasks.",
+   "topic": "cot_faithfulness"
+  },
+  "hi": {
+   "content_hash": "9e30032b6eee963b3b6602e0be6291622880a47d90401bd5ae9a2cef3e692ce0",
+   "arxiv_id": "2307.13702v1",
+   "text": "We investigate the faithfulness of reasoning samples produced by large language models using chain-of-thought prompting.",
+   "topic": "cot_faithfulness"
+  },
+  "cosine": 0.7752914428710938
+ },
+ {
+  "pair_key": "emergence",
+  "lo": {
+   "content_hash": "7e8abb13e0ea78815f0de26663bfb033a3150a233434aaab2999703e1ae71b0d",
+   "arxiv_id": "2206.07682v2",
+   "text": "Emergence motivates future research on why such abilities are acquired and whether more scaling will lead to further emergent abilities.",
+   "topic": "emergent_abilities"
+  },
+  "hi": {
+   "content_hash": "885920e46ff66fe879c7479832f5acbab9c54dec543e43f3bef03e3031cf6253",
+   "arxiv_id": "2304.15004v2",
+   "text": "Meta\u2011analysis of published benchmarks shows that emergent abilities only appear for specific metrics, not for model families on particular tasks, and changing the metric causes the emergence phenomenon to evaporate.",
+   "topic": "emergent_abilities"
+  },
+  "cosine": 0.7739143371582031
+ },
+ {
+  "pair_key": "faithfulness",
+  "lo": {
+   "content_hash": "cd045091462221e4603f9b808c8364073db265b459ac5709c4a76a204ead51ef",
+   "arxiv_id": "2307.13702v1",
+   "text": "They provide evidence against the hypotheses that increased test-time compute or phrasing-encoded information are drivers of CoT improvement.",
+   "topic": "cot_faithfulness"
+  },
+  "hi": {
+   "content_hash": "e8b90338883656921af4018761bb9b5703bd97f055b2cd55e6021d3b2496802e",
+   "arxiv_id": "2402.14897v3",
+   "text": "After normalization, we find a strong linear correlation between task accuracy and unfaithfulness of generated CoTs.",
+   "topic": "cot_faithfulness"
+  },
+  "cosine": 0.7518043518066406
+ },
+ {
+  "pair_key": "faithfulness",
+  "lo": {
+   "content_hash": "8b834d5ae9ac029158c77b35d4580cc12c0823f7f79eb6c89ff496e178dad285",
+   "arxiv_id": "2307.13702v1",
+   "text": "As models become larger and more capable, they produce less faithful reasoning on most tasks we study.",
+   "topic": "cot_faithfulness"
+  },
+  "hi": {
+   "content_hash": "ce71eb7a4d40dbee133279a74c155bca545383171c6746c43b16340e9ea976ca",
+   "arxiv_id": "2402.14897v3",
+   "text": "After normalizing the metric to account for a model's bias toward certain answer choices, unfaithfulness drops significantly for smaller less-capable models.",
+   "topic": "cot_faithfulness"
+  },
+  "cosine": 0.7276268005371094
+ },
+ {
+  "pair_key": "emergence",
+  "lo": {
+   "content_hash": "255d1946b485e0afd5c3768bd1907edbe9f8feeb4865c1b3d96ace5c3ec6977b",
+   "arxiv_id": "2206.07682v2",
+   "text": "Emergent abilities cannot be predicted simply by extrapolating the performance of smaller models.",
+   "topic": "emergent_abilities"
+  },
+  "hi": {
+   "content_hash": "885920e46ff66fe879c7479832f5acbab9c54dec543e43f3bef03e3031cf6253",
+   "arxiv_id": "2304.15004v2",
+   "text": "Meta\u2011analysis of published benchmarks shows that emergent abilities only appear for specific metrics, not for model families on particular tasks, and changing the metric causes the emergence phenomenon to evaporate.",
+   "topic": "emergent_abilities"
+  },
+  "cosine": 0.8337135314941406
+ },
+ {
+  "pair_key": "emergence",
+  "lo": {
+   "content_hash": "7302633be695f9ece68c5924e7e9b4cda936a9b01a4ce78edbc2ca8517261c3f",
+   "arxiv_id": "2206.07682v2",
+   "text": "An ability is emergent if it is not present in smaller models but is present in larger models.",
+   "topic": "emergent_abilities"
+  },
+  "hi": {
+   "content_hash": "e94eed88e2681c96918fb6ee255312054f190e2658d3e91d5166e0859953fe8a",
+   "arxiv_id": "2304.15004v2",
+   "text": "Emergent abilities of LLMs are defined as \u201cabilities that are not present in smaller-scale models but are present in large-scale models; thus they cannot be predicted by simply extrapolating the performance improvements on smaller-scale models\u201d.",
+   "topic": "emergent_abilities"
+  },
+  "cosine": 0.8566360473632812
+ },
+ {
+  "pair_key": "faithfulness",
+  "lo": {
+   "content_hash": "1290957005368a69457a27880d02f2a2ab678b3b195a0cfd32b506f039813e4a",
+   "arxiv_id": "2402.14897v3",
+   "text": "It is conceivable that more capable models can capture information present in CoT steps in their parameters and use it to predict the answer even if they are not prompted to spell out this reasoning.",
+   "topic": "cot_faithfulness"
+  },
+  "hi": {
+   "content_hash": "6a52986f171a66817fcc4cfbc9f09b4dc20d5ee7795e4f288908e812625305fa",
+   "arxiv_id": "2307.13702v1",
+   "text": "Models show large variation across tasks in how strongly they condition on the CoT when predicting their answer, sometimes relying heavily on the CoT and other times primarily ignoring it.",
+   "topic": "cot_faithfulness"
+  },
+  "cosine": 0.7794857025146484
+ },
+ {
+  "pair_key": "emergence",
+  "lo": {
+   "content_hash": "00e57c22edf37d1ee276ca28607a501488215f98b84c9ddfe6cce73eef305214",
+   "arxiv_id": "2304.15004v2",
+   "text": "Emergent abilities may be a mirage caused primarily by the researcher\u2019s choice of measurement and secondarily by possessing too few test data to accurately estimate the performance of smaller models.",
+   "topic": "emergent_abilities"
+  },
+  "hi": {
+   "content_hash": "7302633be695f9ece68c5924e7e9b4cda936a9b01a4ce78edbc2ca8517261c3f",
+   "arxiv_id": "2206.07682v2",
+   "text": "An ability is emergent if it is not present in smaller models but is present in larger models.",
+   "topic": "emergent_abilities"
+  },
+  "cosine": 0.7814197540283203
+ }
+]

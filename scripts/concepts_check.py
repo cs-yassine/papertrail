@@ -1,11 +1,12 @@
-"""Do concepts suppress claims? The P2 check, run under the rule pre-registered in docs/costs.md.
+"""Do concepts suppress claims? The P2 check (ran once, on extract-v1;
+results in docs/costs.md), under the rule pre-registered there.
 
 Two arms on the same cached sections of the first ``CONCEPTS_CHECK_PAPERS`` manifest papers:
 
-- *with concepts*: the shipped ``extract-v1`` prompt via ``extract_claims``. These calls were
+- *with concepts*: the shipped extraction prompt via ``extract_claims``. These calls were
   made by the N=30 ingest and are served from the LLM cache.
 - *without concepts*: the same prompt minus the concepts rule, with a schema that has no
-  ``concepts`` field (``extract-v1-noconcepts``). These are live calls, cached afterwards.
+  ``concepts`` field (``<version>-noconcepts``). These are live calls, cached afterwards.
 
 The metric is mean claims per paper after per-paper de-duplication by content hash. Concepts
 suppress claims if ``with < CONCEPTS_CHECK_MIN_RATIO x without``. Nothing is written to the

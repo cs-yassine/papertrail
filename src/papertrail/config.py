@@ -99,6 +99,40 @@ class Settings(BaseSettings):
     # scripts/rekey_gold.py: a superseded claim maps to its most similar new claim at or
     # above this cosine; below it the gold item needs hand repair.
     rekey_min_similarity: float = 0.90
+    # Pre-registered in docs/costs.md (P3a bars): scripts/ingest.py flags a mean below this.
+    extract_v2_min_claims_per_paper: float = 10.0
+    # --- Relation linking (P3; docs/plan-p0-p3.md, ADR-0011; D4 values set by the owner) ---
+    # ADR-0017: claim-to-claim relations are off in v0.5. The adjudicator failed three
+    # pre-registered blind relabel rounds (19/35 agreement with the owner), so `make link`
+    # writes concepts only unless this is set true deliberately.
+    link_claim_relations: bool = False
+    link_candidates_k: int = 5  # candidates per anchor, after filtering
+    link_min_sim: float = 0.70  # raw cosine; below the spike's lowest real contradiction
+    link_overfetch: int = 10  # vector hits fetched per kept candidate (superseded, same paper)
+    link_min_sim_step: float = 0.02  # lever L2 step
+    link_min_sim_ceiling: float = 0.783  # lever L2 never goes above: spike's lowest real pair
+    link_frac_floor: float = 0.8  # pessimistic floor on anchors-with-candidates
+    link_max_projected_days: float = 3.0  # D4: levers fire above this
+    link_quota_utilisation: float = 0.8  # D4: share of each daily bucket linking may use
+    link_l1_candidates_k: int = 3  # lever L1
+    link_l3_corpus: int = 60  # lever L3
+    link_max_failure_rate: float = 0.05  # failed pairs / attempted pairs; above it, abort
+    link_failure_check_after: int = 20  # calls before the running failure rate is enforced
+    link_fallback_warn_share: float = 0.10  # report flags verdicts served by the fallback model
+    link_call_max_input_tokens: int = 12_000  # per anchor call, repairs and fallback included
+    link_call_max_output_tokens: int = 8_000
+    link_call_max_llm_calls: int = 4
+    link_call_max_cost_usd: float = 0.10  # list-price equivalent; real spend is $0
+    corpus_target_papers: int = 100  # v0.5 corpus (CLAUDE.md: start with 100)
+    link_sample_size: int = 20  # live adjudications that measure tokens per call
+    link_sample_seed: int = 0
+    # Lever L1 re-projection: in+out tokens per anchor at k=3 over k=5, measured in the P1
+    # audit (656 / 880, docs/costs.md). Only used to project L1, never to link.
+    link_l1_token_ratio: float = 0.745
+    # D8 blind relabel (docs/labelling-guide.md), set by the owner before any pair was labelled.
+    relabel_pairs: int = 12
+    relabel_min_agreement: int = 10  # three-class agreement, owner vs the adjudicator
+    relabel_seen_overlap: float = 0.6  # word containment that marks a pair as already seen
     # scripts/concepts_check.py, pre-registered in docs/costs.md before it ran: concepts
     # suppress claims if mean claims/paper with them < this ratio x without them.
     concepts_check_papers: int = 5

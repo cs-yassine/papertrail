@@ -170,3 +170,14 @@ def test_local_env_loads() -> None:
         # Report field names and error types only, never values.
         problems = ", ".join(f"{'.'.join(map(str, e['loc']))}: {e['type']}" for e in exc.errors())
         pytest.fail(f".env does not match Settings ({problems}); compare with .env.example")
+
+
+def test_claim_relations_are_off_by_default(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # ADR-0017: relation linking is a deliberate opt-in. The example's blank line must not
+    # turn it on, and the code default must be off.
+    monkeypatch.delenv("LINK_CLAIM_RELATIONS", raising=False)
+    settings = Settings(_env_file=_filled_example(tmp_path, dict(REQUIRED_DUMMIES)))
+    assert settings.link_claim_relations is False
+    assert Settings.model_fields["link_claim_relations"].default is False

@@ -7,7 +7,8 @@
 A contradiction-aware GraphRAG research agent over ~300 arXiv papers (cs.CL +
 cs.LG) on three contested topics: RAG vs long-context, chain-of-thought
 faithfulness, and emergent abilities. Claims — not chunks — are stored in
-Neo4j with `SUPPORTS`/`CONTRADICTS` edges between papers; a bounded LangGraph
+Neo4j and linked through shared concepts, with the contested paper pairs marked
+(see the negative result below for why there are no claim-to-claim edges); a bounded LangGraph
 agent retrieves, grades, optionally expands one hop, synthesizes an answer
 with citations to specific claims, and states its own confidence honestly,
 including refusing when the evidence doesn't support an answer.
@@ -24,9 +25,10 @@ claimed until a committed eval run produces it.
 1. **Claims, not chunks.** The retrieval unit is an atomic, self-contained
    claim extracted from a paper, so a citation points at one assertion rather
    than a passage.
-2. **Contradiction as a first-class edge.** Claims from different papers are
-   linked `SUPPORTS` or `CONTRADICTS` at ingestion; at query time the opposing
-   side is always pulled into context and shown to the user.
+2. **Both sides of a contested question.** The corpus is built around pairs of
+   papers that disagree, curated by hand. When a question touches one of them,
+   claims from both papers are retrieved and shown side by side. (Claim-level
+   `CONTRADICTS` edges were the original plan; see the negative result below.)
 3. **Evaluation gates every change.** A frozen gold set, deterministic
    citation metrics and a committed naive-RAG baseline; every improvement is
    reported as a measured delta against it, negative results included.
@@ -36,7 +38,7 @@ claimed until a committed eval run produces it.
 - [`docs/plan-p0-p3.md`](docs/plan-p0-p3.md) — implementation plan for phases 0–3
 - [`docs/spike-contradictions.md`](docs/spike-contradictions.md) — the go/no-go
   experiment: does claim extraction + nearest-neighbour search surface real
-  contradictions? (data collected; verdict pending hand-labelling)
+  contradictions? (NO-GO on the owner's labels; see the negative result below)
 - [`docs/costs.md`](docs/costs.md) — free-tier limits as read in the provider
   consoles, and why the system is single-provider
 - [`CLAUDE.md`](CLAUDE.md) — the operating manual: non-negotiable rules,
@@ -66,6 +68,27 @@ training lineage from the `gpt-oss` family, not on a different provider
 entirely — a real, weaker guarantee than cross-provider independence would
 have been. Every eval run asserts generator ≠ judge per item and excludes
 any item where a fallback made them the same.
+
+## A negative result: LLM-labelled claim contradictions
+
+The original design linked claims from different papers with LLM-judged
+`SUPPORTS` / `CONTRADICTS` edges. Before any edge was written, the judgement
+was tested against the project owner on pairs the owner had never seen, with
+the pass bar (10 of 12) fixed before labelling:
+
+| Round | Prompt change | Agreement with the owner |
+|---|---|---|
+| 1 | definitions from a shared labelling guide | 9/12 |
+| 2 | + "only an asserted finding can be disputed" | 6/12 |
+| 3 (pre-registered as final) | + the owner's worked examples | 4/12 |
+
+Over 35 pairs: 19 agreed. When the model called a disagreement, the owner
+agreed 1 time in 7. Each prompt change moved the errors rather than removing
+them, and the owner's own labels were not fully consistent either. So v0.5
+ships **no claim-to-claim edges**: "papers disagree" comes from the hand-curated
+contested pairs instead ([ADR-0017](docs/adr/0017-no-claim-relation-edges-in-v05.md),
+[labelling guide](docs/labelling-guide.md)). The adjudicator code stays,
+switched off, for a future re-test.
 
 ## Development
 

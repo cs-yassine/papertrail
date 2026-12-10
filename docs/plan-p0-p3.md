@@ -680,6 +680,11 @@ trigger:**
 
 **Acceptance gate** — after scale-up and full linking:
 
+> **Re-scoped 2026-12-10 (ADR-0017).** Claim-to-claim edges are not written in v0.5, because
+> the adjudicator failed three pre-registered blind relabel rounds. Gates 2 and 3 are retired,
+> and gate 1's lever decision is moot: no linking spend. Gates 4–6 apply to concepts, and the
+> Aura push in gate 6 is Phase 11.
+
 1. The projection output and the lever decisions (fired or not) are committed in `docs/costs.md`.
 2. `MATCH ()-[r:CONTRADICTS]-() RETURN count(DISTINCT r)` ≥ 15.
 3. **5 pairs hand-reviewed**, with precision on those 5 reported as-is. If 2 of 5 are false, that is

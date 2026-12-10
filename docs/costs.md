@@ -358,6 +358,107 @@ expect at least three days of ingest, with resume between them.
 
 ---
 
+### P3a bars — pre-registered 2026-12-07, before any extract-v2 or adjudication run
+
+Fixed here and committed before the runs they judge, so no result can move them. The owner set
+the D4 values in session on 2026-12-07.
+
+- **extract-v2 yield floor:** mean claims per paper over the 30 manifest papers, after v2
+  re-extraction, must be **≥ 10** (`EXTRACT_V2_MIN_CLAIMS_PER_PAPER`; v1 measured 15.8). Below
+  it, stop and ask the owner before anything else runs.
+- **extract-v2 quality (owner review):** 10 claims sampled with
+  `scripts/sample_claims.py --n 10 --seed 1`. Pass = **at most 1 of 10** has a cited-work
+  error (a claim the paper attributes to other work) or a dropped-hedge error. Otherwise,
+  `extract-v3` comes before scaling to 100 papers.
+- **Adjudicator precision (owner review):** 5 CONTRADICTS and 3 SUPPORTS pairs from the N=30
+  link. Pass = **at least 4 of 5** CONTRADICTS correct under the spike's rule ("both cannot be
+  true as stated"). Otherwise, fix `adjudicate-v1` before scaling. The 3 SUPPORTS are
+  reported as-is.
+- **Linking-cost trigger (D4, the owner's values):** levers fire if the projected linking time
+  is above **`LINK_MAX_PROJECTED_DAYS=3`** days, assuming **`LINK_QUOTA_UTILISATION=0.8`** of
+  each usable daily bucket.
+- **L2 ceiling:** starts at **0.783**, the lowest cosine of a CONTRADICTS row in spike round 3
+  (Claude's labels). If the N=30 link finds a real CONTRADICTS pair below it, the ceiling
+  moves down to that cosine before levers are applied at 100 papers.
+
+**Amendment, 2026-12-08 (D8, ADR-0016), before any adjudication run.**
+The adjudicator moves to `adjudicate-v2`, which adds DISPUTES next to CONTRADICTS, and its
+definitions are those of `docs/labelling-guide.md`. Proposed by Claude:
+- **Definition gate (new, before any live adjudication), confirmed by the owner 2026-12-08,
+  before any pair was labelled:** the blind relabel in the guide.
+  The owner and `adjudicate-v2` agree on **at least 10 of 12** fresh pairs, over three classes:
+  disagree (contradicts or disputes), supports, neither.
+- **Adjudicator precision (replaces the bar above; set by the owner 2026-12-08, before any
+  link run):** the owner reviews 5 disagreement edges (3 CONTRADICTS + 2 DISPUTES when both
+  exist, otherwise filled from the other kind) and 3 SUPPORTS from the N=30 link, judged by
+  the guide. Pass = **at least 4 of the 5 disagreement edges carry the right relation**
+  (combined). Each wrong edge is reported with its kind. The SUPPORTS are reported as-is.
+- **L2 ceiling:** unchanged in meaning. It is re-checked against the lowest real
+  CONTRADICTS **or** DISPUTES cosine at N=30, since candidate generation has to find both.
+
+**Outcome, 2026-12-10 (ADR-0017): the definition gate failed, and the gates after it are
+retired for v0.5.**
+- The relabel scored 9/12, then 6/12, then 4/12. Round 3 was pre-registered as final.
+- The owner chose to ship v0.5 without claim-to-claim edges.
+- So no adjudication pass runs, and neither the cost checkpoint (`make project-linking`) nor
+  the levers fire.
+- G5 (≥ 4/5 edges correct), the L2 ceiling re-check, and the 3b gate "≥ 15 disagreement
+  edges" are retired, not passed.
+- Adjudication quota actually spent on the relabel: 36 live calls on gpt-oss-20b, 43,828
+  tokens (local limiter log, `var/ratelimit.sqlite`: 12 calls on 2026-12-08, 24 on 2026-12-10).
+
+---
+
+### First live quota stop — 2026-12-07, `make audit-budgets` on extract-v2
+
+gpt-oss-120b had used about 197K tokens in the rolling day: the P2 audit (14.2K), the N=10 and
+N=30 ingests (151.1K), the concepts check (19.0K), and 9 extract-v2 audit calls (about 12K). The
+local limiter then refused the 10th audit call **before sending it**: `QuotaExhaustedError: TPD
+200000 would be exceeded`. The script recorded it as a failed item and finished its report.
+Nothing crashed, nothing was retried, and no 429 was received (the server still showed 981
+requests and a fresh TPM window).
+
+- **This is the first live test of the clean stop, and it passed.**
+- The printed "resets at 2026-12-08 13:55 UTC" is the **local** limiter's rolling-24h estimate:
+  the time the day's oldest recorded call leaves the window, from which capacity frees
+  gradually. It is **not** a reset time reported by Groq.
+- **Groq's own TPD reset behaviour is still not observed**, because the local limiter stops
+  short of the server limit by design. It would show only if the server ever 429s first.
+- extract-v2 audit on 9 of 10 items: p95 output 648 tokens, 0 empty, 0 parse failures. That is
+  in line with v1 (p95 645), so `max_tokens=2000` stays. The 10th item is measured when the
+  window frees.
+
+---
+
+### extract-v2 re-extraction at N=30 — measured 2026-12-08
+
+`make ingest N=30` (log `var/ingest_v2_n30.log`). The rolling window was empty when it started
+(19:10 UTC). The run made **no quota stop**.
+
+- **Papers:** 30 written, 0 failed, 0 skipped. No refetch; the text came from the fetch cache.
+- **Calls:** 101 live calls on gpt-oss-120b, all served by it.
+- **Tokens:** 117,323 in / 56,830 out (21,529 reasoning) = **174,153 total**. The plan estimated
+  ~150K. Per paper that is ~5.8K tokens and 3.4 calls, against 5.0K and 3.3 on v1. The three
+  new rules make the system prompt longer and the claims wordier.
+- **Yield:** **17.27 claims per paper** (min 9, max 29), against 15.8 on v1. The pre-registered
+  floor of ≥ 10 is **met**.
+- **Graph:** 967 claims. **518 active** (all `extract-v2`) and **449 superseded** (`extract-v1`).
+  The other 24 v1 claims came back with identical text, so they kept their hash and stayed
+  active under v2. Nothing was deleted.
+- **Hedges:** active claims containing a hedge word (may, might, could, suggest, likely,
+  hypothesize, appear, possibly, conceivably): **52 of 518**, against 23 of 449 among the
+  superseded v1 claims. This is a regex count, not a review.
+- **Cited work:** 5 active claims name "et al.". All 5 are the citing paper's own position or
+  method about that work, which v2 allows. The owner review (G4) is the real check.
+- **Contested claims survived** in all six anchor papers, with their conditions and hedges, e.g.
+  2407.16833 "When resourced sufficiently, long-context LLMs consistently outperforms RAG …",
+  and 2304.15004 "Emergent abilities may be a mirage …".
+- **Re-key dry run** (`scripts/rekey_gold.py`): 214 of 449 superseded claims have no active
+  match at cosine ≥ 0.9. No gold set exists yet, so nothing breaks. After P5, though, a prompt
+  change like this one would mean repairing about half the gold items by hand.
+- **Next quota reading:** 120b usage is 174K in the rolling window, so the next 120b-heavy job
+  (the 3b ingest) waits ~24h.
+
 ## Throughput projections
 
 ### Measured: extraction cost per paper (Phase 0.5 spike, 2026-09-25, n=10)

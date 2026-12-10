@@ -57,6 +57,33 @@ Then run `uv run python scripts/spike_metrics.py` and paste its output into the 
 - **`rag_vs_lc` has no distractors**, so its recall is optimistic (see the known-bias note).
 - These belong in the README's limitations section when it is written. A separate edge type for methodological challenges was considered and not adopted.
 
+**Owner spot-check of Claude's round-3 labels (2026-12-08): owner agreement 6/13 on the third and last pass. The bar was at least 11/13, so the check fails.** The sheet is `docs/reviews/spike_spot_check.md`, with the 10 distinct pairs Claude labelled CONTRADICTS and 3 random Lanham–Bentham NEITHER pairs. The sheet was shuffled with Claude's labels hidden. Its intro did say which kinds of pair it held.
+- **The three passes:** 4/13 (rushed, by the owner's own account), 3/13, then 6/13. Passes 2 and 3 were made after the owner had seen earlier results and Claude's comments on specific rows, so they are not blind.
+- **Third pass:** the owner confirms 3 CONTRADICTS pairs, all `rag_vs_lc`: `2310.03025v2::0` vs `2407.16833v2::14`, `2310.03025v2::11` vs `2407.16833v2::14`, and `2310.03025v2::11` vs `2407.16833v2::8`.
+  - All 5 `emergence` pairs are NEITHER, the deciding row included.
+  - All 3 NEITHER controls agree.
+- **The emergence disagreement is Claude's error under the rule as written.** Three of the five emergence pairs (rows 3, 6, 11) pair Wei et al. with hedged claims from Schaeffer et al. ("hypothesize", "suggests ... may not"). The rule labels hedged doubt NEITHER.
+- **The round-3 thresholds on the owner's labels:** recall 3 of 12 (≥ 8 needed) and 3 distinct pairs (≥ 5 needed), so both fail. `emergence` is 0 of 4, `rag_vs_lc` 3 of 4 and `faithfulness` 0 of 4.
+- **The owner's three passes also disagree with each other** (4, 3 and 6 of 13). So the strict rule cannot be applied consistently, by a human or a model.
+
+**Outcome (owner decision, 2026-12-08): on the owner's labels, the pre-registered rule gives NO-GO for the strict CONTRADICTS-only design. The design is revised rather than overridden.**
+- An earlier note in this file said "proceed, limits documented". That note is withdrawn: it would have read as a GO, when the pre-registered rule says NO-GO.
+- **The revision (ADR-0016):**
+  - a second, weaker relation, DISPUTES (hedged or conditional opposition on the same question), next to the strict CONTRADICTS;
+  - both relations defined in one owner-owned guide, `docs/labelling-guide.md`;
+  - the adjudicator prompt (`adjudicate-v2`) quotes the guide word for word.
+- **Before any live adjudication:** a blind relabel on fresh pairs the owner has never seen must pass the bar written in the guide. The bar is confirmed by the owner before labelling.
+- The README's limitations section must say this: the round-3 GO rested on model labels; the owner's check did not confirm them; and the definition was then revised and re-tested.
+
+**Final outcome (owner decision, 2026-12-10, ADR-0017): no claim-to-claim edges in v0.5.**
+- The revised definition was re-tested in three pre-registered blind relabel rounds
+  (`docs/labelling-guide.md`): 9/12, 6/12 and 4/12, against a bar of 10/12. Round 3 was
+  pre-registered as final.
+- Across the rounds, the owner and the model agree on 19/35.
+- When the model called a disagreement, the owner agreed 1 time in 7.
+- This experiment's answer is therefore a negative result: on this corpus, an LLM did not label
+  claim-pair relations consistently enough with a human to ship them as graph edges.
+
 ## Round 1 — Claude's labels, model labels, NOT the owner's (2026-12-07)
 
 Round 1 extracted from abstract + conclusion in one call per paper. Its full claim and neighbour tables are in git at commit `4458aa5` (this file); its labels are in `docs/spike-labels-claude-round1.csv`, keyed to round-1 claim IDs, which round 2 reassigns.

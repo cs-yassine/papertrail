@@ -91,6 +91,7 @@ original text.
 | 14 | CI eval with "cached fixtures" | Record/replay keyed by (model, prompt_hash). A cache miss in CI **fails** with "re-record locally"; CI never holds live API keys. Load a committed graph snapshot into the Neo4j service container. |
 | 15 | 10-item smoke slice | Stratify it: ≥2 unanswerable, ≥2 conflict, ≥2 paraphrase. "False-answer rate > 0 fails" is meaningless if the slice contains nothing refusable. |
 | 16 | `ragas` in the stack | Drop from v1 dependencies — it is only used in stretch goals. |
+| 17 | `SUPPORTS`/`CONTRADICTS` edges between claims; ≥15 CONTRADICTS gate | **No claim-to-claim edges in v0.5** (ADR-0017): the adjudicator failed three blind relabel rounds against the owner. `make link` writes concepts only (`LINK_CLAIM_RELATIONS=false`). Contested pairs are paper-level, from the manifest; P4 expands via concepts and those pairs. |
 
 Also: **metric definitions are ambiguous in the spec.** Fix them in `docs/evaluation.md` in P5 and
 never change them afterwards:
