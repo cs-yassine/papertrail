@@ -135,3 +135,24 @@ Owner labels `docs/reviews/relabel_blind_r2.md`; model labels `var/relabel_model
   disagreement edges marked model-judged, with the measured agreement in the README, recorded
   as an override, and (C) dropping DISPUTES.
 
+## Relabel round 3 result (FINAL, 2026-12-10): 4 of 12, BELOW the bar of 10
+
+Owner labels `docs/reviews/relabel_blind_r3.md`; model labels `var/relabel_model_r3.json`
+(adjudicate-v4 with the worked examples, 12 calls, all served by gpt-oss-20b, 0 failed).
+- Agreement: **4/12** on three classes. Row 6 was left unlabelled; with any label there, the
+  most it could reach is 5/12.
+- The owner labelled 10 pairs neither and 1 disputes (row 8). The model labelled 4 pairs
+  disputes or contradicts, 2 supports and 5 neither, plus contradicts on the unlabelled row 6.
+- **Rows 3 and 8 are nearly the same pair** (Lanham's inverse scaling against two near-identical
+  Bentham normalization claims). The owner labelled them neither and disputes; the model
+  labelled them contradicts and neither. Neither rater was consistent on them.
+
+**Over all three rounds** (35 labelled pairs):
+- Three-class agreement is **19/35**: 9, then 6, then 4.
+- When the model said contradicts or disputes, the owner agreed **1 time in 7**.
+- When the owner said disputes, the model agreed **1 time in 5**.
+- The owner labelled 30 of 35 pairs neither or supports.
+
+Per the pre-registered protocol, this was the final round. The result stands as reported, and no
+further rule or prompt change is tested on this corpus. The owner now chooses (A) or (C).
+
