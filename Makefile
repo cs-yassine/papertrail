@@ -12,7 +12,7 @@ NEO4J_TEST_URI := bolt://localhost:7687
 
 .PHONY: dev check test test-int \
         ingest eval-smoke eval-full run-api run-ui demo audit-budgets snapshot-graph \
-        link project-linking apply-stances
+        link project-linking apply-stances workbench
 
 ## --- Implemented (Phase 0) ---
 
@@ -76,6 +76,10 @@ project-linking:
 # Set owner-labelled stances from the manifest on ingested papers (no LLM; ADR-0017).
 apply-stances:
 	uv run python -m scripts.apply_stances
+
+# Local review workbench (dev only; read-only graph, writes docs/reviews/*.csv).
+workbench:
+	uv run streamlit run scripts/workbench.py
 
 # Export the local graph to var/snapshots/ (gitignored). Aura push is Phase 11.
 snapshot-graph:

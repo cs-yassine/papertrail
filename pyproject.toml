@@ -36,6 +36,7 @@ dev = [
     "pre-commit>=4.0,<5",
     "detect-secrets>=1.5,<2",
     "types-pyyaml>=6,<7",
+    "streamlit>=1.40,<2",
 ]
 
 [build-system]
