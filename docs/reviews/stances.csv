@@ -1,0 +1,101 @@
+arxiv_id,stance,note,labelled_at
+2206.07682v2,real,"The abstract calls emergent abilities an unpredictable phenomenon that appears only at larger scale and can't be predicted by extrapolating from smaller models, so it takes the ""real"" side.",2026-12-10T11:59:46+00:00
+2304.15004v2,measurement_artifact,"The abstract says apparent emergence comes from nonlinear or discontinuous metrics, that continuous metrics show smooth, predictable improvement, and that emergent abilities disappear under different metrics or better statistics.",2026-12-10T12:00:07+00:00
+2307.13702v1,often_unfaithful,,2026-12-10T12:00:33+00:00
+2402.14897v3,neutral,,2026-12-10T12:00:45+00:00
+2310.03025v2,retrieval_still_helps,,2026-12-10T12:00:54+00:00
+2407.16833v2,retrieval_still_helps,,2026-12-10T12:01:05+00:00
+2206.04615v3,neutral,,2026-12-10T12:01:16+00:00
+2201.11903v6,neutral,,2026-12-10T12:01:25+00:00
+2307.03172v3,neutral,,2026-12-10T12:01:45+00:00
+2203.15556v1,neutral,Chinchilla is a scaling-law paper about the best split between model size and training data. It never discusses emergent abilities or whether they are real.,2026-12-10T12:02:17+00:00
+2305.04388v2,often_unfaithful,,2026-12-10T12:04:19+00:00
+2409.01666v1,retrieval_still_helps,,2026-12-10T12:04:35+00:00
+2001.08361v1,neutral,,2026-12-10T12:04:49+00:00
+2205.11916v4,neutral,,2026-12-10T12:05:08+00:00
+2501.01880v1,long_context_suffices,"The headline finding is that long context generally beats RAG on question answering. The best retrieval method only matches long context, and chunk-based retrieval falls behind. RAG wins only on dialogue and general queries.",2026-12-10T12:05:39+00:00
+2309.01809v2,measurement_artifact,,2026-12-10T12:05:55+00:00
+2203.11171v4,neutral,,2026-12-10T12:06:10+00:00
+2406.13121v1,long_context_suffices,,2026-12-10T12:06:32+00:00
+2403.15796v3,real,,2026-12-10T12:06:52+00:00
+2301.13379v3,often_unfaithful,,2026-12-10T12:07:07+00:00
+2410.05983v1,retrieval_still_helps,"This is a hybrid paper: it makes RAG work better with long-context models, using passage reordering and RAG-specific fine-tuning to handle the loss of quality from hard negatives.",2026-12-10T12:07:29+00:00
+2310.03262v3,measurement_artifact,,2026-12-10T12:07:46+00:00
+2307.11768v2,often_unfaithful,,2026-12-10T12:08:08+00:00
+2406.15319v3,retrieval_still_helps,"LongRAG is a hybrid design that pairs a retriever working on long 4K-token units with a long-context reader, and it matches fully trained state-of-the-art models without any training.",2026-12-10T12:08:28+00:00
+2306.09479v2,neutral,,2026-12-10T12:08:44+00:00
+2503.08679v6,often_unfaithful,,2026-12-10T12:08:57+00:00
+2005.11401v4,neutral,,2026-12-10T12:09:15+00:00
+2005.14165v4,neutral,,2026-12-10T12:09:23+00:00
+2212.10001v2,neutral,,2026-12-10T12:09:33+00:00
+2209.07686v2,neutral,,2026-12-10T12:09:51+00:00
+2204.02311v5,real,"The paper reports that many BIG-bench tasks showed ""discontinuous improvements from model scale"", with performance rising steeply at the largest model, and that some multi-step reasoning tasks saw breakthroughs.",2026-12-10T12:10:11+00:00
+2502.09977v2,neutral,,2026-12-10T12:10:33+00:00
+2505.05410v1,often_unfaithful,,2026-12-10T12:10:44+00:00
+2303.03846v2,real,,2026-12-10T12:11:01+00:00
+2403.05530v5,neutral,,2026-12-10T12:11:15+00:00
+2501.08156v5,often_unfaithful,"Ordinary, non-reasoning models mention the cue that changed their answer only about 7% of the time. Reasoning models do much better (DeepSeek-R1 59%) but still leave out the cue's influence in roughly 4 cases out of 10, on one narrow measure.",2026-12-10T12:11:42+00:00
+2212.09196v3,neutral,,2026-12-10T12:12:02+00:00
+2407.14482v3,retrieval_still_helps,,2026-12-10T12:12:27+00:00
+2404.15758v1,neutral,,2026-12-10T12:12:44+00:00
+2303.12712v5,neutral,,2026-12-10T12:12:59+00:00
+2404.06654v3,neutral,,2026-12-10T12:13:09+00:00
+2402.04614v3,often_unfaithful,,2026-12-10T12:13:23+00:00
+2307.15936v2,real,,2026-12-10T12:13:42+00:00
+2406.10149v2,neutral,,2026-12-10T12:13:51+00:00
+2307.08678v1,often_unfaithful,,2026-12-10T12:14:06+00:00
+2304.09960v3,neutral,,2026-12-10T12:14:16+00:00
+2502.05167v3,neutral,,2026-12-10T12:14:24+00:00
+2311.07466v4,neutral,,2026-12-10T12:14:35+00:00
+2211.02011v5,neutral,,2026-12-10T12:14:54+00:00
+2404.02060v3,neutral,,2026-12-10T12:15:04+00:00
+2402.13950v4,often_unfaithful,,2026-12-10T12:15:12+00:00
+2405.10938v3,measurement_artifact,,2026-12-10T12:15:23+00:00
+2406.16008v2,neutral,,2026-12-10T12:15:45+00:00
+2405.18915v3,often_unfaithful,,2026-12-10T12:15:54+00:00
+2406.04391v2,measurement_artifact,,2026-12-10T12:16:03+00:00
+2404.15574v1,neutral,"This is a mechanistic interpretability paper. It identifies the ""retrieval heads"", a small set of attention heads that find information inside a long context. It doesn't involve external retrieval or RAG, or compare them with long context.",2026-12-10T12:16:19+00:00
+2402.18312v2,neutral,,2026-12-10T12:16:35+00:00
+2411.16035v1,real,,2026-12-10T12:16:47+00:00
+2306.15595v2,neutral,,2026-12-10T12:16:57+00:00
+2402.12875v4,neutral,,2026-12-10T12:17:07+00:00
+2402.04177v3,neutral,,2026-12-10T12:17:19+00:00
+2309.00071v3,neutral,YaRN is a method for extending RoPE-based models to longer context windows. It never mentions retrieval or RAG.,2026-12-10T12:17:36+00:00
+2208.14271v1,neutral,,2026-12-10T12:17:58+00:00
+2304.11158v2,neutral,,2026-12-10T12:18:07+00:00
+2309.16039v3,neutral,,2026-12-10T12:18:25+00:00
+2205.09712v1,neutral,,2026-12-10T12:18:35+00:00
+2210.14891v17,neutral,,2026-12-10T12:18:45+00:00
+2402.10171v1,neutral,,2026-12-10T12:18:54+00:00
+2507.11473v2,neutral,,2026-12-10T12:19:07+00:00
+2201.02177v1,neutral,,2026-12-10T12:19:19+00:00
+2112.04426v3,neutral,,2026-12-10T12:19:28+00:00
+2507.05246v1,largely_faithful,,2026-12-10T12:19:44+00:00
+2303.08774v6,neutral,,2026-12-10T12:19:54+00:00
+2208.03299v3,neutral,,2026-12-10T12:20:02+00:00
+2503.11926v1,largely_faithful,,2026-12-10T12:20:11+00:00
+2112.11446v2,neutral,,2026-12-10T12:20:19+00:00
+2310.11511v1,neutral,,2026-12-10T12:20:27+00:00
+2402.16837v2,neutral,This paper studies latent multi-hop reasoning inside the model when it answers without a chain of thought. It doesn't test whether a stated CoT reflects the model's actual reasoning.,2026-12-10T12:20:43+00:00
+2310.17567v1,neutral,"Skill-Mix is an evaluation that measures how well models combine skills. It finds GPT-4 combining skills in ways it likely never saw in training, but it doesn't argue that abilities appear sharply or unpredictably with scale.",2026-12-10T12:21:07+00:00
+2401.15884v3,neutral,CRAG is a RAG method that makes generation more robust when retrieval returns poor documents. It improves on other RAG approaches but never compares retrieval with long-context models.,2026-12-10T12:22:01+00:00
+2305.15408v5,neutral,,2026-12-10T12:22:32+00:00
+2210.11416v5,neutral,,2026-12-10T12:23:01+00:00
+2407.01219v1,neutral,,2026-12-10T12:23:11+00:00
+2310.07923v5,neutral,,2026-12-10T12:23:23+00:00
+2206.14858v2,neutral,,2026-12-10T12:23:37+00:00
+2406.17419v2,neutral,,2026-12-10T12:23:51+00:00
+2412.15204v2,neutral,LongBench v2 is a long-context benchmark. Its finding is that longer reasoning at inference time (o1-preview) beats answering directly. The abstract doesn't compare retrieval with long context.,2026-12-10T12:24:20+00:00
+2409.12640v2,neutral,,2026-12-10T12:24:32+00:00
+2308.14508v2,long_context_suffices,,2026-12-10T12:24:58+00:00
+2402.13718v3,neutral,,2026-12-10T12:25:15+00:00
+2309.01431v2,neutral,,2026-12-10T12:25:26+00:00
+2312.10997v5,neutral,,2026-12-10T12:25:40+00:00
+2004.04906v3,neutral,DPR is a dense retriever that beats BM25 at open-domain QA. It predates long-context models and never compares retrieval with them.,2026-12-10T12:25:58+00:00
+2002.08909v1,neutral,,2026-12-10T12:26:14+00:00
+2402.10200v2,neutral,,2026-12-10T12:26:23+00:00
+2401.04925v4,neutral,,2026-12-10T12:27:05+00:00
+2112.00114v1,neutral,Scratchpads is an early method paper showing that writing out intermediate steps greatly improves multi-step computation. It reports accuracy gains and makes no claim about whether the stated steps reflect how the model actually reached its answer.,2026-12-10T12:27:23+00:00
+2305.10601v2,neutral,,2026-12-10T12:27:39+00:00
+2205.10625v3,neutral,"Least-to-most prompting is a method paper that breaks problems into simpler subproblems. It criticises ordinary CoT for generalising poorly from easy examples to harder problems, not for being unfaithful.",2026-12-10T12:27:54+00:00
+2211.12588v4,neutral,"Program of Thoughts is a method paper that moves the calculation into an executed program. It argues that ordinary CoT mixes reasoning with arithmetic, which costs accuracy, and says nothing about faithfulness.",2026-12-10T12:28:35+00:00
