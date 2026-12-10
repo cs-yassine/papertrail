@@ -113,7 +113,7 @@ run-ui:
 	cd ui && (test -d node_modules || npm ci) && npm run dev
 
 demo:
-	$(MAKE) -j2 run-api run-ui
+	"$(MAKE)" -j2 run-api run-ui
 
 ui-check:
 	cd ui && (test -d node_modules || npm ci) && npm run lint && npm test && npm run build
