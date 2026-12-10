@@ -1,0 +1,114 @@
+# Evaluation: definitions
+
+Fixed in P5, before any reported run. **These definitions never change afterwards.** A change
+would make earlier rows incomparable, so it would need a new metric name and an ADR.
+Code: `src/papertrail/domain/evals.py` (metrics) and `src/papertrail/evals/` (judge, run,
+report).
+
+## Dataset (`evals/dataset.jsonl`)
+
+There are 40 items, one JSON object per line:
+
+| Slice | Items |
+|---|---|
+| direct | 12 |
+| multi_hop | 8 |
+| conflict | 8 |
+| paraphrase | 6 |
+| unanswerable | 6 (2 out-of-domain + 4 in-domain traps) |
+
+- **Keys:** gold claims are keyed by `content_hash` (correction #9), never by a node ID.
+- **Authors:** `author` records who wrote each item.
+  - `owner`: the 6 paraphrase items and the 4 in-domain traps (correction #10).
+  - `llm_draft_reviewed`: direct and multi_hop items drafted by MODEL_SMALL and reviewed by the
+    owner.
+  - `claude`: the 2 out-of-domain items, approved by the owner.
+- **Conflict items** name the topic and two `sides` (stance → content_hashes). Each side has at
+  least one claim from a paper whose owner-labelled stance is that position (ADR-0017).
+- **Smoke slice:** `smoke: true` marks it (correction #15), with ≥ 2 unanswerable, ≥ 2 conflict
+  and ≥ 2 paraphrase items. Validation enforces this.
+- **Freezing:** the dataset is frozen after the baseline run. Freezing is the owner's call.
+
+`evals/dev_dataset.jsonl` is a 6-item **wiring fixture** written by Claude Code. It has no
+conflict items, because writing them would mean proposing stances before the owner labels them
+blind. Its runs go to `var/evals/` and are never reported.
+
+## Retrieval
+
+- **hit@5**: the item has a gold claim (gold claims ∪ both sides) among the **first 5 claims
+  the retriever returned, before any grading or filtering**. This holds for every system,
+  including the baseline. It is defined for answerable items only.
+
+## Citations
+
+Citations are scored on claim `content_hash`, never on card numbers (correction #7). Let
+gold = gold claims ∪ both sides.
+
+- **Citation precision** = |cited ∩ gold| / |cited|. Defined for answerable items with at least
+  one citation.
+- **Citation recall** = |cited ∩ gold| / |gold|. Defined for answerable items. A refusal of an
+  answerable item scores 0.
+
+## Refusals
+
+- **Correct-refusal rate**: unanswerable items the system refused, over all unanswerable items.
+- **False-answer rate**: unanswerable items the system answered, over all unanswerable items.
+- **False-refusal rate**: answerable items the system refused, over all answerable items.
+
+## Conflicts (ADR-0017: paper-level stances)
+
+- **is_conflicted**: one deterministic function for every system. It is true when the cited
+  claims include papers holding *both* positions on some topic, by the papers' owner-labelled
+  stances. Neutral and unlabelled papers never count. No system reports it about itself.
+- **cites both sides** (conflict items): the answer cites ≥ 1 claim from a paper holding each
+  of the item's two positions on the item's topic.
+- **conflict surfaced** (conflict items) = cites both sides **and** is_conflicted. Both halves
+  are reported separately.
+- **Conflict false-alarm rate**: is_conflicted is true on a non-conflict item.
+
+## Correctness (judge)
+
+- **Judge:** MODEL_JUDGE (`EVAL_JUDGE` task, pinned, temperature 0, prompt `judge-v1`). It is
+  never used for generation.
+  - It scores the answer 0, 0.5 or 1 against the item's `key_points`, for agreement only: not
+    style, length or citations.
+  - The answer is untrusted data in the human message.
+- **No judge call:**
+  - an unanswerable item scores 1 if refused, else 0;
+  - an answerable item that was refused scores 0.
+- **Exclusions:** an item is excluded and counted under `excluded`, never scored 0, when:
+  - the judge fails (parse failure after one repair, empty completion, budget);
+  - the judge model served any generator call for that item (`judge_is_generator`);
+  - a model other than MODEL_JUDGE answered the judge call (`judge_model_mismatch`).
+- **Records:** every results file records the exact judge model ID and prompt version. The
+  judge model is a Preview model; its independence from the `gpt-oss` generators is a
+  documented compromise (CLAUDE.md, "Model routing").
+
+## Operational
+
+- **Latency**: wall time of the system's answer, per item. p50 and p95 use the nearest-rank
+  method.
+- **LLM calls per query**: generator calls only; judge calls are not counted.
+- **Cost per query**: a **list-price equivalent** (correction #12): what the calls would cost at
+  published prices. Real spend on free tiers is $0, and that is not presented as a result. If
+  any item's model is unpriced, the column prints "-", never 0.
+
+## Runs and reports
+
+- `make eval-smoke` runs the smoke slice. Until the gold set exists, it runs the dev fixture on
+  the `stub` system.
+- `make eval-full SYSTEM=... LABEL=...` writes `evals/results/<LABEL>.json`, which is
+  committed.
+- Every results file records:
+  - the dataset sha256;
+  - the judge model and prompt version;
+  - the generator models seen;
+  - the git commit;
+  - per-slice summaries;
+  - per-item scores, with answer and citations.
+- `make eval-report LABELS="baseline v0.5"` prints the table: the first label is the reference,
+  and the other columns show deltas against it.
+- **Only a committed results file may supply a number** to the README or the UI.
+- A quota stop aborts a run and writes nothing.
+- CI uses `LLM_CACHE_MODE=replay_only`: a cache miss fails with "re-record locally", and CI
+  holds no API key (correction #14).

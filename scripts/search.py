@@ -9,29 +9,15 @@ import sys
 
 from neo4j import AsyncGraphDatabase
 
-from papertrail import catalog
 from papertrail.config import get_settings
-from papertrail.retrieval.embedder import local_embedder
-from papertrail.retrieval.hybrid import HybridGraphRetriever, format_hits
-from papertrail.retrieval.store import RetrievalStore
+from papertrail.retrieval.hybrid import format_hits, retriever_from_settings
 
 
 async def main(query: str) -> None:
     s = get_settings()
-    embedder = local_embedder(s.embedding_model, s.ingest_embed_cache_dir)
     driver = AsyncGraphDatabase.driver(s.neo4j_uri, auth=(s.neo4j_user, s.neo4j_password))
     try:
-        retriever = HybridGraphRetriever(
-            store=RetrievalStore(driver, s.neo4j_database, s.retrieval_overfetch),
-            embed=lambda q: embedder.embed([q])[0],
-            topics=catalog.load_topics(s.topics_path),
-            k=s.retrieval_k,
-            rrf_k=s.rrf_k,
-            concept_max=s.retrieval_concept_max,
-            stance_max=s.retrieval_stance_max,
-            max_docs=s.retrieval_max_docs,
-        )
-        print(format_hits(await retriever.ainvoke(query)))
+        print(format_hits(await retriever_from_settings(s, driver).ainvoke(query)))
     finally:
         await driver.close()
 
