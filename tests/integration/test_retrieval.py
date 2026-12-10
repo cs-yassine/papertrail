@@ -146,3 +146,36 @@ async def test_debug_view_prints_score_leg_and_via(driver: AsyncDriver) -> None:
     out = format_hits(await _retriever(driver).ainvoke("zorblaxian widgets"))
     assert "both" in out and "direct" in out and "stance" in out
     assert "test-ret-b" in out
+
+
+async def test_stub_eval_scores_conflict_from_graph_stances(driver: AsyncDriver) -> None:
+    """P5 end to end on the fixture graph: stub system, real retriever, stances read back."""
+    from papertrail.domain.evals import GoldItem, JudgeOutcome
+    from papertrail.evals.run import evaluate, graph_meta
+    from papertrail.evals.systems import StubSystem
+
+    item = GoldItem(
+        id="c1",
+        slice="conflict",
+        question="zorblaxian widgets",
+        topic=TOPIC.id,
+        sides={"yes": ("test-a1",), "no": ("test-b1",)},
+        key_points=("k",),
+        author="claude",
+    )
+
+    async def judge(i: GoldItem, ans: str) -> JudgeOutcome:
+        return JudgeOutcome(1.0)
+
+    [(score, answer)] = await evaluate(
+        [item],
+        StubSystem(_retriever(driver)),
+        judge=judge,
+        judge_model="judge-model",
+        meta_lookup=lambda hs: graph_meta(driver, DB, hs),
+        positions={TOPIC.id: TOPIC.positions},
+    )
+    assert answer.retrieved[:2] == ("test-a1", "test-a2")
+    assert answer.cited == ("test-a1", "test-a2", "test-b1")
+    assert (score.hit_at_5, score.cites_both_sides, score.is_conflicted) == (True, True, True)
+    assert score.conflict_surfaced is True

@@ -219,6 +219,13 @@ class Settings(BaseSettings):
 
     # --- Eval ---
     eval_smoke_size: int = 10
+    eval_dataset_path: Path = Path("evals/dataset.jsonl")
+    eval_results_dir: Path = Path("evals/results")  # committed: every reported number's source
+    # One judge call per item, plus its repair; list-price equivalent, real spend is $0.
+    eval_judge_max_input_tokens: int = 6_000
+    eval_judge_max_output_tokens: int = 6_000
+    eval_judge_max_llm_calls: int = 2
+    eval_judge_max_cost_usd: float = 0.05
 
     @field_validator("llm_max_tokens", "llm_reasoning_effort")
     @classmethod

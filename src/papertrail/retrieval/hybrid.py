@@ -24,8 +24,11 @@ from langchain_core.callbacks import (
 )
 from langchain_core.documents import Document
 from langchain_core.retrievers import BaseRetriever
+from neo4j import AsyncDriver
 from pydantic import ConfigDict
 
+from papertrail import catalog
+from papertrail.config import Settings
 from papertrail.domain.fusion import rrf, truncate
 from papertrail.domain.topics import TopicDef
 from papertrail.retrieval.store import ClaimRow, RetrievalStore
@@ -141,3 +144,20 @@ def format_hits(docs: Sequence[Document]) -> str:
             f"{i:>2}  {m['score']:>7.4f}  {m['leg']:<8} {m['via']:<7} {m['arxiv_id']:<14} {text}"
         )
     return "\n".join(lines)
+
+
+def retriever_from_settings(settings: Settings, driver: AsyncDriver) -> HybridGraphRetriever:
+    """The production retriever: local embedder, topics.yaml, thresholds from config."""
+    from papertrail.retrieval.embedder import local_embedder  # loads torch: seconds
+
+    embedder = local_embedder(settings.embedding_model, settings.ingest_embed_cache_dir)
+    return HybridGraphRetriever(
+        store=RetrievalStore(driver, settings.neo4j_database, settings.retrieval_overfetch),
+        embed=lambda q: embedder.embed([q])[0],
+        topics=catalog.load_topics(settings.topics_path),
+        k=settings.retrieval_k,
+        rrf_k=settings.rrf_k,
+        concept_max=settings.retrieval_concept_max,
+        stance_max=settings.retrieval_stance_max,
+        max_docs=settings.retrieval_max_docs,
+    )

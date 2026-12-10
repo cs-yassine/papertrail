@@ -12,8 +12,7 @@ NEO4J_TEST_URI := bolt://localhost:7687
 
 .PHONY: dev check test test-int \
         ingest eval-smoke eval-full run-api run-ui demo audit-budgets snapshot-graph \
-        link project-linking apply-stances search
-        link project-linking apply-stances workbench
+        link project-linking apply-stances search eval-report workbench
 
 ## --- Implemented (Phase 0) ---
 
@@ -93,11 +92,18 @@ snapshot-graph:
 ## --- Not yet implemented (fail loudly, don't pretend to succeed) ---
 
 
+# Eval runs (docs/evaluation.md). Until the gold set exists, eval-smoke runs the dev fixture
+# (evals/dev_dataset.jsonl, wiring only) and writes to var/evals/, never evals/results/.
+SYSTEM ?= stub
 eval-smoke:
-	@echo "not yet implemented (P5)"; exit 1
+	uv run python -m papertrail.evals.run --system $(SYSTEM) --label dev-smoke-$(SYSTEM) 		--slice smoke --dataset evals/dev_dataset.jsonl --dev --out var/evals/dev-smoke-$(SYSTEM).json
+	uv run python -m papertrail.evals.report var/evals/dev-smoke-$(SYSTEM).json
 
 eval-full:
-	@echo "not yet implemented (P5)"; exit 1
+	uv run python -m papertrail.evals.run --system $(SYSTEM) --label $(LABEL) --slice full
+
+eval-report:
+	uv run python -m papertrail.evals.report $(LABELS)
 
 run-api:
 	@echo "not yet implemented (P9)"; exit 1
