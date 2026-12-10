@@ -80,6 +80,8 @@ class Settings(BaseSettings):
 
     # --- Ingestion (P2) ---
     ingest_manifest_path: Path = Path("data/corpus_manifest.jsonl")
+    topics_path: Path = Path("data/topics.yaml")  # contested topics + positions (ADR-0017)
+    stance_min_per_position: int = 4  # 3b acceptance: papers per position per topic
     ingest_raw_dir: Path = Path("var/raw")  # fetched pages; gitignored, never committed
     ingest_embed_cache_dir: Path = Path("var/embed_cache")
     arxiv_min_interval_s: float = 3.0  # arXiv API terms: at least 3 s between requests

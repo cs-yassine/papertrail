@@ -133,4 +133,6 @@ def parse_atom(atom: str, entry: ManifestEntry) -> PaperMeta:
         topic=entry.topic,
         anchor=entry.anchor,
         pair_key=entry.pair_key,
+        stance=entry.stance,
+        stance_source=entry.stance_source,
     )
