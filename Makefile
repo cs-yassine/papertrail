@@ -12,7 +12,7 @@ NEO4J_TEST_URI := bolt://localhost:7687
 
 .PHONY: dev check test test-int \
         ingest eval-smoke eval-full run-api run-ui demo audit-budgets snapshot-graph \
-        link project-linking apply-stances search eval-report workbench
+        link project-linking apply-stances search eval-report workbench ui-check
 
 ## --- Implemented (Phase 0) ---
 
@@ -105,12 +105,16 @@ eval-full:
 eval-report:
 	uv run python -m papertrail.evals.report $(LABELS)
 
+# Demo (Phase 9-lite). DEMO_ANSWERER=fake serves dev fixtures: never screenshot it.
 run-api:
-	@echo "not yet implemented (P9)"; exit 1
+	uv run uvicorn --factory papertrail.api.app:app_from_settings --port 8000
 
 run-ui:
-	@echo "not yet implemented (P9)"; exit 1
+	cd ui && (test -d node_modules || npm ci) && npm run dev
 
 demo:
-	@echo "not yet implemented (P9)"; exit 1
+	$(MAKE) -j2 run-api run-ui
+
+ui-check:
+	cd ui && (test -d node_modules || npm ci) && npm run lint && npm test && npm run build
 

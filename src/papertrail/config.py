@@ -236,6 +236,14 @@ class Settings(BaseSettings):
     answer_max_llm_calls: int = 3
     answer_max_cost_usd: float = 0.05
 
+    # --- Demo API (Phase 9-lite) ---
+    # fake serves hand-written fixtures for UI development and tests only: never screenshot it.
+    demo_answerer: Literal["fake", "v05"] = "v05"
+    demo_fake_fixture: Path = Path("tests/fixtures/demo_answers.json")
+    api_max_question_chars: int = 500
+    api_cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
+    api_ask_rate_limit: str = "10/minute"  # slowapi syntax, per client address
+
     @field_validator("llm_max_tokens", "llm_reasoning_effort")
     @classmethod
     def _covers_every_task(cls, value: dict[Task, object]) -> dict[Task, object]:

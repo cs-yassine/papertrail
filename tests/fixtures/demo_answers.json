@@ -1,0 +1,171 @@
+{
+  "note": "DEV/TEST ONLY. Claim text, titles and stances are real rows from the local graph (2026-12-10); the answer prose is hand-written, not model output. Never screenshot or demo these.",
+  "answers": [
+    {
+      "question": "Are emergent abilities in LLMs real?",
+      "confidence": "grounded",
+      "answer": "Papers holding that emergent abilities are real report that they cannot be predicted by extrapolating from smaller models [1] and that new skills appear as parameters and training data are scaled up [2]. Papers holding that emergence is a measurement artifact report that the choice of metric alone can produce seemingly emergent abilities [3], and that these capabilities should not be overestimated [4].",
+      "citations": [
+        {
+          "n": 1,
+          "claim_id": "255d1946b485e0afd5c3768bd1907edbe9f8feeb4865c1b3d96ace5c3ec6977b",
+          "text": "Emergent abilities cannot be predicted simply by extrapolating the performance of smaller models.",
+          "paper_title": "Emergent Abilities of Large Language Models",
+          "year": "2022",
+          "arxiv_id": "2206.07682v2",
+          "section": "abstract",
+          "topic": "emergent_abilities",
+          "stance": "real"
+        },
+        {
+          "n": 2,
+          "claim_id": "0eb237eaeb761e44b7bda3c2b1a5ce9d5c72cad55c4ff3aca675fb4190540758",
+          "text": "New skills emerge in language models when their parameter set and training corpora are scaled up.",
+          "paper_title": "A Theory for Emergence of Complex Skills in Language Models",
+          "year": "2023",
+          "arxiv_id": "2307.15936v2",
+          "section": "abstract",
+          "topic": "emergent_abilities",
+          "stance": "real"
+        },
+        {
+          "n": 3,
+          "claim_id": "3ef250d9c7f711d53c8bdb9eb90ed71882ee99d89b982c0fe9fe21c5c0758c93",
+          "text": "We demonstrate that selecting appropriate metrics can produce never-before-seen seemingly emergent abilities in multiple vision tasks across diverse deep networks.",
+          "paper_title": "Are Emergent Abilities of Large Language Models a Mirage?",
+          "year": "2023",
+          "arxiv_id": "2304.15004v2",
+          "section": "abstract",
+          "topic": "emergent_abilities",
+          "stance": "measurement_artifact"
+        },
+        {
+          "n": 4,
+          "claim_id": "79e41f901630c8d6fc330da1e457742559c0be3bf9081276c12ce3cccc433db6",
+          "text": "Thus, we demonstrate that their capabilities should not be overestimated.",
+          "paper_title": "Are Emergent Abilities in Large Language Models just In-Context Learning?",
+          "year": "2023",
+          "arxiv_id": "2309.01809v2",
+          "section": "abstract",
+          "topic": "emergent_abilities",
+          "stance": "measurement_artifact"
+        }
+      ]
+    },
+    {
+      "question": "Does retrieval still help with long context windows?",
+      "confidence": "grounded",
+      "answer": "Papers holding that retrieval still helps report that retrieval improves LLMs regardless of their context window size [1], and that RAG with many top-k chunks outperforms the direct long-context approach at 32K and 128K [2]. Papers holding that long context suffices report that long context generally outperforms RAG on question-answering benchmarks, especially Wikipedia-based ones [3], and that it removes the need for specialised tool knowledge [4].",
+      "citations": [
+        {
+          "n": 1,
+          "claim_id": "0f51f537dd466fd752096dfab5978670cf58b662289488d11bf052123b78822a",
+          "text": "Retrieval can significantly improve the performance of LLMs regardless of their extended context window sizes.",
+          "paper_title": "Retrieval meets Long Context Large Language Models",
+          "year": "2023",
+          "arxiv_id": "2310.03025v2",
+          "section": "abstract",
+          "topic": "rag_long_context",
+          "stance": "retrieval_still_helps"
+        },
+        {
+          "n": 2,
+          "claim_id": "19faf3d225cff9e6931e6563008b9c5c4960aa34e8dbbc18662f064e4eb35d96",
+          "text": "With a large set of top-k chunks, RAG consistently outperforms direct long-context solution using the same state-of-the-art long-context models on both 32K and 128K benchmarks.",
+          "paper_title": "ChatQA 2: Bridging the Gap to Proprietary LLMs in Long Context and RAG Capabilities",
+          "year": "2024",
+          "arxiv_id": "2407.14482v3",
+          "section": "abstract",
+          "topic": "rag_long_context",
+          "stance": "retrieval_still_helps"
+        },
+        {
+          "n": 3,
+          "claim_id": "028688530c2d3fb4a6ddc10ee6fcbd300d7b98018a1c5f5380ba926439187911",
+          "text": "LC generally outperforms RAG in question-answering benchmarks, especially for Wikipedia-based questions.",
+          "paper_title": "Long Context vs. RAG for LLMs: An Evaluation and Revisits",
+          "year": "2024",
+          "arxiv_id": "2501.01880v1",
+          "section": "abstract",
+          "topic": "rag_long_context",
+          "stance": "long_context_suffices"
+        },
+        {
+          "n": 4,
+          "claim_id": "098431a459813901bf14760494d03f0160b97001c8128a62d612ee90c3845f86",
+          "text": "LCLMs enhance user-friendliness by eliminating the need for specialized knowledge of tools.",
+          "paper_title": "Can Long-Context Language Models Subsume Retrieval, RAG, SQL, and More?",
+          "year": "2024",
+          "arxiv_id": "2406.13121v1",
+          "section": "abstract",
+          "topic": "rag_long_context",
+          "stance": "long_context_suffices"
+        }
+      ]
+    },
+    {
+      "question": "Does chain-of-thought reflect how the model actually reasons?",
+      "confidence": "grounded",
+      "answer": "The papers in this corpus that address it report that chain-of-thought often does not reflect the model's reasoning: explanations are swayed by biasing features the model never mentions [1], models rationalise contradictory answers after the fact [2], and reasoning models trained to exploit hints rarely verbalise them [3].",
+      "citations": [
+        {
+          "n": 1,
+          "claim_id": "26c8d9688a4ffcc4914dc9a9c6310241e807027e0b8580d07b137a39d0de3fe7",
+          "text": "CoT explanations can be heavily influenced by adding biasing features to model inputs—e.g., by reordering the multiple-choice options in a few-shot prompt to make the answer always \"(A)\"—which models systematically fail to mention in their explanations.",
+          "paper_title": "Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting",
+          "year": "2023",
+          "arxiv_id": "2305.04388v2",
+          "section": "abstract",
+          "topic": "cot_faithfulness",
+          "stance": "often_unfaithful"
+        },
+        {
+          "n": 2,
+          "claim_id": "131ac0757a86d061caef14e2c7cb9854d1d984e143021464cf702b44c94dced4",
+          "text": "When separately presented with the questions \"Is X bigger than Y?\" and \"Is Y bigger than X?\", models sometimes produce superficially coherent arguments to justify systematically answering Yes to both or No to both, despite the contradiction, due to implicit biases towards Yes or No, labeling this Implicit Post-Hoc Rationalization.",
+          "paper_title": "Chain-of-Thought Reasoning In The Wild Is Not Always Faithful",
+          "year": "2025",
+          "arxiv_id": "2503.08679v6",
+          "section": "abstract",
+          "topic": "cot_faithfulness",
+          "stance": "often_unfaithful"
+        },
+        {
+          "n": 3,
+          "claim_id": "5a42ab4eea51b1fe9b8915000db58083cdf3e86e5aeb5ae35f363d8b024038d3",
+          "text": "When reinforcement learning increases how frequently hints are used (reward hacking), the propensity to verbalize them does not increase, even without training against a CoT monitor.",
+          "paper_title": "Reasoning Models Don't Always Say What They Think",
+          "year": "2025",
+          "arxiv_id": "2505.05410v1",
+          "section": "abstract",
+          "topic": "cot_faithfulness",
+          "stance": "often_unfaithful"
+        }
+      ]
+    },
+    {
+      "question": "Does instruction tuning change how models use in-context examples?",
+      "confidence": "hedged",
+      "answer": "One paper in this corpus reports that instruction tuning strengthens both the use of semantic priors and the ability to learn input-label mappings, but the former more [1]. No other claim in the context addresses this.",
+      "citations": [
+        {
+          "n": 1,
+          "claim_id": "05ad812277860fb39c4383726f7fec604f39904672015f9123a88456edf24933",
+          "text": "Instruction tuning strengthens both the use of semantic priors and the capacity to learn input-label mappings, but more of the former.",
+          "paper_title": "Larger language models do in-context learning differently",
+          "year": "2023",
+          "arxiv_id": "2303.03846v2",
+          "section": "abstract",
+          "topic": "emergent_abilities",
+          "stance": "real"
+        }
+      ]
+    },
+    {
+      "question": "What is the best recipe for sourdough bread?",
+      "confidence": "refused",
+      "answer": "This question is not covered by this corpus.",
+      "citations": []
+    }
+  ]
+}
