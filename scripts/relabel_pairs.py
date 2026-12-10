@@ -1,8 +1,9 @@
-"""The D8 blind relabel: fresh pairs, the owner's labels, adjudicate-v2's labels, agreement.
+"""The D8 blind relabel: fresh pairs, the owner's labels, the adjudicator's labels, agreement.
 
     uv run python -m scripts.relabel_pairs sample      # 12 pairs -> sheet + key (no LLM)
-    uv run python -m scripts.relabel_pairs adjudicate  # adjudicate-v2 on the same pairs (live)
+    uv run python -m scripts.relabel_pairs adjudicate  # the current adjudicator prompt (live)
     uv run python -m scripts.relabel_pairs score       # owner vs model, against the bar
+    uv run python -m scripts.relabel_pairs --round 2 sample  # new files; earlier pairs excluded
 
 The protocol and the bar (≥ 10 of 12 on three classes) are in `docs/labelling-guide.md`; the
 owner set them before any pair was labelled.
@@ -14,7 +15,7 @@ owner set them before any pair was labelled.
   sides of a spot-check row (word containment ≥ ``RELABEL_SEEN_OVERLAP``), because the owner has
   seen those, and re-extraction rewords claims slightly, so exact matching misses them.
   The sheet shows no cosine, label or rationale.
-- **adjudicate** asks adjudicate-v2 one pair per call, through the guarded LLM path. It
+- **adjudicate** asks the current prompt one pair per call, through the guarded LLM path. It
   writes the verdicts to ``var/`` (gitignored), never to the graph or the ledger, so the owner
   cannot see them before labelling.
 - **score** reads the owner's labels from the sheet and prints the agreement.
@@ -40,9 +41,34 @@ from papertrail.ingestion.candidates import Candidate, CandidateStore, LinkClaim
 
 MANIFEST = Path("data/corpus_manifest.jsonl")
 SPOT_CHECK = Path("docs/reviews/spike_spot_check.md")
-SHEET = Path("docs/reviews/relabel_blind.md")
-KEY = Path("docs/reviews/relabel_pairs.json")
-MODEL_LABELS = Path("var/relabel_model.json")
+
+
+@dataclass(frozen=True)
+class RoundFiles:
+    sheet: Path
+    key: Path
+    model: Path
+
+
+def round_files(n: int) -> RoundFiles:
+    """Round 1 kept its original names; later rounds get an ``_r<n>`` suffix."""
+    suffix = "" if n == 1 else f"_r{n}"
+    return RoundFiles(
+        Path(f"docs/reviews/relabel_blind{suffix}.md"),
+        Path(f"docs/reviews/relabel_pairs{suffix}.json"),
+        Path(f"var/relabel_model{suffix}.json"),
+    )
+
+
+def earlier_round_pairs(n: int) -> list[tuple[str, str]]:
+    """Text pairs of every earlier round's sheet: the owner has seen and labelled them."""
+    out: list[tuple[str, str]] = []
+    for r in range(1, n):
+        for raw in json.loads(round_files(r).key.read_text(encoding="utf-8")):
+            out.append((str(raw["lo"]["text"]), str(raw["hi"]["text"])))
+    return out
+
+
 LABELS = {r.value for r in Relation}
 
 
@@ -97,13 +123,19 @@ def was_seen(a: str, b: str, seen: Sequence[tuple[str, str]], min_overlap: float
 
 
 def draw(pool: dict[str, list[Pair]], n: int, seed: int) -> list[Pair]:
-    """An equal share per contested pair (remainder to the largest pools), then shuffled."""
+    """As equal a share per contested pair as the pools allow, then shuffled.
+
+    Seats go round-robin, largest pool first, skipping exhausted pools, so a short topic's
+    shortfall goes to the others. Fewer than ``n`` only if all pools together are short.
+    """
     rng = random.Random(seed)
     keys = sorted(pool)
-    share = {k: n // len(keys) for k in keys}
-    for k in sorted(keys, key=lambda k: -len(pool[k]))[: n - sum(share.values())]:
+    share = dict.fromkeys(keys, 0)
+    order = sorted(keys, key=lambda k: -len(pool[k]))
+    for _ in range(min(n, sum(len(v) for v in pool.values()))):  # bounded by n seats
+        k = min((k for k in order if share[k] < len(pool[k])), key=lambda k: share[k])
         share[k] += 1
-    picked = [p for k in keys for p in rng.sample(pool[k], min(share[k], len(pool[k])))]
+    picked = [p for k in keys for p in rng.sample(pool[k], share[k])]
     rng.shuffle(picked)
     return picked
 
@@ -143,7 +175,7 @@ def render_sheet(pairs: Sequence[Pair], seed: int) -> str:
         f"{len(pairs)} pairs you have not seen, sampled with seed {seed} from the candidate lists "
         "between the contested papers. Label each one with `docs/labelling-guide.md` only: "
         "contradicts, disputes, supports or neither. No other label is shown anywhere until "
-        "you finish. The bar (owner, 2026-12-08): at least 10 of 12 agree with adjudicate-v2 "
+        "you finish. The bar (owner, 2026-12-08): at least 10 of 12 agree with the adjudicator "
         "on three classes (disagree = contradicts or disputes, supports, neither).",
         "",
         "| # | claim A (paper) | claim B (paper) | your label |",
@@ -192,26 +224,28 @@ def _order(p: Pair) -> tuple[str, str]:
     return p.lo.content_hash, p.hi.content_hash
 
 
-async def sample(n: int, seed: int) -> None:
-    seen = seen_text_pairs(SPOT_CHECK.read_text(encoding="utf-8"))
+async def sample(n: int, seed: int, rnd: int) -> None:
+    f = round_files(rnd)
+    seen = seen_text_pairs(SPOT_CHECK.read_text(encoding="utf-8")) + earlier_round_pairs(rnd)
     pool = await _pool(seen)
     for k, pairs in sorted(pool.items()):
         print(f"  {k}: {len(pairs)} candidate pairs available")
     pairs = draw(pool, n, seed)
     if len(pairs) < n:
         print(f"  only {len(pairs)} pairs available; the bar was set for {n}: tell the owner")
-    SHEET.write_text(render_sheet(pairs, seed), encoding="utf-8")
-    KEY.write_text(json.dumps([asdict(p) for p in pairs], indent=1) + "\n", encoding="utf-8")
-    print(f"wrote {SHEET} and {KEY} ({len(pairs)} pairs)")
+    f.sheet.write_text(render_sheet(pairs, seed), encoding="utf-8")
+    f.key.write_text(json.dumps([asdict(p) for p in pairs], indent=1) + "\n", encoding="utf-8")
+    print(f"wrote {f.sheet} and {f.key} ({len(pairs)} pairs)")
 
 
-async def adjudicate() -> None:
+async def adjudicate(rnd: int) -> None:
     from scripts.link import llm_adjudicator  # only this subcommand needs the LLM path
 
     s = get_settings()
     adj = llm_adjudicator(s)
     out: dict[str, dict[str, str | None]] = {}
-    for i, raw in enumerate(json.loads(KEY.read_text(encoding="utf-8")), 1):
+    f = round_files(rnd)
+    for i, raw in enumerate(json.loads(f.key.read_text(encoding="utf-8")), 1):
         lo, hi = LinkClaim(**raw["lo"]), LinkClaim(**raw["hi"])
         result = await adj(lo, [Candidate(hi, float(raw["cosine"]))])
         rec = result.records[0]
@@ -220,15 +254,17 @@ async def adjudicate() -> None:
             "rationale": rec.rationale,
             "served_by": rec.adjudicated_by,
         }
-    MODEL_LABELS.parent.mkdir(exist_ok=True)
-    MODEL_LABELS.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    f.model.parent.mkdir(exist_ok=True)
+    f.model.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     failed = [k for k, v in out.items() if v["relation"] is None]
-    print(f"wrote {MODEL_LABELS}: {len(out)} pairs, {len(failed)} failed {failed or ''}")
+    served = sorted({str(v["served_by"]) for v in out.values()})
+    print(f"wrote {f.model}: {len(out)} pairs, {len(failed)} failed, served by {served}")
 
 
-def score() -> None:
-    owner = owner_labels(SHEET.read_text(encoding="utf-8"))
-    raw = json.loads(MODEL_LABELS.read_text(encoding="utf-8"))
+def score(rnd: int) -> None:
+    f = round_files(rnd)
+    owner = owner_labels(f.sheet.read_text(encoding="utf-8"))
+    raw = json.loads(f.model.read_text(encoding="utf-8"))
     model = {int(k): str(v["relation"]) for k, v in raw.items() if v["relation"]}
     total = len(raw)
     compared, three, four = agreement(owner, model)
@@ -246,6 +282,7 @@ def score() -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--round", type=int, default=1, dest="rnd", help="relabel round")
     sub = parser.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("sample")
     p.add_argument("--n", type=int, default=None, help="default: RELABEL_PAIRS")
@@ -254,11 +291,11 @@ def main() -> None:
     sub.add_parser("score")
     args = parser.parse_args()
     if args.cmd == "sample":
-        asyncio.run(sample(args.n or get_settings().relabel_pairs, args.seed))
+        asyncio.run(sample(args.n or get_settings().relabel_pairs, args.seed, args.rnd))
     elif args.cmd == "adjudicate":
-        asyncio.run(adjudicate())
+        asyncio.run(adjudicate(args.rnd))
     else:
-        score()
+        score(args.rnd)
 
 
 if __name__ == "__main__":

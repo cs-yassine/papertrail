@@ -7,7 +7,8 @@ Each run:
    ``adjudicated_by`` is the model that actually served the call);
 4. records every pair, typed edges included, in the ledger (``pair_ledger``).
 
-The prompt is ``adjudicate-v2``. Its definitions are quoted word for word from
+The prompt is ``adjudicate-v3`` (v3 adds the presupposition rule). Its definitions are quoted
+word for word from
 ``docs/labelling-guide.md`` (ADR-0016; a unit test keeps them identical): CONTRADICTS for flat
 opposite answers that cannot both be true, DISPUTES for hedged or conditional opposition,
 SUPPORTS, NEITHER. Candidates are
@@ -59,7 +60,7 @@ from papertrail.llm.client import LLMRuntime
 from papertrail.llm.structured import call_structured
 
 # Bump on ANY change to the prompt text or schema; it is stored on every pair.
-ADJUDICATION_PROMPT_VERSION = "adjudicate-v2"  # v2: guide definitions, DISPUTES (ADR-0016)
+ADJUDICATION_PROMPT_VERSION = "adjudicate-v3"  # v3: presupposition rule (relabel round 1)
 
 # Word for word from docs/labelling-guide.md, between its definitions markers. Change it there
 # first; tests/unit/ingestion/test_labelling_guide.py fails if the two drift apart.
@@ -81,6 +82,9 @@ GUIDE_DEFINITIONS = (
     "the other.\n"
     "- A claim with several parts is judged on the part that answers the shared question. If "
     "one part opposes the other claim and another part agrees with it, the opposition decides.\n"
+    "- Only a claim that asserts a finding can be disputed or contradicted. A claim that only "
+    "defines, names or presupposes a phenomenon (or proposes research on it) states no finding "
+    "about it, so a claim that the phenomenon is an artifact or not real is neither with it.\n"
     "- When unsure between contradicts and disputes, answer disputes. When unsure whether there "
     "is any opposition or support at all, answer neither."
 )

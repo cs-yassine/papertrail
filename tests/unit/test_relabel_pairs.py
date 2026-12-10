@@ -74,3 +74,11 @@ def test_agreement_collapses_both_disagreements_to_one_class() -> None:
     owner = {1: "contradicts", 2: "supports", 3: "neither"}
     model = {1: "disputes", 2: "supports", 3: "supports"}
     assert agreement(owner, model) == (3, 2, 1)
+
+
+def test_a_short_topic_hands_its_share_to_the_others() -> None:
+    pool = {"a": [_pair("a", i) for i in range(10)], "b": [_pair("b", 0)], "c": []}
+    picked = draw(pool, 12, seed=0)
+    assert sorted(p.pair_key for p in picked) == ["a"] * 10 + ["b"]
+    big = {"a": [_pair("a", i) for i in range(10)], "b": [_pair("b", i) for i in range(10)]}
+    assert sorted(p.pair_key for p in draw(big, 5, seed=0)) == ["a"] * 3 + ["b"] * 2

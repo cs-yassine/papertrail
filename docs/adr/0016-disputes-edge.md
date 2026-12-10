@@ -36,3 +36,10 @@ the other typed edges: one canonical direction, queried undirected.
   or DISPUTES pairs, and reports the two separately.
 - The spike's metrics stay as they were (strict rule, historical). They are not re-scored under
   the new definitions.
+
+## Amendment (2026-12-10)
+The first blind relabel scored 9/12, below the bar of 10. All three misses were "artifact"
+claims set against claims that only define or presuppose the phenomenon. The owner added a rule
+that only an asserted finding can be disputed or contradicted, and the prompt became
+`adjudicate-v3`. A second blind round on new pairs re-tests it against the same bar.
+

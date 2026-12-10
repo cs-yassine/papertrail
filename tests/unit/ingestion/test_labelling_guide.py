@@ -35,4 +35,4 @@ def test_the_prompt_carries_the_definitions_and_every_label() -> None:
     assert GUIDE_DEFINITIONS in ADJUDICATION_RULES
     for relation in Relation:
         assert f"{relation.value}:" in GUIDE_DEFINITIONS
-    assert ADJUDICATION_PROMPT_VERSION == "adjudicate-v2"
+    assert ADJUDICATION_PROMPT_VERSION == "adjudicate-v3"

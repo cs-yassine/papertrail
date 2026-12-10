@@ -21,6 +21,7 @@ To change a definition, edit it here, copy it into the prompt, and bump the prom
 - supports: same question, same answer: the candidate states the same finding as the anchor, or directly implies it.
 - neither: anything else: a different question, compatible claims, different conditions or scope with no opposition between the findings, or one claim merely restating or citing the other.
 - A claim with several parts is judged on the part that answers the shared question. If one part opposes the other claim and another part agrees with it, the opposition decides.
+- Only a claim that asserts a finding can be disputed or contradicted. A claim that only defines, names or presupposes a phenomenon (or proposes research on it) states no finding about it, so a claim that the phenomenon is an artifact or not real is neither with it.
 - When unsure between contradicts and disputes, answer disputes. When unsure whether there is any opposition or support at all, answer neither.
 <!-- definitions:end -->
 
@@ -85,4 +86,20 @@ all served by gpt-oss-20b, 0 failed), scored with `scripts.relabel_pairs score`.
   (defines it, names it, or plans research on it).
 - Per the protocol above, the definitions get another revision before any linking.
 - The 12 pairs contained no clear contradicts, so this test says little about that label.
+
+**Decision (owner, 2026-12-10): rule (b).** Only a claim that asserts a finding can be disputed or
+contradicted; a definition, a name or a presupposition is neither with an "it's an artifact"
+claim. The rule is in the definitions above, and the prompt is now `adjudicate-v3`.
+- Round 1 is **not** re-scored under the new rule: that would fit the rule to the data it came
+  from.
+
+## Relabel round 2 (protocol fixed 2026-12-10, before sampling)
+
+- **Pairs:** 12 new pairs (drawn: 5 emergence, 6 faithfulness, 1 rag_vs_lc; rag_vs_lc had only 1 unused pair left), sampled with `scripts.relabel_pairs --round 2 sample`, seed 0.
+  - It uses the same contested papers and equal shares.
+  - It excludes the spot-check rows and every round-1 pair, using the same containment match.
+  - If a topic has too few pairs left, its share goes to the others; the run prints the counts.
+- **Labelling:** the owner labels them blind with this guide (now with rule (b)).
+  `adjudicate-v3` labels the same pairs and keeps its labels in `var/` until the owner is done.
+- **Bar:** unchanged, **at least 10 of 12** on three classes.
 

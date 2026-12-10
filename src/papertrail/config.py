@@ -127,7 +127,7 @@ class Settings(BaseSettings):
     link_l1_token_ratio: float = 0.745
     # D8 blind relabel (docs/labelling-guide.md), set by the owner before any pair was labelled.
     relabel_pairs: int = 12
-    relabel_min_agreement: int = 10  # three-class agreement, owner vs adjudicate-v2
+    relabel_min_agreement: int = 10  # three-class agreement, owner vs the adjudicator
     relabel_seen_overlap: float = 0.6  # word containment that marks a pair as already seen
     # scripts/concepts_check.py, pre-registered in docs/costs.md before it ran: concepts
     # suppress claims if mean claims/paper with them < this ratio x without them.
