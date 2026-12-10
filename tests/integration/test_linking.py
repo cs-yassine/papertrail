@@ -278,6 +278,27 @@ async def test_concepts_merge_normalised_names_idempotently(driver: AsyncDriver)
     assert names == ["test-concept widgets"]
 
 
+async def test_concepts_drop_edges_a_kept_claim_no_longer_lists(driver: AsyncDriver) -> None:
+    # Re-extraction can keep a claim node (same hash) and overwrite its concepts; the stale
+    # ABOUT edge must go, or active-claim counts exceed what the claims list.
+    (a,) = await _write(driver, "test-p1", [("a", _vec(1, 0, 0))])
+    await link_concepts(driver, DB)
+    await _scalar(
+        driver,
+        "MATCH (c:Claim {content_hash: $h}) SET c.concepts = ['test-concept gadgets'] "
+        "RETURN count(c)",
+        h=a.content_hash,
+    )
+    counts = await link_concepts(driver, DB)
+    names = await _scalar(
+        driver,
+        "MATCH (:Claim {content_hash: $h})-[:ABOUT]->(k:Concept) RETURN collect(k.name)",
+        h=a.content_hash,
+    )
+    assert names == ["test-concept gadgets"]
+    assert counts.about == counts.expected_about
+
+
 async def test_snapshot_round_trip_restores_identical_records(
     driver: AsyncDriver, tmp_path: Path
 ) -> None:

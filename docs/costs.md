@@ -396,6 +396,17 @@ definitions are those of `docs/labelling-guide.md`. Proposed by Claude:
 - **L2 ceiling:** unchanged in meaning. It is re-checked against the lowest real
   CONTRADICTS **or** DISPUTES cosine at N=30, since candidate generation has to find both.
 
+**Outcome, 2026-12-10 (ADR-0017): the definition gate failed, and the gates after it are
+retired for v0.5.**
+- The relabel scored 9/12, then 6/12, then 4/12. Round 3 was pre-registered as final.
+- The owner chose to ship v0.5 without claim-to-claim edges.
+- So no adjudication pass runs, and neither the cost checkpoint (`make project-linking`) nor
+  the levers fire.
+- G5 (≥ 4/5 edges correct), the L2 ceiling re-check, and the 3b gate "≥ 15 disagreement
+  edges" are retired, not passed.
+- Adjudication quota actually spent on the relabel: 36 live calls on gpt-oss-20b, 43,828
+  tokens (local limiter log, `var/ratelimit.sqlite`: 12 calls on 2026-12-08, 24 on 2026-12-10).
+
 ---
 
 ### First live quota stop — 2026-12-07, `make audit-budgets` on extract-v2

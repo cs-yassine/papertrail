@@ -2,8 +2,13 @@
 
 Names come from each active claim's ``concepts`` property (filled at extraction, ADR-0012)
 and are normalised in Python (``domain.concepts``), so "Emergent abilities." and "emergent
-abilities" are one node. MERGE makes a re-run a no-op. Concept-to-concept ``RELATED_TO`` is
-deferred: nothing reads it before Phase 8.
+abilities" are one node. MERGE makes a re-run a no-op.
+
+An active claim's ABOUT edges are reconciled to its current ``concepts``: a claim node that
+re-extraction kept (same paper, same text, so same content hash) has its ``concepts``
+overwritten, and its edges to names it no longer lists are removed. Superseded claims keep
+their edges (soft delete, ADR-0004); every reader filters on ``status``.
+Concept-to-concept ``RELATED_TO`` is deferred: nothing reads it before Phase 8.
 """
 
 from __future__ import annotations
@@ -23,6 +28,12 @@ UNWIND $rows AS row
 MATCH (c:Claim {content_hash: row.hash})
 MERGE (k:Concept {name: row.name})
 MERGE (c)-[:ABOUT]->(k)
+"""
+_PRUNE = """
+UNWIND $claims AS row
+MATCH (c:Claim {content_hash: row.hash})-[r:ABOUT]->(k:Concept)
+WHERE NOT k.name IN row.names
+DELETE r
 """
 _COUNTS = """
 CALL () { MATCH (k:Concept) RETURN count(k) AS concepts }
@@ -54,10 +65,15 @@ async def link_concepts(driver: AsyncDriver, database: str) -> ConceptCounts:
             if (name := normalize_concept_name(raw))
         }
     )
+    names: dict[str, list[str]] = {c["hash"]: [] for c in claims}
+    for h, n in rows:
+        names[h].append(n)
+    claim_rows = [{"hash": h, "names": ns} for h, ns in sorted(names.items())]
     async with driver.session(database=database) as session:
         await session.execute_write(
             lambda tx: tx.run(_LINK, rows=[{"hash": h, "name": n} for h, n in rows])
         )
+        await session.execute_write(lambda tx: tx.run(_PRUNE, claims=claim_rows))
     async with driver.session(database=database) as session:
         record = await (await session.run(_COUNTS)).single()
     if record is None:

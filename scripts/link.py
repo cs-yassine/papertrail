@@ -1,6 +1,10 @@
 """Link the local graph: concepts, then SUPPORTS/CONTRADICTS/DISPUTES (`make link`).
 
-    uv run python -m scripts.link                # concepts + one full linking pass
+Claim-to-claim relations are OFF by default (ADR-0017): the adjudicator did not reach the
+owner's agreement bar, so a plain run writes concepts only and makes no LLM call. Setting
+LINK_CLAIM_RELATIONS=true turns the relation pass back on deliberately.
+
+    uv run python -m scripts.link                # concepts (+ relations if enabled)
     uv run python -m scripts.link --limit 20     # at most 20 adjudication calls
     uv run python -m scripts.link --dry-run      # candidates only: no LLM call, no write
 
@@ -140,6 +144,13 @@ async def run(limit: int | None, dry_run: bool) -> None:
                 f"Concepts: {concepts.concepts} nodes, {concepts.about} ABOUT edges from active "
                 f"claims (expected {concepts.expected_about})"
             )
+        if not (s.link_claim_relations or dry_run):
+            print(
+                "Claim relations: OFF (LINK_CLAIM_RELATIONS=false, ADR-0017). No adjudication "
+                "call made."
+            )
+            await print_graph_relations(driver, s.neo4j_database)
+            return
         report = await link_relations(
             CandidateStore(driver, s.neo4j_database),
             PairLedger(driver, s.neo4j_database),

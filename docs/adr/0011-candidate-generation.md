@@ -1,6 +1,6 @@
 # ADR-0011: Candidate generation, the pair ledger, and the linking-cost levers
 
-**Status:** accepted
+**Status:** accepted; not run in v0.5 (claim relations off, ADR-0017)
 **Date:** 2026-12-07
 **Phase:** P3a
 

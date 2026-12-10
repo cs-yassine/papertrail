@@ -1,6 +1,6 @@
 # ADR-0005: Contradictions are found and stored at write time, not at query time
 
-**Status:** accepted
+**Status:** accepted; edge writing off in v0.5 per ADR-0017
 **Date:** 2026-12-07
 **Phase:** P3a
 

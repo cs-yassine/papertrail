@@ -156,3 +156,10 @@ Owner labels `docs/reviews/relabel_blind_r3.md`; model labels `var/relabel_model
 Per the pre-registered protocol, this was the final round. The result stands as reported, and no
 further rule or prompt change is tested on this corpus. The owner now chooses (A) or (C).
 
+## Decision after the final round (owner, 2026-12-10)
+
+- The owner chose not to write claim-to-claim edges in v0.5 (ADR-0017).
+- `make link` writes concepts only unless `LINK_CLAIM_RELATIONS=true`.
+- This guide, its definitions and its worked examples stay as they are, for any later
+  re-test. A re-test needs a new pre-registered protocol, on a new model or with a second human
+  labeller, never a re-score of rounds 1–3.

@@ -135,6 +135,10 @@ async def run(sample: bool, tokens_per_call: float | None) -> None:
             f"{claims_per_paper:.2f} per paper"
         )
 
+        if sample and not s.link_claim_relations:
+            # ADR-0017: --sample makes live adjudications and writes typed edges.
+            print("--sample refused: claim relations are OFF (LINK_CLAIM_RELATIONS, ADR-0017).")
+            return
         if sample:
             tpc = await measure_tokens(s, store, ledger, neighbours)
         elif tokens_per_call is not None:

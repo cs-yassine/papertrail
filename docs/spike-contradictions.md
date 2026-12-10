@@ -75,6 +75,15 @@ Then run `uv run python scripts/spike_metrics.py` and paste its output into the 
 - **Before any live adjudication:** a blind relabel on fresh pairs the owner has never seen must pass the bar written in the guide. The bar is confirmed by the owner before labelling.
 - The README's limitations section must say this: the round-3 GO rested on model labels; the owner's check did not confirm them; and the definition was then revised and re-tested.
 
+**Final outcome (owner decision, 2026-12-10, ADR-0017): no claim-to-claim edges in v0.5.**
+- The revised definition was re-tested in three pre-registered blind relabel rounds
+  (`docs/labelling-guide.md`): 9/12, 6/12 and 4/12, against a bar of 10/12. Round 3 was
+  pre-registered as final.
+- Across the rounds, the owner and the model agree on 19/35.
+- When the model called a disagreement, the owner agreed 1 time in 7.
+- This experiment's answer is therefore a negative result: on this corpus, an LLM did not label
+  claim-pair relations consistently enough with a human to ship them as graph edges.
+
 ## Round 1 — Claude's labels, model labels, NOT the owner's (2026-12-07)
 
 Round 1 extracted from abstract + conclusion in one call per paper. Its full claim and neighbour tables are in git at commit `4458aa5` (this file); its labels are in `docs/spike-labels-claude-round1.csv`, keyed to round-1 claim IDs, which round 2 reassigns.

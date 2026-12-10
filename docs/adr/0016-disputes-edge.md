@@ -1,6 +1,6 @@
 # ADR-0016: Two strengths of disagreement, CONTRADICTS and DISPUTES, defined by one guide
 
-**Status:** accepted
+**Status:** accepted; edges not written in v0.5 (ADR-0017)
 **Date:** 2026-12-08
 **Phase:** P3a
 
@@ -43,3 +43,8 @@ claims set against claims that only define or presuppose the phenomenon. The own
 that only an asserted finding can be disputed or contradicted, and the prompt became
 `adjudicate-v3`. A second blind round on new pairs re-tests it against the same bar.
 
+## Amendment (2026-12-10, later): no edges in v0.5
+Round 2 (`adjudicate-v3`) scored 6/12. Round 3 (`adjudicate-v4`, the worked examples as
+few-shot) was pre-registered as final and scored 4/12. The owner chose not to write
+claim-to-claim edges in v0.5 (ADR-0017). DISPUTES stays defined, in the guide and the code, for
+a later re-test.

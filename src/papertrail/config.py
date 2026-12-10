@@ -102,6 +102,10 @@ class Settings(BaseSettings):
     # Pre-registered in docs/costs.md (P3a bars): scripts/ingest.py flags a mean below this.
     extract_v2_min_claims_per_paper: float = 10.0
     # --- Relation linking (P3; docs/plan-p0-p3.md, ADR-0011; D4 values set by the owner) ---
+    # ADR-0017: claim-to-claim relations are off in v0.5. The adjudicator failed three
+    # pre-registered blind relabel rounds (19/35 agreement with the owner), so `make link`
+    # writes concepts only unless this is set true deliberately.
+    link_claim_relations: bool = False
     link_candidates_k: int = 5  # candidates per anchor, after filtering
     link_min_sim: float = 0.70  # raw cosine; below the spike's lowest real contradiction
     link_overfetch: int = 10  # vector hits fetched per kept candidate (superseded, same paper)
