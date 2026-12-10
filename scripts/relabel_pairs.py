@@ -41,6 +41,7 @@ from papertrail.ingestion.candidates import Candidate, CandidateStore, LinkClaim
 
 MANIFEST = Path("data/corpus_manifest.jsonl")
 SPOT_CHECK = Path("docs/reviews/spike_spot_check.md")
+GUIDE = Path("docs/labelling-guide.md")
 
 
 @dataclass(frozen=True)
@@ -96,6 +97,28 @@ def seen_text_pairs(sheet: str) -> list[tuple[str, str]]:
     """The two claim texts of each spot-check row (`id` text | `id` text)."""
     row = re.compile(r"^\| \d+ \| `[^`]+` (.*?) \| `[^`]+` (.*?) \|", re.M)
     return [(a, b) for a, b in row.findall(sheet)]
+
+
+def guide_examples(md: str) -> list[dict[str, str]]:
+    """The guide's worked-examples table: claim texts, label and reason, references resolved.
+
+    Rows read ``| n | `id` text | `id` text | **label** | why | ok |``. A text written as
+    "(as above)" or "(as in 6)" is the full text given elsewhere for the same claim ID.
+    """
+    row = re.compile(
+        r"^\| \d \| `([^`]+)` (.*?) \| `([^`]+)` (.*?) \| \*\*(\w+)\*\* \| (.*?) \| ok \|$", re.M
+    )
+    rows = row.findall(md)
+    full = {
+        i: t
+        for ida, ta, idb, tb, _, _ in rows
+        for i, t in ((ida, ta), (idb, tb))
+        if not t.startswith("(")
+    }
+    return [
+        {"a": full[ida], "b": full[idb], "label": label, "why": why}
+        for ida, _, idb, _, label, why in rows
+    ]
 
 
 def overlap(a: str, b: str) -> float:
@@ -226,7 +249,12 @@ def _order(p: Pair) -> tuple[str, str]:
 
 async def sample(n: int, seed: int, rnd: int) -> None:
     f = round_files(rnd)
-    seen = seen_text_pairs(SPOT_CHECK.read_text(encoding="utf-8")) + earlier_round_pairs(rnd)
+    examples = [(e["a"], e["b"]) for e in guide_examples(GUIDE.read_text(encoding="utf-8"))]
+    seen = (
+        seen_text_pairs(SPOT_CHECK.read_text(encoding="utf-8"))
+        + examples
+        + earlier_round_pairs(rnd)
+    )
     pool = await _pool(seen)
     for k, pairs in sorted(pool.items()):
         print(f"  {k}: {len(pairs)} candidate pairs available")

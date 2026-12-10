@@ -126,7 +126,7 @@ Owner labels `docs/reviews/relabel_blind_r2.md`; model labels `var/relabel_model
   their labels and reasons, as examples in the human message.
   - The definitions are unchanged.
   - A unit test keeps the prompt's examples identical to the table above.
-- **Pairs:** 12 new pairs, sampled with `scripts.relabel_pairs --round 3 sample`, seed 0.
+- **Pairs:** 12 new pairs (drawn: 6 emergence, 6 faithfulness), sampled with `scripts.relabel_pairs --round 3 sample`, seed 0.
   - It excludes the spot-check rows, the worked examples, and every round-1 and round-2 pair.
   - Only emergence and faithfulness have pairs left.
 - **Bar:** unchanged, **at least 10 of 12** on three classes.
