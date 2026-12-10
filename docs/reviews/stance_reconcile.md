@@ -41,6 +41,6 @@ review workbench.
 | rag_long_context | retrieval_still_helps 6 | **long_context_suffices 3** | 27 |
 | cot_faithfulness | **largely_faithful 2** | often_unfaithful 11 | 22 |
 
-Two positions fall below the planned floor of 4 papers (`STANCE_MIN_PER_POSITION`). It is
-**an open decision for the owner:** either accept it for v0.5 as a stated limitation (conflict
-items on those two sides draw on 2–3 papers), or add papers for those sides.
+Two positions fall below the planned floor of 4 papers (`STANCE_MIN_PER_POSITION`).
+**Owner decision (2026-12-10): accepted for v0.5 as a stated limitation.** Conflict items on
+those two sides draw on 2–3 papers, and the README's limitations section must say so.
