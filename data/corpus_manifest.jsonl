@@ -28,3 +28,73 @@
 {"arxiv_id": "2005.14165v4", "title": "Language Models are Few-Shot Learners", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
 {"arxiv_id": "2212.10001v2", "title": "Towards Understanding Chain-of-Thought Prompting: An Empirical Study of What Matters", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
 {"arxiv_id": "2209.07686v2", "title": "Text and Patterns: For Effective Chain of Thought, It Takes Two to Tango", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2204.02311v5", "title": "PaLM: Scaling Language Modeling with Pathways", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2502.09977v2", "title": "LaRA: Benchmarking Retrieval-Augmented Generation and Long-Context LLMs -- No Silver Bullet for LC or RAG Routing", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2505.05410v1", "title": "Reasoning Models Don't Always Say What They Think", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2303.03846v2", "title": "Larger language models do in-context learning differently", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2403.05530v5", "title": "Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2501.08156v5", "title": "Are DeepSeek R1 And Other Reasoning Models More Faithful?", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2212.09196v3", "title": "Emergent Analogical Reasoning in Large Language Models", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2407.14482v3", "title": "ChatQA 2: Bridging the Gap to Proprietary LLMs in Long Context and RAG Capabilities", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2404.15758v1", "title": "Let's Think Dot by Dot: Hidden Computation in Transformer Language Models", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2303.12712v5", "title": "Sparks of Artificial General Intelligence: Early experiments with GPT-4", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2404.06654v3", "title": "RULER: What's the Real Context Size of Your Long-Context Language Models?", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2402.04614v3", "title": "Faithfulness vs. Plausibility: On the (Un)Reliability of Explanations from Large Language Models", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2307.15936v2", "title": "A Theory for Emergence of Complex Skills in Language Models", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2406.10149v2", "title": "BABILong: Testing the Limits of LLMs with Long Context Reasoning-in-a-Haystack", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2307.08678v1", "title": "Do Models Explain Themselves? Counterfactual Simulatability of Natural Language Explanations", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2304.09960v3", "title": "A Latent Space Theory for Emergent Abilities in Large Language Models", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2502.05167v3", "title": "NoLiMa: Long-Context Evaluation Beyond Literal Matching", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2311.07466v4", "title": "On Measuring Faithfulness or Self-consistency of Natural Language Explanations", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2211.02011v5", "title": "Inverse scaling can become U-shaped", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2404.02060v3", "title": "Long-context LLMs Struggle with Long In-context Learning", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2402.13950v4", "title": "Making Reasoning Matter: Measuring and Improving Faithfulness of Chain-of-Thought Reasoning", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2405.10938v3", "title": "Observational Scaling Laws and the Predictability of Language Model Performance", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2406.16008v2", "title": "Found in the Middle: Calibrating Positional Attention Bias Improves Long Context Utilization", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2405.18915v3", "title": "Towards Better Chain-of-Thought: A Reflection on Effectiveness and Faithfulness", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2406.04391v2", "title": "Why Has Predicting Downstream Capabilities of Frontier AI Models with Scale Remained Elusive?", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2404.15574v1", "title": "Retrieval Head Mechanistically Explains Long-Context Factuality", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2402.18312v2", "title": "How to think step-by-step: A mechanistic understanding of chain-of-thought reasoning", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2411.16035v1", "title": "Predicting Emergent Capabilities by Finetuning", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2306.15595v2", "title": "Extending Context Window of Large Language Models via Positional Interpolation", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2402.12875v4", "title": "Chain of Thought Empowers Transformers to Solve Inherently Serial Problems", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2402.04177v3", "title": "Scaling Laws for Downstream Task Performance of Large Language Models", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2309.00071v3", "title": "YaRN: Efficient Context Window Extension of Large Language Models", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2208.14271v1", "title": "Faithful Reasoning Using Large Language Models", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2304.11158v2", "title": "Emergent and Predictable Memorization in Large Language Models", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2309.16039v3", "title": "Effective Long-Context Scaling of Foundation Models", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2205.09712v1", "title": "Selection-Inference: Exploiting Large Language Models for Interpretable Logical Reasoning", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2210.14891v17", "title": "Broken Neural Scaling Laws", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2402.10171v1", "title": "Data Engineering for Scaling Language Models to 128K Context", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2507.11473v2", "title": "Chain of Thought Monitorability: A New and Fragile Opportunity for AI Safety", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2201.02177v1", "title": "Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2112.04426v3", "title": "Improving language models by retrieving from trillions of tokens", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2507.05246v1", "title": "When Chain of Thought is Necessary, Language Models Struggle to Evade Monitors", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2303.08774v6", "title": "GPT-4 Technical Report", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2208.03299v3", "title": "Atlas: Few-shot Learning with Retrieval Augmented Language Models", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2503.11926v1", "title": "Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2112.11446v2", "title": "Scaling Language Models: Methods, Analysis & Insights from Training Gopher", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2310.11511v1", "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2402.16837v2", "title": "Do Large Language Models Latently Perform Multi-Hop Reasoning?", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2310.17567v1", "title": "Skill-Mix: a Flexible and Expandable Family of Evaluations for AI models", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2401.15884v3", "title": "Corrective Retrieval Augmented Generation", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2305.15408v5", "title": "Towards Revealing the Mystery behind Chain of Thought: A Theoretical Perspective", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2210.11416v5", "title": "Scaling Instruction-Finetuned Language Models", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2407.01219v1", "title": "Searching for Best Practices in Retrieval-Augmented Generation", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2310.07923v5", "title": "The Expressive Power of Transformers with Chain of Thought", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2206.14858v2", "title": "Solving Quantitative Reasoning Problems with Language Models", "topic": "emergent_abilities", "anchor": false, "pair_key": null}
+{"arxiv_id": "2406.17419v2", "title": "Leave No Document Behind: Benchmarking Long-Context LLMs with Extended Multi-Doc QA", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2412.15204v2", "title": "LongBench v2: Towards Deeper Understanding and Reasoning on Realistic Long-context Multitasks", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2409.12640v2", "title": "Michelangelo: Long Context Evaluations Beyond Haystacks via Latent Structure Queries", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2308.14508v2", "title": "LongBench: A Bilingual, Multitask Benchmark for Long Context Understanding", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2402.13718v3", "title": "$\\infty$Bench: Extending Long Context Evaluation Beyond 100K Tokens", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2309.01431v2", "title": "Benchmarking Large Language Models in Retrieval-Augmented Generation", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2312.10997v5", "title": "Retrieval-Augmented Generation for Large Language Models: A Survey", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2004.04906v3", "title": "Dense Passage Retrieval for Open-Domain Question Answering", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2002.08909v1", "title": "REALM: Retrieval-Augmented Language Model Pre-Training", "topic": "rag_long_context", "anchor": false, "pair_key": null}
+{"arxiv_id": "2402.10200v2", "title": "Chain-of-Thought Reasoning Without Prompting", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2401.04925v4", "title": "The Impact of Reasoning Step Length on Large Language Models", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2112.00114v1", "title": "Show Your Work: Scratchpads for Intermediate Computation with Language Models", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2305.10601v2", "title": "Tree of Thoughts: Deliberate Problem Solving with Large Language Models", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2205.10625v3", "title": "Least-to-Most Prompting Enables Complex Reasoning in Large Language Models", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
+{"arxiv_id": "2211.12588v4", "title": "Program of Thoughts Prompting: Disentangling Computation from Reasoning for Numerical Reasoning Tasks", "topic": "cot_faithfulness", "anchor": false, "pair_key": null}
