@@ -17,12 +17,14 @@ STUB_CITES = 3
 
 class System(Protocol):
     name: str
+    prompt_version: str  # recorded in every results file
 
     async def answer(self, question: str) -> SystemAnswer: ...
 
 
 class StubSystem:
     name = "stub"
+    prompt_version = "none"
 
     def __init__(self, retriever: HybridGraphRetriever) -> None:
         self.retriever = retriever

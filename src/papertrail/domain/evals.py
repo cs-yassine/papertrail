@@ -83,6 +83,8 @@ class SystemAnswer(BaseModel):
     list_cost_usd: float = Field(ge=0)
     priced: bool = True
     served_by: tuple[str, ...] = ()  # every generator model that answered a call
+    confidence: Literal["grounded", "hedged", "refused"] | None = None
+    error: str | None = None  # the system failed (budget, empty or unparseable reply)
 
 
 @dataclass(frozen=True)

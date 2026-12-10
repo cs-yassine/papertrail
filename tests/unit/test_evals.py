@@ -191,6 +191,7 @@ async def test_replay_only_miss_tells_you_to_re_record(tmp_path: Path) -> None:
 
 class _Sys:
     name = "fake"
+    prompt_version = "none"
 
     def __init__(self, answer: SystemAnswer) -> None:
         self._answer = answer

@@ -227,6 +227,15 @@ class Settings(BaseSettings):
     eval_judge_max_llm_calls: int = 2
     eval_judge_max_cost_usd: float = 0.05
 
+    # --- Answerers (P6) ---
+    baseline_k: int = 8  # naive RAG: vector top-k, nothing else
+    # PROVISIONAL until `make audit-budgets` measures SYNTHESIZE (docs/costs.md): one synthesis
+    # call plus its repair and one reasoning escalation.
+    answer_max_input_tokens: int = 12_000
+    answer_max_output_tokens: int = 12_000
+    answer_max_llm_calls: int = 3
+    answer_max_cost_usd: float = 0.05
+
     @field_validator("llm_max_tokens", "llm_reasoning_effort")
     @classmethod
     def _covers_every_task(cls, value: dict[Task, object]) -> dict[Task, object]:
