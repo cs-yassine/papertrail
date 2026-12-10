@@ -67,3 +67,22 @@ never seen (see "Relabel protocol").
 
 Below the bar, the definitions get another revision before any linking. The result goes in
 `docs/spike-contradictions.md`.
+
+## Relabel result (2026-12-10): 9 of 12, BELOW the bar of 10
+
+Owner labels `docs/reviews/relabel_blind.md`; model labels `var/relabel_model.json` (12 calls,
+all served by gpt-oss-20b, 0 failed), scored with `scripts.relabel_pairs score`.
+- Agreement: **9/12** on three classes and **9/12** on four labels.
+- The model labelled no pair contradicts or disputes. The owner labelled 3 pairs disputes; the
+  rest were 2 supports and 7 neither, and the model agreed on all 9 of those.
+- All 3 differing rows (2, 3, 11) are emergence pairs. A Schaeffer et al. claim that emergent
+  abilities "might likely be a mirage", or "arise from the researcher's choice of metric", sits
+  against a Wei et al. claim that defines, names or builds on emergent abilities without
+  asserting them as a finding. The owner read them as disputes. The model read them as
+  different questions (a definition vs an origin claim), so neither.
+- **The gap is in the definitions, not in one side's care.** They do not say whether a claim
+  that a phenomenon is an artifact disputes a claim that only presupposes the phenomenon
+  (defines it, names it, or plans research on it).
+- Per the protocol above, the definitions get another revision before any linking.
+- The 12 pairs contained no clear contradicts, so this test says little about that label.
+
