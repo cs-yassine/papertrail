@@ -118,6 +118,20 @@ Owner labels `docs/reviews/relabel_blind_r2.md`; model labels `var/relabel_model
 - Over two rounds the owner and the model agree on 15 of 24. Moving the rule did not raise
   agreement: it moved the disagreements.
 - Claude does not re-label or re-read the owner's rows. The owner's labels stand as given.
-- Unused blind pairs left (before this round's exclusions): emergence 16, faithfulness 7,
-  rag_vs_lc 0. A third round would be the last one possible on this corpus.
+- Unused blind pairs left after rounds 1 and 2: emergence 16, faithfulness 7, rag_vs_lc 0. A third round would be the last one possible on this corpus.
+
+## Relabel round 3: FINAL (protocol fixed 2026-12-10, owner decision, before any change or sample)
+
+- **The one change:** the prompt (`adjudicate-v4`) gets this guide's 9 worked examples, with
+  their labels and reasons, as examples in the human message.
+  - The definitions are unchanged.
+  - A unit test keeps the prompt's examples identical to the table above.
+- **Pairs:** 12 new pairs, sampled with `scripts.relabel_pairs --round 3 sample`, seed 0.
+  - It excludes the spot-check rows, the worked examples, and every round-1 and round-2 pair.
+  - Only emergence and faithfulness have pairs left.
+- **Bar:** unchanged, **at least 10 of 12** on three classes.
+- **This round is final.** Its result is reported whatever it is, and no further rule or prompt
+  change is tested on this corpus. If it fails, the owner chooses between (A) linking with
+  disagreement edges marked model-judged, with the measured agreement in the README, recorded
+  as an override, and (C) dropping DISPUTES.
 
