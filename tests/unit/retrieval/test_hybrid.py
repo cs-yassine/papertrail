@@ -1,0 +1,126 @@
+"""RRF, the pinned stance budget and the retriever's wiring, on a fake store (no graph, no net).
+
+Would fail to catch: Cypher errors and index behaviour (tests/integration/test_retrieval.py).
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Sequence
+from pathlib import Path
+
+import pytest
+
+from papertrail.domain.fusion import rrf, truncate
+from papertrail.domain.topics import TopicDef
+from papertrail.retrieval.hybrid import HybridGraphRetriever, format_hits, opposite
+from papertrail.retrieval.store import ClaimRow, RetrievalStore, lucene_escape
+
+SRC = Path(__file__).resolve().parents[3] / "src/papertrail/retrieval"
+TOPIC = TopicDef(id="t", question="q?", positions=("yes", "no"), rules="r")
+
+
+def _row(h: str, paper: str, stance: str | None = "yes", score: float = 0.5) -> ClaimRow:
+    return ClaimRow(h, paper, f"text {h}", "abstract", "finding", "T", "2024", "t", stance, score)
+
+
+class FakeStore(RetrievalStore):
+    def __init__(self, vec: list[ClaimRow], ft: list[ClaimRow], other: list[ClaimRow]) -> None:
+        self.vec, self.ft, self.other = vec, ft, other
+        self.stance_calls: list[tuple[str, str]] = []
+
+    async def vector(self, embedding: Sequence[float], k: int) -> list[ClaimRow]:
+        return self.vec[:k]
+
+    async def fulltext(self, query: str, k: int) -> list[ClaimRow]:
+        return self.ft[:k]
+
+    async def concept_neighbours(
+        self, hashes: Sequence[str], papers: Sequence[str], k: int
+    ) -> list[ClaimRow]:
+        return []
+
+    async def stance_claims(
+        self, topic: str, stance: str, embedding: Sequence[float], exclude: Sequence[str], k: int
+    ) -> list[ClaimRow]:
+        self.stance_calls.append((topic, stance))
+        return [r for r in self.other if r.content_hash not in exclude][:k]
+
+
+def _retriever(store: RetrievalStore, max_docs: int) -> HybridGraphRetriever:
+    return HybridGraphRetriever(
+        store=store,
+        embed=lambda q: [0.0],
+        topics={"t": TOPIC},
+        k=4,
+        rrf_k=60,
+        concept_max=2,
+        stance_max=2,
+        max_docs=max_docs,
+    )
+
+
+def test_rrf_sums_reciprocal_ranks_and_tags_legs() -> None:
+    fused = rrf({"vector": ["a", "b"], "fulltext": ["b", "c"]}, k=60)
+    assert [f.key for f in fused] == ["b", "a", "c"]
+    assert fused[0].score == pytest.approx(1 / 62 + 1 / 61)
+    assert [f.leg for f in fused] == ["both", "vector", "fulltext"]
+    with pytest.raises(ValueError):
+        rrf({}, k=0)
+
+
+def test_truncate_cuts_ranked_hits_never_pinned_ones() -> None:
+    assert truncate(["a", "b", "c"], ["x", "y"], max_docs=3) == ["a", "x", "y"]
+    assert truncate(["a"], ["x", "y", "z"], max_docs=2) == ["x", "y", "z"]
+
+
+def test_opposite_is_the_other_position_only() -> None:
+    assert opposite(TOPIC, "yes") == "no"
+    assert opposite(TOPIC, "no") == "yes"
+    assert opposite(TOPIC, "neutral") is None
+    assert opposite(TOPIC, None) is None
+
+
+async def test_opposite_stance_claims_are_pinned_through_the_budget() -> None:
+    direct = [_row(h, "p1") for h in "abcd"]
+    store = FakeStore(direct, [], [_row("x", "p2", "no"), _row("y", "p2", "no")])
+    docs = await _retriever(store, max_docs=3).ainvoke("q")
+    assert store.stance_calls == [("t", "no")]
+    assert [(d.metadata["content_hash"], d.metadata["via"]) for d in docs] == [
+        ("a", "direct"),
+        ("x", "stance"),
+        ("y", "stance"),
+    ]
+    assert {"claim_id", "paper_title", "year", "leg", "topic", "stance"} <= set(docs[0].metadata)
+
+
+async def test_neutral_or_unlabelled_hits_trigger_no_stance_expansion() -> None:
+    store = FakeStore([_row("a", "p1", None), _row("b", "p1", "neutral")], [], [_row("x", "p2")])
+    docs = await _retriever(store, max_docs=10).ainvoke("q")
+    assert store.stance_calls == []
+    assert {d.metadata["via"] for d in docs} == {"direct"}
+
+
+async def test_format_hits_shows_score_leg_and_via() -> None:
+    store = FakeStore([_row("a", "p1")], [_row("a", "p1")], [_row("x", "p2", "no")])
+    out = format_hits(await _retriever(store, max_docs=10).ainvoke("q"))
+    assert re.search(r"0\.\d{4}\s+both\s+direct\s+p1", out)
+    assert re.search(r"graph\s+stance\s+p2", out)
+
+
+def test_sync_invoke_is_refused() -> None:
+    with pytest.raises(NotImplementedError):
+        _retriever(FakeStore([], [], []), max_docs=1).invoke("q")
+
+
+def test_lucene_operators_are_escaped() -> None:
+    assert lucene_escape('RAG (vs) "long" context?') == r"RAG \(vs\) \"long\" context\?"
+
+
+def test_retrieval_never_names_a_relation_edge() -> None:
+    for name in ("store.py", "hybrid.py"):
+        code = (SRC / name).read_text(encoding="utf-8")
+        cypher = "\n".join(re.findall(r'"""(.*?)"""', code, re.S)[1:])  # skip the docstring
+        for rel in ("SUPPORTS", "CONTRADICTS", "DISPUTES", "ADJUDICATED"):
+            assert rel not in cypher, (name, rel)
+        assert "relations" not in code.split('"""', 2)[2], name  # never imports relations.py

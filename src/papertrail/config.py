@@ -149,6 +149,11 @@ class Settings(BaseSettings):
     expand_min_score: float = 0.60
     gate_min_relevant: int = 2
     prefilter_min_score: float = 0.50
+    # P4 expansion (ADR-0018): no claim-relation edges in v0.5, so expansion is by shared
+    # concept (other papers) and by opposite paper stance on the same contested topic.
+    retrieval_concept_max: int = 3  # concept-expanded claims added per query
+    retrieval_stance_max: int = 3  # opposite-stance claims added per query (pinned)
+    retrieval_max_docs: int = 12  # documents returned; stance claims are never cut
 
     # --- Agent bounds ---
     max_steps: int = 8

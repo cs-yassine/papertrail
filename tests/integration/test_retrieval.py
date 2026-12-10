@@ -1,0 +1,148 @@
+"""Hybrid retrieval on a fixture graph: two papers of opposite stance, one neutral paper.
+
+Fixture IDs start with ``test-`` and concepts with ``test-``; both are removed before and after
+each test, so the local graph's real papers stay. Fixture vectors sit on axes far from the
+dense real embeddings, so real claims never outrank them.
+
+Would fail to catch: Aura-specific vector post-filter behaviour (correction #11 says verify on
+the instance; this runs on the docker image).
+"""
+
+from __future__ import annotations
+
+import math
+import os
+from collections.abc import AsyncIterator
+
+import pytest
+from neo4j import AsyncDriver, AsyncGraphDatabase
+
+from papertrail.domain.topics import TopicDef
+from papertrail.ingestion.schema import ensure_schema
+from papertrail.retrieval.hybrid import HybridGraphRetriever, format_hits
+from papertrail.retrieval.store import RetrievalStore
+
+DIM = 384
+DB = "neo4j"
+A, B, C = "test-ret-a", "test-ret-b", "test-ret-c"
+TOPIC = TopicDef(id="test-topic", question="q?", positions=("yes", "no"), rules="r")
+
+
+def _vec(main: int, w: float, other: int) -> list[float]:
+    v = [0.0] * DIM
+    v[main], v[other] = math.sqrt(1 - w * w), w
+    return v
+
+
+QUERY = _vec(0, 0.0, 1)
+CLAIMS = [
+    # hash, paper, text, status, vector, concepts
+    ("test-a1", A, "Zorblaxian widgets scale sharply.", "active", _vec(0, 0.10, 5), ["test-c"]),
+    ("test-a2", A, "Widgets jump at size ten.", "active", _vec(0, 0.20, 6), []),
+    ("test-as", A, "Old superseded widget claim.", "superseded", QUERY, ["test-c"]),
+    ("test-b1", B, "Widget curves are smooth.", "active", _vec(1, 0.40, 0), []),
+    ("test-b2", B, "The jump is a metric effect.", "active", _vec(2, 0.30, 0), []),
+    ("test-bs", B, "Superseded smooth claim.", "superseded", _vec(1, 0.90, 0), []),
+    *[
+        (f"test-c{i}", C, f"Neutral widget note {i}.", "active", _vec(3, 0.0, 4), ["test-c"])
+        for i in range(5)
+    ],
+]
+
+
+async def _cleanup(driver: AsyncDriver) -> None:
+    async with driver.session(database=DB) as s:
+        await s.run(
+            "MATCH (n) WHERE ((n:Paper OR n:Claim) AND n.arxiv_id STARTS WITH 'test-ret-') "
+            "OR (n:Concept AND n.name STARTS WITH 'test-') DETACH DELETE n"
+        )
+
+
+@pytest.fixture
+async def driver() -> AsyncIterator[AsyncDriver]:
+    drv = AsyncGraphDatabase.driver(
+        os.environ["NEO4J_URI"], auth=(os.environ["NEO4J_USER"], os.environ["NEO4J_PASSWORD"])
+    )
+    await ensure_schema(drv, DB, DIM)
+    await _cleanup(drv)
+    async with drv.session(database=DB) as s:
+        for pid, stance in ((A, "yes"), (B, "no"), (C, "neutral")):
+            await s.run(
+                "CREATE (:Paper {arxiv_id: $id, title: $id, topic: 'test-topic', "
+                "stance: $stance, published: '2024-01-01T00:00:00Z'})",
+                id=pid,
+                stance=stance,
+            )
+        for h, pid, text, status, vec, concepts in CLAIMS:
+            await s.run(
+                "MATCH (p:Paper {arxiv_id: $pid}) "
+                "CREATE (p)-[:HAS_CLAIM]->(c:Claim {content_hash: $h, arxiv_id: $pid, "
+                "text: $text, section: 'abstract', kind: 'finding', status: $status, "
+                "embedding: $vec, concepts: $concepts}) "
+                "WITH c UNWIND $concepts AS name MERGE (k:Concept {name: name}) "
+                "MERGE (c)-[:ABOUT]->(k)",
+                pid=pid,
+                h=h,
+                text=text,
+                status=status,
+                vec=vec,
+                concepts=concepts,
+            )
+    try:
+        yield drv
+    finally:
+        await _cleanup(drv)
+        await drv.close()
+
+
+def _retriever(
+    driver: AsyncDriver, concept_max: int = 2, max_docs: int = 4
+) -> HybridGraphRetriever:
+    return HybridGraphRetriever(
+        store=RetrievalStore(driver, DB, overfetch=4),
+        embed=lambda q: QUERY,
+        topics={TOPIC.id: TOPIC},
+        k=2,
+        rrf_k=60,
+        concept_max=concept_max,
+        stance_max=2,
+        max_docs=max_docs,
+    )
+
+
+async def test_a_query_on_one_side_returns_the_opposite_stance(driver: AsyncDriver) -> None:
+    docs = await _retriever(driver).ainvoke("zorblaxian widgets")
+    direct = [d.metadata["content_hash"] for d in docs if d.metadata["via"] == "direct"]
+    stance = [d for d in docs if d.metadata["via"] == "stance"]
+    assert direct == ["test-a1", "test-a2"]
+    assert stance
+    assert {d.metadata["arxiv_id"] for d in stance} == {B}
+    assert stance[0].metadata["content_hash"] == "test-b1"  # closest to the query first
+    assert docs[0].metadata["leg"] == "both"  # a1 matched by vector and by fulltext
+
+
+async def test_superseded_claims_are_never_returned(driver: AsyncDriver) -> None:
+    store = RetrievalStore(driver, DB, overfetch=4)
+    assert "test-as" not in [r.content_hash for r in await store.vector(QUERY, 2)]
+    assert [r.content_hash for r in await store.fulltext("superseded", 5)] == []
+    docs = await _retriever(driver, concept_max=10).ainvoke("superseded widget")
+    assert not {"test-as", "test-bs"} & {d.metadata["content_hash"] for d in docs}
+
+
+async def test_concept_expansion_respects_the_cap_and_skips_hit_papers(
+    driver: AsyncDriver,
+) -> None:
+    store = RetrievalStore(driver, DB, overfetch=4)
+    rows = await store.concept_neighbours(["test-a1"], [A], 10)
+    assert {r.content_hash for r in rows} == {f"test-c{i}" for i in range(5)}
+    assert len(await store.concept_neighbours(["test-a1"], [A], 2)) == 2
+    docs = await _retriever(driver, concept_max=2, max_docs=20).ainvoke("zorblaxian widgets")
+    concept = [d for d in docs if d.metadata["via"] == "concept"]
+    assert len(concept) == 2
+    assert {d.metadata["arxiv_id"] for d in concept} <= {C}
+
+
+async def test_debug_view_prints_score_leg_and_via(driver: AsyncDriver) -> None:
+    out = format_hits(await _retriever(driver).ainvoke("zorblaxian widgets"))
+    assert "both" in out and "direct" in out and "stance" in out
+    assert "test-ret-b" in out

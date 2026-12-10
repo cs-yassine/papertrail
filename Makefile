@@ -12,6 +12,7 @@ NEO4J_TEST_URI := bolt://localhost:7687
 
 .PHONY: dev check test test-int \
         ingest eval-smoke eval-full run-api run-ui demo audit-budgets snapshot-graph \
+        link project-linking apply-stances search
         link project-linking apply-stances workbench
 
 ## --- Implemented (Phase 0) ---
@@ -64,6 +65,10 @@ ingest:
 # Concepts + SUPPORTS/CONTRADICTS. Live Groq calls (free tier), cached; every run recomputes
 # candidates for all claims and the ledger skips finished pairs, so re-running resumes.
 LIMIT ?=
+# Debug view of hybrid retrieval (no LLM): make search Q="does RAG still help?"
+search:
+	uv run python scripts/search.py "$(Q)"
+
 link:
 	docker compose up -d neo4j
 	uv run python -m scripts.link $(if $(LIMIT),--limit $(LIMIT),)
