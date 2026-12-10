@@ -103,3 +103,21 @@ claim. The rule is in the definitions above, and the prompt is now `adjudicate-v
   `adjudicate-v3` labels the same pairs and keeps its labels in `var/` until the owner is done.
 - **Bar:** unchanged, **at least 10 of 12** on three classes.
 
+## Relabel round 2 result (2026-12-10): 6 of 12, BELOW the bar of 10
+
+Owner labels `docs/reviews/relabel_blind_r2.md`; model labels `var/relabel_model_r2.json`
+(adjudicate-v3, 12 calls, all served by gpt-oss-20b, 0 failed).
+- Agreement: **6/12** on three classes and **6/12** on four labels.
+- **The errors run the other way from round 1.** The owner labelled 11 pairs neither and 1
+  disputes. The model gave 4 of the owner's neither pairs supports (rows 2, 4, 8, 9) and 2
+  contradicts (rows 7, 11). In round 1 the model labelled no pair as a disagreement.
+- Some model verdicts are plainly wrong under the guide. Row 9, for example, reads "LLMs
+  understand long contexts" as supporting "4K + retrieval ≈ 16K LC". Other verdicts are
+  readings the definitions allow, such as rows 2 and 4 (normalization makes smaller models look
+  more faithful) and row 7 (inverse scaling vs normalization).
+- Over two rounds the owner and the model agree on 15 of 24. Moving the rule did not raise
+  agreement: it moved the disagreements.
+- Claude does not re-label or re-read the owner's rows. The owner's labels stand as given.
+- Unused blind pairs left (before this round's exclusions): emergence 16, faithfulness 7,
+  rag_vs_lc 0. A third round would be the last one possible on this corpus.
+
