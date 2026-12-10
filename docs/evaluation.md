@@ -79,7 +79,10 @@ gold = gold claims ∪ both sides.
 - **Exclusions:** an item is excluded and counted under `excluded`, never scored 0, when:
   - the judge fails (parse failure after one repair, empty completion, budget);
   - the judge model served any generator call for that item (`judge_is_generator`);
-  - a model other than MODEL_JUDGE answered the judge call (`judge_model_mismatch`).
+  - a model other than MODEL_JUDGE answered the judge call (`judge_model_mismatch`);
+  - the system under test failed on the item (budget, empty or unparseable reply:
+    `system_failed: <kind>`). It returns no fake answer. The count is reported, because an
+    exclusion is not a pass. Added in P6, before any reported run.
 - **Records:** every results file records the exact judge model ID and prompt version. The
   judge model is a Preview model; its independence from the `gpt-oss` generators is a
   documented compromise (CLAUDE.md, "Model routing").

@@ -28,6 +28,7 @@ from typing import Any
 from neo4j import READ_ACCESS, AsyncDriver, AsyncGraphDatabase
 
 from papertrail import catalog
+from papertrail.answer.answerers import BaselineAnswerer, V05Answerer, answer_budget
 from papertrail.config import Settings, get_settings
 from papertrail.domain.budget import Budget
 from papertrail.domain.evals import (
@@ -86,7 +87,9 @@ async def evaluate(
         answer = await system.answer(item.question)
         latency = time.perf_counter() - t0
         fixed = deterministic_correctness(item, answer)
-        if judge_model in answer.served_by:
+        if answer.error is not None:
+            outcome = JudgeOutcome(None, excluded=f"system_failed: {answer.error}")
+        elif judge_model in answer.served_by:
             outcome = JudgeOutcome(None, excluded="judge_is_generator")
         elif fixed is not None:
             outcome = JudgeOutcome(fixed)
@@ -118,6 +121,7 @@ def results_document(
     dataset: Path,
     judge_model: str,
     rows: Sequence[tuple[ItemScore, SystemAnswer]],
+    prompt_version: str = "none",
 ) -> dict[str, Any]:
     scores = [s for s, _ in rows]
     return {
@@ -128,18 +132,62 @@ def results_document(
         "dataset_sha256": hashlib.sha256(dataset.read_bytes()).hexdigest(),
         "judge_model": judge_model,
         "judge_prompt_version": JUDGE_PROMPT_VERSION,
+        "system_prompt_version": prompt_version,
         "generator_models": sorted({m for _, a in rows for m in a.served_by}),
         "git_commit": _git_commit(),
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "cost_note": "list-price equivalent; real spend on free tiers is $0",
         "summary": summarize_by_slice(scores),
-        "items": [{**s.model_dump(), "answer": a.answer, "cited": list(a.cited)} for s, a in rows],
+        "system_failures": sum(1 for _, a in rows if a.error is not None),
+        "items": [
+            {
+                **s.model_dump(),
+                "answer": a.answer,
+                "cited": list(a.cited),
+                "confidence": a.confidence,
+                "error": a.error,
+            }
+            for s, a in rows
+        ],
     }
 
 
 def eval_runtime(base: LLMRuntime) -> tuple[LLMRuntime, ListRecorder]:
     calls = ListRecorder()
     return dataclasses.replace(base, recorder=TeeRecorder((LoggingRecorder(), calls))), calls
+
+
+SYSTEMS = ("stub", "baseline", "v05")
+
+
+def build_system(
+    name: str, s: Settings, driver: AsyncDriver, runtime: LLMRuntime, calls: ListRecorder
+) -> System:
+    """The system under test. Answerers share the eval runtime, so ``served_by`` is checked."""
+    if name not in SYSTEMS:
+        raise SystemExit(f"unknown system {name!r}; choose from {', '.join(SYSTEMS)}")
+    retriever = retriever_from_settings(s, driver)
+    if name == "stub":
+        return StubSystem(retriever)
+    budget = answer_budget(
+        s.answer_max_input_tokens,
+        s.answer_max_output_tokens,
+        s.answer_max_llm_calls,
+        s.answer_max_cost_usd,
+    )
+    if name == "baseline":
+        # Same store and embedder as the hybrid retriever; only its vector leg is used.
+        return BaselineAnswerer(
+            retriever.store,
+            retriever.embed,
+            s.baseline_k,
+            runtime=runtime,
+            calls=calls,
+            budget=budget,
+        )
+    return V05Answerer(
+        retriever, catalog.load_topics(s.topics_path), runtime=runtime, calls=calls, budget=budget
+    )
 
 
 async def main(args: argparse.Namespace, s: Settings) -> Path:
@@ -159,9 +207,7 @@ async def main(args: argparse.Namespace, s: Settings) -> Path:
     topics = catalog.load_topics(s.topics_path)
     driver = AsyncGraphDatabase.driver(s.neo4j_uri, auth=(s.neo4j_user, s.neo4j_password))
     try:
-        if args.system != "stub":
-            raise SystemExit(f"unknown system {args.system!r} (P6 adds baseline and v0.5)")
-        system = StubSystem(retriever_from_settings(s, driver))
+        system = build_system(args.system, s, driver, runtime, calls)
         rows = await evaluate(
             items,
             system,
@@ -181,6 +227,7 @@ async def main(args: argparse.Namespace, s: Settings) -> Path:
         dataset=args.dataset,
         judge_model=s.model_judge,
         rows=rows,
+        prompt_version=system.prompt_version,
     )
     out = args.out or s.eval_results_dir / f"{args.label}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -193,7 +240,7 @@ def cli() -> None:
         sys.stdout.reconfigure(encoding="utf-8")
     s = get_settings()
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--system", default="stub")
+    p.add_argument("--system", choices=SYSTEMS, default="stub")
     p.add_argument("--label", required=True)
     p.add_argument("--slice", choices=("smoke", "full"), default="smoke")
     p.add_argument("--dataset", type=Path, default=s.eval_dataset_path)

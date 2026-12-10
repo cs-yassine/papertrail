@@ -191,7 +191,7 @@ as a measured lower bound on EXTRACTION's cost, not a sizing decision.
 | GRADE | | | | | |
 | REWRITE | | | | | |
 | PLAN | | | | | |
-| SYNTHESIZE | | | | | |
+| SYNTHESIZE | | | | | | <!-- P6: not yet measured. ANSWER_MAX_* in config.py are provisional until `make audit-budgets` runs on the answer prompts. -->
 | CRITIQUE | | | | | |
 
 **`max_completion_tokens=2000` at `reasoning_effort=low` yielded zero empty completions

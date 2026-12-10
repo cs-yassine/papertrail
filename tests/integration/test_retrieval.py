@@ -10,9 +10,11 @@ the instance; this runs on the docker image).
 
 from __future__ import annotations
 
+import json
 import math
 import os
 from collections.abc import AsyncIterator
+from pathlib import Path
 
 import pytest
 from neo4j import AsyncDriver, AsyncGraphDatabase
@@ -179,3 +181,67 @@ async def test_stub_eval_scores_conflict_from_graph_stances(driver: AsyncDriver)
     assert answer.cited == ("test-a1", "test-a2", "test-b1")
     assert (score.hit_at_5, score.cites_both_sides, score.is_conflicted) == (True, True, True)
     assert score.conflict_surfaced is True
+
+
+async def test_v05_answerer_on_the_graph_scores_conflict_from_stances(
+    driver: AsyncDriver, tmp_path: Path
+) -> None:
+    """P6 end to end: real retriever and graph, the real llm/ pipeline over a fake transport.
+    The model cites one card per side; is_conflicted comes from the graph's stances."""
+    from papertrail.answer.answerers import V05Answerer, answer_budget
+    from papertrail.domain.evals import GoldItem, JudgeOutcome
+    from papertrail.evals.run import evaluate, graph_meta
+    from tests.unit.llm.fakes import LARGE, FakeTransport, Reply, make_runtime
+
+    probe = await _retriever(driver).ainvoke("zorblaxian widgets")
+    n_by_hash = {d.metadata["content_hash"]: i for i, d in enumerate(probe, start=1)}
+    ids = [n_by_hash["test-a1"], n_by_hash["test-b1"]]
+    reply = Reply(
+        content=json.dumps(
+            {
+                "answer": "Papers holding yes report [x]; papers holding no report [y].",
+                "used_ids": ids,
+                "confidence": "grounded",
+            }
+        )
+    )
+    transport = FakeTransport({LARGE: [reply]})
+    runtime, calls, _ = make_runtime(tmp_path, transport)
+    answerer = V05Answerer(
+        _retriever(driver),
+        {TOPIC.id: TOPIC},
+        runtime=runtime,
+        calls=calls,
+        budget=answer_budget(100_000, 100_000, 3, 1.0),
+    )
+    item = GoldItem(
+        id="c1",
+        slice="conflict",
+        question="zorblaxian widgets",
+        topic=TOPIC.id,
+        sides={"yes": ("test-a1",), "no": ("test-b1",)},
+        key_points=("k",),
+        author="claude",
+    )
+
+    async def judge(i: GoldItem, ans: str) -> JudgeOutcome:
+        return JudgeOutcome(1.0)
+
+    [(score, answer)] = await evaluate(
+        [item],
+        answerer,
+        judge=judge,
+        judge_model="judge-model",
+        meta_lookup=lambda hs: graph_meta(driver, DB, hs),
+        positions={TOPIC.id: TOPIC.positions},
+    )
+    assert answer.cited == ("test-a1", "test-b1")
+    assert (answer.llm_calls, answer.served_by) == (1, (LARGE,))
+    assert (score.cites_both_sides, score.is_conflicted, score.conflict_surfaced) == (
+        True,
+        True,
+        True,
+    )
+    [(_, messages)] = transport.calls
+    human = str(messages[-1].content)
+    assert "position 'yes'" in human and "position 'no'" in human
