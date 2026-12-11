@@ -12,7 +12,7 @@ NEO4J_TEST_URI := bolt://localhost:7687
 
 .PHONY: dev check test test-int \
         ingest eval-smoke eval-full run-api run-ui demo audit-budgets snapshot-graph \
-        link project-linking apply-stances search eval-report workbench
+        link project-linking apply-stances search eval-report workbench draft-gold
 
 ## --- Implemented (Phase 0) ---
 
@@ -84,6 +84,10 @@ apply-stances:
 # Local review workbench (dev only; read-only graph, writes docs/reviews/*.csv).
 workbench:
 	uv run streamlit run scripts/workbench.py
+
+# Draft direct/multi_hop gold items on MODEL_SMALL for owner review (live, cached).
+draft-gold:
+	uv run python -m scripts.draft_gold $(if $(LIMIT),--limit $(LIMIT),)
 
 # Export the local graph to var/snapshots/ (gitignored). Aura push is Phase 11.
 snapshot-graph:

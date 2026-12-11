@@ -226,6 +226,20 @@ class Settings(BaseSettings):
     eval_judge_max_output_tokens: int = 6_000
     eval_judge_max_llm_calls: int = 2
     eval_judge_max_cost_usd: float = 0.05
+    # Gold drafts (correction #10: the LLM drafts direct and multi_hop only). Drafted 1.5x the
+    # dataset counts (12 direct, 8 multi_hop) so the owner can reject a third and still fill
+    # the slices: per topic, 6 direct and 4 multi_hop seeds.
+    gold_draft_direct_per_topic: int = 6
+    gold_draft_multi_hop_per_topic: int = 4
+    gold_draft_seed: int = 1
+    # multi_hop pairs must share a concept used by at most this many papers: a concept every
+    # paper mentions ("large language models") links claims that have nothing to combine.
+    gold_draft_max_concept_papers: int = 5
+    # One draft call plus its repair.
+    gold_draft_max_input_tokens: int = 6_000
+    gold_draft_max_output_tokens: int = 6_000
+    gold_draft_max_llm_calls: int = 2
+    gold_draft_max_cost_usd: float = 0.05
 
     # --- Answerers (P6) ---
     baseline_k: int = 8  # naive RAG: vector top-k, nothing else

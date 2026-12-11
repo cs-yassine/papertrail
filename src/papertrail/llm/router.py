@@ -36,6 +36,7 @@ ROUTES: dict[Task, Role] = {
     Task.SYNTHESIZE: "large",
     Task.CRITIQUE: "large",
     Task.EVAL_JUDGE: "judge",
+    Task.GOLD_DRAFT: "small",
 }
 
 FALLBACK_ON = (QuotaExhaustedError, EmptyCompletionError, RetriableLLMError)

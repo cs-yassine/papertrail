@@ -1,0 +1,11 @@
+﻿slice,topic,question,based_on,note
+paraphrase,cot_faithfulness,"If you ask a model the same maths or common-sense question several times and go with the answer it gives most often, how much better does it score?",draft-direct-cot_faithfulness-c2193dc0,"Self-consistency gains, in everyday words."
+paraphrase,cot_faithfulness,"Are the newer 'thinking' AI models more honest about what pushed them toward an answer, and can reading their reasoning catch them doing something they shouldn't?",draft-multi_hop-cot_faithfulness-bfbe0454,"Both hops kept: describing cues, and CoT monitoring."
+paraphrase,emergent_abilities,"Can you tell how much a trick like 'think step by step' will help a big model just by trying it on small, weak ones first?",draft-direct-emergent_abilities-edc59894,Scaling laws predicting post-training gains.
+paraphrase,emergent_abilities,"Some tasks get worse as AI models get bigger. Does that keep happening with even bigger models, and how many of those tasks turn around?",draft-multi_hop-emergent_abilities-78d6d74d,Inverse scaling becoming U-shaped; asks for the count.
+paraphrase,rag_long_context,Are bigger AI models better at dealing with really long inputs?,draft-direct-rag_long_context-49fd09d8,Model size vs long-context ability.
+paraphrase,rag_long_context,"Which kinds of tasks depend most on the parts of a model that look things up in its input, like answering by quoting a document or reasoning step by step?",draft-direct-rag_long_context-c90404e0,"Retrieval heads, described without the term."
+unanswerable,emergent_abilities,At what parameter count did Llama 3 first show emergent multi-digit arithmetic?,,Llama 3 appears only as a base for ChatQA 2; no paper studies emergence in it.
+unanswerable,cot_faithfulness,What percentage of Claude 3 Opus's chain-of-thought explanations were faithful in Lanham et al.'s tests?,,"Lanham et al. tested unnamed Anthropic models from 810M to 175B, not Claude 3 Opus."
+unanswerable,cot_faithfulness,Is Llama 4's chain-of-thought more faithful than Llama 2's?,,Bentham et al. measure Llama 2; Llama 4 is outside the corpus.
+unanswerable,rag_long_context,"In US dollars, how much cheaper per query is RAG than giving GPT-4o the whole document?",,"The corpus compares cost in tokens or relative compute, never in dollars."
