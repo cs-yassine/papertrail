@@ -186,3 +186,18 @@ def test_v05_cards_are_grouped_under_each_position() -> None:
     assert real < text.index("[1] PA") < artifact < text.index("[3] PB")
     assert text.index("Other evidence") < text.index("[2] PN")
     assert "position" not in render_flat(cards)
+
+
+def test_v05_headings_name_positions_in_words_not_identifiers() -> None:
+    topic = TOPIC.model_copy(update={"positions": ("retrieval_still_helps", "lc_suffices")})
+    cards = [Card(1, "a", "A.", "PA", "2024", "pa", "abstract", "t", "retrieval_still_helps")]
+    text = render_by_position(cards, {"t": topic})
+    assert "position 'retrieval still helps'" in text
+    assert "retrieval_still_helps" not in text
+
+
+def test_v05_rules_require_inline_citations_and_worded_positions() -> None:
+    rules = V05_RULES.lower()
+    assert "end every sentence that reports a finding with its citations" in rules
+    assert "[n, m]" in rules
+    assert "never as an identifier with underscores" in rules.replace("\n", " ")

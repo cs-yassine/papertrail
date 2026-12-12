@@ -61,6 +61,11 @@ def render_flat(cards: Sequence[Card]) -> str:
     return "\n".join(_line(c) for c in cards)
 
 
+def position_label(stance: str) -> str:
+    """'retrieval_still_helps' -> 'retrieval still helps': the words the answer should use."""
+    return stance.replace("_", " ")
+
+
 def render_by_position(cards: Sequence[Card], topics: Mapping[str, TopicDef]) -> str:
     """Cards whose paper holds a position go under that position; the rest follow."""
     groups: dict[tuple[str, str], list[Card]] = {}
@@ -78,7 +83,9 @@ def render_by_position(cards: Sequence[Card], topics: Mapping[str, TopicDef]) ->
         return key[0], topics[key[0]].positions.index(key[1])
 
     for (topic, stance), members in sorted(groups.items(), key=lambda kv: order(kv[0])):
-        parts.append(f"Papers holding the position '{stance}' on: {topics[topic].question}")
+        parts.append(
+            f"Papers holding the position '{position_label(stance)}' on: {topics[topic].question}"
+        )
         parts += [_line(c) for c in members]
         parts.append("")
     if rest:
