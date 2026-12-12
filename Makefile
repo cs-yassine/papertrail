@@ -12,7 +12,8 @@ NEO4J_TEST_URI := bolt://localhost:7687
 
 .PHONY: dev check test test-int \
         ingest eval-smoke eval-full run-api run-ui demo audit-budgets snapshot-graph \
-        link project-linking apply-stances search eval-report workbench draft-gold ui-check
+        link project-linking apply-stances search eval-report workbench draft-gold \
+        audit-synthesis ui-check
 
 ## --- Implemented (Phase 0) ---
 
@@ -85,6 +86,10 @@ apply-stances:
 workbench:
 	uv run streamlit run scripts/workbench.py
 
+# Live SYNTHESIZE token audit on both answerers (non-gold questions; cached).
+audit-synthesis:
+	uv run python -m scripts.audit_synthesis
+
 # Draft direct/multi_hop gold items on MODEL_SMALL for owner review (live, cached).
 draft-gold:
 	uv run python -m scripts.draft_gold $(if $(LIMIT),--limit $(LIMIT),)
@@ -96,12 +101,13 @@ snapshot-graph:
 ## --- Not yet implemented (fail loudly, don't pretend to succeed) ---
 
 
-# Eval runs (docs/evaluation.md). Until the gold set exists, eval-smoke runs the dev fixture
-# (evals/dev_dataset.jsonl, wiring only) and writes to var/evals/, never evals/results/.
+# Eval runs (docs/evaluation.md). eval-smoke runs the gold set's smoke slice and writes to
+# var/evals/ (not reported); eval-full writes evals/results/<LABEL>.json (committed).
 SYSTEM ?= stub
 eval-smoke:
-	uv run python -m papertrail.evals.run --system $(SYSTEM) --label dev-smoke-$(SYSTEM) 		--slice smoke --dataset evals/dev_dataset.jsonl --dev --out var/evals/dev-smoke-$(SYSTEM).json
-	uv run python -m papertrail.evals.report var/evals/dev-smoke-$(SYSTEM).json
+	uv run python -m papertrail.evals.run --system $(SYSTEM) --label smoke-$(SYSTEM) \
+		--slice smoke --out var/evals/smoke-$(SYSTEM).json
+	uv run python -m papertrail.evals.report var/evals/smoke-$(SYSTEM).json
 
 eval-full:
 	uv run python -m papertrail.evals.run --system $(SYSTEM) --label $(LABEL) --slice full
