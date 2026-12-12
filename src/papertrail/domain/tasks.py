@@ -16,3 +16,4 @@ class Task(StrEnum):
     SYNTHESIZE = "synthesize"
     CRITIQUE = "critique"
     EVAL_JUDGE = "eval_judge"
+    GOLD_DRAFT = "gold_draft"  # drafts direct/multi_hop gold items for owner review

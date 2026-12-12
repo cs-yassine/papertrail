@@ -459,6 +459,29 @@ requests and a fresh TPM window).
 - **Next quota reading:** 120b usage is 174K in the rolling window, so the next 120b-heavy job
   (the 3b ingest) waits ~24h.
 
+### 3b ingest to N=100 — day 2 measured 2026-12-11
+
+Day 1 (2026-12-10) stopped cleanly at 65/100 on the 120b TPD limit (`QuotaExhaustedError`,
+"TPD 200000 would be exceeded", resume hint printed). Day 2 is one `make ingest N=100` run after
+the reset, logged to `var/ingest_3b_day2.log`:
+
+- **Papers:** 35 written, 65 skipped, 0 failed. 0 HTTP fetches (all sources were cached on day 1).
+- **Calls:** 113 live, all served by `openai/gpt-oss-120b` (EXTRACTION stays pinned).
+- **Tokens:** 126,013 in / 61,009 out (22,488 reasoning) = **187,022 total**, about 5.3K per
+  paper and 3.2 calls. That is 94% of one day's 120b bucket, so 35 papers is about the most
+  one day holds.
+- **Yield:** 16.37 claims per written paper (min 5, max 32). 1 abstract-only paper
+  (2402.10200v2, 5 claims). No paper dropped chunks.
+- **Graph:** 100 Paper, 2,123 Claim (**1,674 active**), 2,123 HAS_CLAIM.
+- **Re-run:** a second `make ingest N=100` skipped all 100, made 0 LLM calls, 0 HTTP requests,
+  0 embeddings, and left the counts unchanged.
+- **Concepts** (`make link`, `LINK_CLAIM_RELATIONS=false`, no LLM call): 2,834 Concept nodes and
+  4,066 ABOUT edges from active claims (4,066 expected). 0 claim-to-claim edges.
+- **Snapshot** (`make snapshot-graph`): 100 Paper, 2,123 Claim, 2,829 Concept, 2,123 HAS_CLAIM,
+  5,154 ABOUT. The 5 missing Concept nodes have no ABOUT edge (the export walks
+  Paper → Claim → Concept, so orphans are left out by design). The 5,154 ABOUT edges include
+  edges from superseded claims. Imported into a fresh `neo4j:5` container: identical counts.
+
 ## Throughput projections
 
 ### Measured: extraction cost per paper (Phase 0.5 spike, 2026-09-25, n=10)
