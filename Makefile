@@ -96,12 +96,13 @@ snapshot-graph:
 ## --- Not yet implemented (fail loudly, don't pretend to succeed) ---
 
 
-# Eval runs (docs/evaluation.md). Until the gold set exists, eval-smoke runs the dev fixture
-# (evals/dev_dataset.jsonl, wiring only) and writes to var/evals/, never evals/results/.
+# Eval runs (docs/evaluation.md). eval-smoke runs the gold set's smoke slice and writes to
+# var/evals/ (not reported); eval-full writes evals/results/<LABEL>.json (committed).
 SYSTEM ?= stub
 eval-smoke:
-	uv run python -m papertrail.evals.run --system $(SYSTEM) --label dev-smoke-$(SYSTEM) 		--slice smoke --dataset evals/dev_dataset.jsonl --dev --out var/evals/dev-smoke-$(SYSTEM).json
-	uv run python -m papertrail.evals.report var/evals/dev-smoke-$(SYSTEM).json
+	uv run python -m papertrail.evals.run --system $(SYSTEM) --label smoke-$(SYSTEM) \
+		--slice smoke --out var/evals/smoke-$(SYSTEM).json
+	uv run python -m papertrail.evals.report var/evals/smoke-$(SYSTEM).json
 
 eval-full:
 	uv run python -m papertrail.evals.run --system $(SYSTEM) --label $(LABEL) --slice full

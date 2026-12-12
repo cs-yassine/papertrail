@@ -98,8 +98,8 @@ gold = gold claims ∪ both sides.
 
 ## Runs and reports
 
-- `make eval-smoke` runs the smoke slice. Until the gold set exists, it runs the dev fixture on
-  the `stub` system.
+- `make eval-smoke SYSTEM=...` runs the gold set's smoke slice (10 items) and writes
+  `var/evals/smoke-<SYSTEM>.json`, which is not reported. The dev fixture stays for wiring tests.
 - `make eval-full SYSTEM=... LABEL=...` writes `evals/results/<LABEL>.json`, which is
   committed.
 - Every results file records:
