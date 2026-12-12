@@ -16,6 +16,19 @@ describe('segments', () => {
       { kind: 'text', text: ' and [7] end' },
     ])
   })
+  it('splits grouped citations into one chip each', () => {
+    expect(segments('X [2, 6]. Y [1,4]', new Set([1, 2, 4, 6]))).toEqual([
+      { kind: 'text', text: 'X ' },
+      { kind: 'cite', n: 2 },
+      { kind: 'cite', n: 6 },
+      { kind: 'text', text: '. Y ' },
+      { kind: 'cite', n: 1 },
+      { kind: 'cite', n: 4 },
+    ])
+  })
+  it('leaves a group as text when any number in it is not cited', () => {
+    expect(segments('X [2, 9]', new Set([2]))).toEqual([{ kind: 'text', text: 'X [2, 9]' }])
+  })
 })
 
 describe('groupBySide', () => {

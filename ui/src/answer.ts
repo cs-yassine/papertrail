@@ -3,17 +3,18 @@ import type { Citation } from './api'
 
 export type Segment = { kind: 'text'; text: string } | { kind: 'cite'; n: number }
 
-/** Split answer text into prose and [n] chips. Only numbers that are real citations become
- * chips; any other bracketed number stays text, so a chip never points at nothing. */
+/** Split answer text into prose and citation chips, for [n] and grouped [n, m, ...] forms.
+ * A bracket becomes chips only when every number in it is a real citation; otherwise it stays
+ * text, so a chip never points at nothing. */
 export function segments(answer: string, cited: ReadonlySet<number>): Segment[] {
   const out: Segment[] = []
-  const re = /\[(\d+)\]/g
+  const re = /\[(\d+(?:\s*,\s*\d+)*)\]/g
   let last = 0
   for (const m of answer.matchAll(re)) {
-    const n = Number(m[1])
-    if (!cited.has(n)) continue
+    const ns = m[1].split(',').map((x) => Number(x.trim()))
+    if (!ns.every((n) => cited.has(n))) continue
     if (m.index > last) out.push({ kind: 'text', text: answer.slice(last, m.index) })
-    out.push({ kind: 'cite', n })
+    for (const n of ns) out.push({ kind: 'cite', n })
     last = m.index + m[0].length
   }
   if (last < answer.length) out.push({ kind: 'text', text: answer.slice(last) })
