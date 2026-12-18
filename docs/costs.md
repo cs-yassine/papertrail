@@ -580,3 +580,8 @@ GCP billing alert set at $1: **[ ] not yet done**
 Free tiers make actual spend $0.00, so a "$/query" column of zeros says nothing. The callback
 computes a **list-price equivalent** from published per-token rates and the column is labelled
 as such. $0 is a consequence of the tier, not an engineering achievement, and the README says so.
+
+The per-token rates are `LLM_LIST_PRICES_PER_MTOK` in `.env` ($ per million input / output
+tokens). Both committed eval rows (2026-12-13 and 2026-12-18) used: `openai/gpt-oss-120b`
+0.33 / 0.71, `openai/gpt-oss-20b` 0.17 / 0.36, `qwen/qwen3.8-27b` 0.80 / 4.00. Re-check the
+provider's pricing page before reusing them; a change in rates is a change in the column.

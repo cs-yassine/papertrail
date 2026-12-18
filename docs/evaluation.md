@@ -22,7 +22,7 @@ There are 40 items, one JSON object per line:
   - `owner`: the 6 paraphrase items and the 4 in-domain traps (correction #10).
   - `llm_draft_reviewed`: direct and multi_hop items drafted by MODEL_SMALL and reviewed by the
     owner.
-  - `claude`: the 2 out-of-domain items, approved by the owner.
+  - `claude`: the 8 conflict items and the 2 out-of-domain items, approved by the owner.
 - **Conflict items** name the topic and two `sides` (stance → content_hashes). Each side has at
   least one claim from a paper whose owner-labelled stance is that position (ADR-0017).
 - **Smoke slice:** `smoke: true` marks it (correction #15), with ≥ 2 unanswerable, ≥ 2 conflict
