@@ -500,6 +500,12 @@ the reset, logged to `var/ingest_3b_day2.log`:
   `qwen/qwen3.8-27b` (judge) 31 successful calls, 24,540 tokens, plus 30 attempts recorded at
   0 tokens (a 429 or retriable error, then retried; the cause is not logged). 0 judge
   exclusions, 0 system failures. List-price equivalent $0.00033 per query; real spend $0.
+- **`make eval-full SYSTEM=v05 LABEL=v05-retrieval`** (2026-12-18, frozen dataset,
+  `evals/results/v05-retrieval.json`), from the rate-limit ledger: `gpt-oss-120b` 40 calls,
+  53,942 tokens (projection was 53,040); `qwen/qwen3.8-27b` (judge) 27 successful calls,
+  23,443 tokens, plus 22 attempts recorded at 0 tokens (retried). 0 judge exclusions, 0 system
+  failures. The run was made at commit 1cdd77c; its `git_commit` field is null because the
+  lookup failed at write time.
 
 ## Throughput projections
 
