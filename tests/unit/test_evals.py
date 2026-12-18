@@ -6,6 +6,7 @@ the results file records which model and prompt version did it).
 
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -27,7 +28,7 @@ from papertrail.domain.evals import (
 from papertrail.domain.failures import CacheMissError
 from papertrail.evals.judge import judge_answer, judge_budget
 from papertrail.evals.report import table
-from papertrail.evals.run import evaluate, load_dataset
+from papertrail.evals.run import evaluate, git_commit, load_dataset, results_document
 from papertrail.llm.cache import CacheMode
 from tests.unit.llm.fakes import JUDGE, SMALL, FakeTransport, Reply, make_runtime
 
@@ -229,3 +230,46 @@ def test_report_prints_deltas_against_the_first_label() -> None:
     out = table([res("baseline", 0.5), res("v0.5", 0.75)])
     assert "| hit@5 | 0.500 | 0.750 | 0.250 |" in out
     assert "list-price equivalent" in out
+
+
+# --- results provenance: the commit a results file records ---
+
+
+def _git(repo: Path, *args: str) -> str:
+    done = subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return done.stdout.strip()
+
+
+def test_git_commit_reads_head_of_the_given_repo(tmp_path: Path) -> None:
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "commit", "-q", "--allow-empty", "-m", "x")
+    assert git_commit(tmp_path) == _git(tmp_path, "rev-parse", "HEAD")
+
+
+def test_git_commit_failure_is_reported_not_silent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
+    assert git_commit(tmp_path) is None
+    assert "git_commit not recorded" in capsys.readouterr().err
+
+
+def test_results_document_records_the_commit_it_is_given(tmp_path: Path) -> None:
+    dataset = tmp_path / "d.jsonl"
+    dataset.write_text("{}\n", encoding="utf-8")
+    doc = results_document(
+        label="l",
+        system="s",
+        slice_name="smoke",
+        dataset=dataset,
+        judge_model="j",
+        rows=[],
+        commit="abc123",
+    )
+    assert doc["git_commit"] == "abc123"

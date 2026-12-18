@@ -103,12 +103,25 @@ async def evaluate(
     return out
 
 
-def _git_commit() -> str | None:
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+def git_commit(repo: Path = REPO_ROOT) -> str | None:
+    """The checked-out commit of ``repo``, or None with git's own error printed to stderr.
+
+    It runs from the repository root, not the process's working directory. A failure is
+    reported, never silently recorded as null: the v05-retrieval row (2026-12-18) has
+    ``git_commit: null`` because the old lookup discarded git's error, so the cause is unknown.
+    """
     try:
         done = subprocess.run(
-            ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+            ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True, cwd=repo
         )
-    except (OSError, subprocess.CalledProcessError):
+    except subprocess.CalledProcessError as exc:
+        print(f"warning: git_commit not recorded: {exc.stderr.strip()}", file=sys.stderr)
+        return None
+    except OSError as exc:
+        print(f"warning: git_commit not recorded: {exc}", file=sys.stderr)
         return None
     return done.stdout.strip()
 
@@ -122,6 +135,7 @@ def results_document(
     judge_model: str,
     rows: Sequence[tuple[ItemScore, SystemAnswer]],
     prompt_version: str = "none",
+    commit: str | None = None,
 ) -> dict[str, Any]:
     scores = [s for s, _ in rows]
     return {
@@ -134,7 +148,7 @@ def results_document(
         "judge_prompt_version": JUDGE_PROMPT_VERSION,
         "system_prompt_version": prompt_version,
         "generator_models": sorted({m for _, a in rows for m in a.served_by}),
-        "git_commit": _git_commit(),
+        "git_commit": commit,
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "cost_note": "list-price equivalent; real spend on free tiers is $0",
         "summary": summarize_by_slice(scores),
@@ -197,6 +211,7 @@ async def main(args: argparse.Namespace, s: Settings) -> Path:
         raise SystemExit("dataset invalid:\n  " + "\n  ".join(problems))
     if args.slice == "smoke":
         items = [i for i in items if i.smoke]
+    commit = git_commit()  # at the start, so a failed lookup shows before the run, not after
     runtime, calls = eval_runtime(default_runtime())
     budget: Budget = judge_budget(
         s.eval_judge_max_input_tokens,
@@ -228,6 +243,7 @@ async def main(args: argparse.Namespace, s: Settings) -> Path:
         judge_model=s.model_judge,
         rows=rows,
         prompt_version=system.prompt_version,
+        commit=commit,
     )
     out = args.out or s.eval_results_dir / f"{args.label}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
