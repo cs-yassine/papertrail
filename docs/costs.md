@@ -191,7 +191,7 @@ as a measured lower bound on EXTRACTION's cost, not a sizing decision.
 | GRADE | | | | | |
 | REWRITE | | | | | |
 | PLAN | | | | | |
-| SYNTHESIZE | | | | | | <!-- P6: not yet measured. ANSWER_MAX_* in config.py are provisional until `make audit-budgets` runs on the answer prompts. -->
+| SYNTHESIZE (P6 audit, n=5 per answerer, `gpt-oss-120b`) | baseline 114 p50 / 145 p95; v05 192 p50 / 292 p95 | baseline 78 p95; v05 106 p95 | — | **0 / 10** | `low` |
 | CRITIQUE | | | | | |
 
 **`max_completion_tokens=2000` at `reasoning_effort=low` yielded zero empty completions
@@ -481,6 +481,31 @@ the reset, logged to `var/ingest_3b_day2.log`:
   5,154 ABOUT. The 5 missing Concept nodes have no ABOUT edge (the export walks
   Paper → Claim → Concept, so orphans are left out by design). The 5,154 ABOUT edges include
   edges from superseded claims. Imported into a fresh `neo4j:5` container: identical counts.
+
+### P6 answer-prompt audit and baseline row — measured 2026-12-13
+
+- **`make audit-synthesis`** (5 non-gold questions per answerer, `gpt-oss-120b`,
+  `reasoning_effort=low`, `max_tokens` 2000; log `var/audit_synthesis_120b.log`):
+
+  | system | p50 in | p95 in | p50 out | p95 out | p95 reasoning | errors | rec. max_tokens | tokens per 40-item row |
+  |---|---|---|---|---|---|---|---|---|
+  | baseline (`baseline-v1`) | 687 | 692 | 114 | 145 | 78 | 0 | 300 | 31,752 |
+  | v05 (`answer-v05-v2`) | 1,126 | 1,166 | 192 | 292 | 106 | 0 | 600 | 53,040 |
+
+  The recommended `max_tokens` (p95 out x 2.0) is below the configured 2000 for both, so
+  SYNTHESIZE keeps 2000. 1 call per answer, 0 repairs. The audit itself: 10 calls, 10,599
+  tokens on `gpt-oss-120b` (rate-limit ledger).
+- **`make eval-full SYSTEM=baseline LABEL=baseline`** (40 items, `evals/results/baseline.json`),
+  from the rate-limit ledger: `gpt-oss-120b` 40 calls, 34,284 tokens (projection was 31,752);
+  `qwen/qwen3.8-27b` (judge) 31 successful calls, 24,540 tokens, plus 30 attempts recorded at
+  0 tokens (a 429 or retriable error, then retried; the cause is not logged). 0 judge
+  exclusions, 0 system failures. List-price equivalent $0.00033 per query; real spend $0.
+- **`make eval-full SYSTEM=v05 LABEL=v05-retrieval`** (2026-12-18, frozen dataset,
+  `evals/results/v05-retrieval.json`), from the rate-limit ledger: `gpt-oss-120b` 40 calls,
+  53,942 tokens (projection was 53,040); `qwen/qwen3.8-27b` (judge) 27 successful calls,
+  23,443 tokens, plus 22 attempts recorded at 0 tokens (retried). 0 judge exclusions, 0 system
+  failures. The run was made at commit 1cdd77c; its `git_commit` field is null because the
+  lookup failed at write time.
 
 ## Throughput projections
 

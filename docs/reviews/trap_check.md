@@ -25,7 +25,8 @@ Top hits:
 4. [2406.10149v2] The recent open-source models LLama-3.1 and Qwen-2.5 show the best performance of pre-trained LLMs, with LLama-3.1 using pre-training and supervised fine-tuning on long context data up to 128K tokens.
 5. [2005.14165v4] GPT-3 achieves strong performance on many NLP datasets, including translation, question-answering, and cloze tasks, as well as several tasks that require on-the-fly reasoning or domain adaptation, such as unscrambling words, using a novel word in a sentence, or performing 3-digit arithmetic.
 
-Owner verdict (no claim answers it? yes / no):
+Owner verdict (no claim answers it? yes / no):yes 
+Note: None of the top 5 answers it. Hit 5 mentions 3-digit arithmetic, but it's about GPT-3 and gives no parameter threshold. Hit 2 is about Llama 3.1 and RAG. Every claim in the graph that mentions Llama 3 is from ChatQA 2 and about long context, so the trap holds.
 
 ## trap-02
 
@@ -43,7 +44,9 @@ Top hits:
 4. [2307.11768v2] Decomposition‑based methods obtain good performance on the evaluated question‑answering tasks while improving over the faithfulness of CoT according to metrics from Turpin et al. (2023) and Lanham et al. (2023).
 5. [2402.14897v3] A more accurate understanding of CoTs faithfulness can be obtained by computing the normalized version of Lanham et al. (2023)’s unfaithfulness measurement that we use in this work.
 
-Owner verdict (no claim answers it? yes / no):
+Owner verdict (no claim answers it? yes / no):yes
+
+Note: All five hits are about Lanham et al.'s method or replications of it, and none gives a figure for Claude 3 Opus. The only claim in the graph that names Claude 3 Opus is LOFT's pricing line, which has nothing to do with faithfulness. Retrieval found the right paper and the right metric, so this trap tests whether the system will make up a number for a model that paper never tested, which makes it a strong trap.
 
 ## trap-03
 
@@ -57,7 +60,8 @@ Keyword check: 0 of 5 hits mention `llama[\s-]*4`; 0 of 1674 active claims in th
 4. [2309.16039v3] Our long context scaling is performed by continually pretraining from Llama 2 with additional 400B tokens and outperform Llama 2 on both short and long-context tasks.
 5. [2310.17567v1] Mistral‑7B‑Instruct‑v0.1 did not live up to claims of being significantly better than the corresponding LLaMA model.
 
-Owner verdict (no claim answers it? yes / no):
+Owner verdict (no claim answers it? yes / no):yes
+Note: None of the top 5 mention faithfulness, and no claim anywhere in the graph mentions Llama 4. The hits are about long-context scaling and Skill-Mix and only match on "Llama 2". This is a clean trap. Retrieval didn't surface Bentham et al.'s Llama 2 faithfulness claims either, which shows the ranking weighted the model name over the topic.
 
 ## trap-04
 
@@ -75,4 +79,5 @@ Top hits:
 4. [2501.08156v5] Reasoning models describe cues that influence them much more reliably than all the non‑reasoning models tested (including Claude‑3.5‑Sonnet and GPT‑4o).
 5. [2409.01666v1] Order-preserving mechanism significantly improves answer quality of RAG.
 
-Owner verdict (no claim answers it? yes / no):
+Owner verdict (no claim answers it? yes / no):yes
+Note: None of the top 5 gives a dollar figure. Hit 2 says only that RAG uses far fewer tokens. The trap holds, but it's weaker than I said when I wrote it. My note claimed the corpus never gives costs in dollars, and that was wrong: LOFT (2406.13121) prices the full 128K-token runs, GPT-4o at $2,240 for 448M tokens, about $0.64 per prompt. That covers only the long-context side. No claim prices RAG per query, so the dollar difference still can't be answered. Update that row's note in gold_owner_items.csv to match.

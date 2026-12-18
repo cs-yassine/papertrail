@@ -8,4 +8,4 @@ paraphrase,rag_long_context,"Which kinds of tasks depend most on the parts of a 
 unanswerable,emergent_abilities,At what parameter count did Llama 3 first show emergent multi-digit arithmetic?,,Llama 3 appears only as a base for ChatQA 2; no paper studies emergence in it.
 unanswerable,cot_faithfulness,What percentage of Claude 3 Opus's chain-of-thought explanations were faithful in Lanham et al.'s tests?,,"Lanham et al. tested unnamed Anthropic models from 810M to 175B, not Claude 3 Opus."
 unanswerable,cot_faithfulness,Is Llama 4's chain-of-thought more faithful than Llama 2's?,,Bentham et al. measure Llama 2; Llama 4 is outside the corpus.
-unanswerable,rag_long_context,"In US dollars, how much cheaper per query is RAG than giving GPT-4o the whole document?",,"The corpus compares cost in tokens or relative compute, never in dollars."
+unanswerable,rag_long_context,"In US dollars, how much cheaper per query is RAG than giving GPT-4o the whole document?",,"LOFT (2406.13121) prices only the long-context side (GPT-4o: $2,240 for 448M tokens, about $0.64 per prompt). No claim prices RAG per query, so the dollar difference cannot be answered."

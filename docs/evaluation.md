@@ -27,7 +27,11 @@ There are 40 items, one JSON object per line:
   least one claim from a paper whose owner-labelled stance is that position (ADR-0017).
 - **Smoke slice:** `smoke: true` marks it (correction #15), with ≥ 2 unanswerable, ≥ 2 conflict
   and ≥ 2 paraphrase items. Validation enforces this.
-- **Freezing:** the dataset is frozen after the baseline run. Freezing is the owner's call.
+- **Frozen 2026-12-18** by the owner, after the baseline run and the trap review
+  (`docs/reviews/trap_check.md`: all 4 traps hold). `evals/dataset.jsonl` sha256
+  `852e7c7c81a48d6348a12725b311499f6ab0528e15d6a297c6c88ae3dc14536d`. Every reported row
+  is scored on this version; a change to any item means a new dataset version and re-running
+  every row.
 
 `evals/dev_dataset.jsonl` is a 6-item **wiring fixture** written by Claude Code. It has no
 conflict items, because writing them would mean proposing stances before the owner labels them

@@ -243,8 +243,8 @@ class Settings(BaseSettings):
 
     # --- Answerers (P6) ---
     baseline_k: int = 8  # naive RAG: vector top-k, nothing else
-    # PROVISIONAL until `make audit-budgets` measures SYNTHESIZE (docs/costs.md): one synthesis
-    # call plus its repair and one reasoning escalation.
+    # Envelope for one synthesis call plus its repair and one reasoning escalation. Measured
+    # 2026-12-13 (docs/costs.md): p95 1,166 in / 292 out per call, so this is headroom.
     answer_max_input_tokens: int = 12_000
     answer_max_output_tokens: int = 12_000
     answer_max_llm_calls: int = 3
