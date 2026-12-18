@@ -1,5 +1,8 @@
 """HybridGraphRetriever: vector + fulltext → RRF → concept and opposite-stance expansion.
 
+Each leg fetches ``leg_k`` hits; the fused list is cut to ``direct_max`` direct hits (ADR-0020:
+cutting at the leg depth kept only about half of each leg, and dropped paraphrase hits).
+
 v0.5 has no claim-to-claim relation edges (ADR-0017), so expansion is (ADR-0018):
 
 - **concept** (``via="concept"``): up to ``concept_max`` active claims from *other* papers that
@@ -10,6 +13,10 @@ v0.5 has no claim-to-claim relation edges (ADR-0017), so expansion is (ADR-0018)
 
 Every Document carries the claim's identity and provenance in its metadata. ``claim_id`` is the
 claim's ``content_hash`` (ADR-0003: the hash is the identity; gold items key on it, #9).
+With ``rewrite_mode`` other than ``off`` (ADR-0021), a REWRITE call restates the question in
+paper vocabulary first: ``replace`` searches both legs with the rewrite (and ranks stance claims
+by it); ``add`` fuses four legs, the original and the rewrite (stance ranked by the original).
+A failed rewrite falls back to the original question; every document records the rewrite.
 The gate is a stub here; the relevance gate is an LLM judgement in P7 (ADR-0007).
 """
 
@@ -17,6 +24,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable, Mapping, Sequence
+from typing import Literal
 
 from langchain_core.callbacks import (
     AsyncCallbackManagerForRetrieverRun,
@@ -31,7 +39,11 @@ from papertrail import catalog
 from papertrail.config import Settings
 from papertrail.domain.fusion import rrf, truncate
 from papertrail.domain.topics import TopicDef
+from papertrail.llm.client import LLMRuntime
+from papertrail.retrieval.rewrite import RewriteOutcome, Rewriter, make_rewriter, rewrite_budget
 from papertrail.retrieval.store import ClaimRow, RetrievalStore
+
+RewriteMode = Literal["off", "replace", "add"]
 
 # The relevance gate: (query, documents) -> the documents it keeps.
 Gate = Callable[[str, list[Document]], Awaitable[list[Document]]]
@@ -78,12 +90,15 @@ class HybridGraphRetriever(BaseRetriever):
     store: RetrievalStore
     embed: Callable[[str], list[float]]
     topics: Mapping[str, TopicDef]
-    k: int
+    leg_k: int  # hits fetched per leg (vector, fulltext)
+    direct_max: int  # fused direct hits kept, before expansion
     rrf_k: int
     concept_max: int
     stance_max: int
     max_docs: int
     gate: Gate = passthrough_gate
+    rewrite: Rewriter | None = None
+    rewrite_mode: RewriteMode = "off"
 
     def _get_relevant_documents(
         self, query: str, *, run_manager: CallbackManagerForRetrieverRun
@@ -93,15 +108,30 @@ class HybridGraphRetriever(BaseRetriever):
     async def _aget_relevant_documents(
         self, query: str, *, run_manager: AsyncCallbackManagerForRetrieverRun
     ) -> list[Document]:
+        outcome = RewriteOutcome(None)
+        if self.rewrite_mode != "off":
+            if self.rewrite is None:
+                raise ValueError(f"rewrite_mode={self.rewrite_mode!r} needs a rewriter")
+            outcome = await self.rewrite(query)
         embedding = await asyncio.to_thread(self.embed, query)
-        vec, ft = await asyncio.gather(
-            self.store.vector(embedding, self.k), self.store.fulltext(query, self.k)
-        )
-        rows = {r.content_hash: r for r in (*vec, *ft)}
+        searches: dict[str, tuple[str, Sequence[float]]] = {"": (query, embedding)}
+        if outcome.query is not None:
+            rewritten = await asyncio.to_thread(self.embed, outcome.query)
+            if self.rewrite_mode == "replace":
+                searches = {"": (outcome.query, rewritten)}
+                embedding = rewritten
+            else:
+                searches["_rw"] = (outcome.query, rewritten)
+        legs: dict[str, list[ClaimRow]] = {}
+        for suffix, (text, emb) in searches.items():
+            vec, ft = await asyncio.gather(
+                self.store.vector(emb, self.leg_k), self.store.fulltext(text, self.leg_k)
+            )
+            legs[f"vector{suffix}"], legs[f"fulltext{suffix}"] = vec, ft
+        rows = {r.content_hash: r for leg in legs.values() for r in leg}
         fused = rrf(
-            {"vector": [r.content_hash for r in vec], "fulltext": [r.content_hash for r in ft]},
-            self.rrf_k,
-        )[: self.k]
+            {name: [r.content_hash for r in leg] for name, leg in legs.items()}, self.rrf_k
+        )[: self.direct_max]
         direct = [_doc(rows[f.key], f.score, f.leg, "direct") for f in fused]
         seen = [f.key for f in fused]
         papers = sorted({rows[h].arxiv_id for h in seen})
@@ -112,7 +142,11 @@ class HybridGraphRetriever(BaseRetriever):
 
         ranked = [*direct, *(_doc(r, r.score, "graph", "concept") for r in concept)]
         pinned = [_doc(r, r.score, "graph", "stance") for r in stance]
-        return await self.gate(query, truncate(ranked, pinned, self.max_docs))
+        docs = truncate(ranked, pinned, self.max_docs)
+        for d in docs:
+            d.metadata["rewritten_query"] = outcome.query
+            d.metadata["rewrite_error"] = outcome.error
+        return await self.gate(query, docs)
 
     async def _stance(
         self, embedding: Sequence[float], hits: Sequence[ClaimRow], seen: Sequence[str]
@@ -146,8 +180,14 @@ def format_hits(docs: Sequence[Document]) -> str:
     return "\n".join(lines)
 
 
-def retriever_from_settings(settings: Settings, driver: AsyncDriver) -> HybridGraphRetriever:
-    """The production retriever: local embedder, topics.yaml, thresholds from config."""
+def retriever_from_settings(
+    settings: Settings, driver: AsyncDriver, runtime: LLMRuntime | None = None
+) -> HybridGraphRetriever:
+    """The production retriever: local embedder, topics.yaml, thresholds from config.
+
+    ``runtime`` is required when ``retrieval_rewrite`` is not ``off``: the REWRITE call goes
+    through it (and its recorder), with its own budget (ADR-0021).
+    """
     from papertrail.retrieval.embedder import local_embedder  # loads torch: seconds
 
     embedder = local_embedder(settings.embedding_model, settings.ingest_embed_cache_dir)
@@ -155,9 +195,20 @@ def retriever_from_settings(settings: Settings, driver: AsyncDriver) -> HybridGr
         store=RetrievalStore(driver, settings.neo4j_database, settings.retrieval_overfetch),
         embed=lambda q: embedder.embed([q])[0],
         topics=catalog.load_topics(settings.topics_path),
-        k=settings.retrieval_k,
+        leg_k=settings.retrieval_leg_k,
+        direct_max=settings.retrieval_direct_max,
         rrf_k=settings.rrf_k,
         concept_max=settings.retrieval_concept_max,
         stance_max=settings.retrieval_stance_max,
         max_docs=settings.retrieval_max_docs,
+        rewrite=_rewriter(settings, runtime),
+        rewrite_mode=settings.retrieval_rewrite,
     )
+
+
+def _rewriter(settings: Settings, runtime: LLMRuntime | None) -> Rewriter | None:
+    if settings.retrieval_rewrite == "off":
+        return None
+    if runtime is None:
+        raise ValueError("retrieval_rewrite is on: pass the LLM runtime to the retriever")
+    return make_rewriter(runtime, rewrite_budget(settings), settings.rewrite_max_chars)

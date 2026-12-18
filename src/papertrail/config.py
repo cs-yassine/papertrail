@@ -6,7 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from papertrail.domain.tasks import Task
@@ -141,7 +141,20 @@ class Settings(BaseSettings):
     concepts_check_min_ratio: float = 0.85
 
     # --- Retrieval ---
-    retrieval_k: int = 8
+    # Each leg (vector, fulltext) fetches leg_k hits; RRF fuses them and keeps direct_max
+    # (ADR-0020). Before v05.1 both were one setting, retrieval_k = 8.
+    retrieval_leg_k: int = 8
+    retrieval_direct_max: int = 8
+    # ADR-0021: one REWRITE call (MODEL_SMALL, no fallback) restates the question in paper
+    # vocabulary. off = v0.5; replace = search with the rewrite; add = fuse both.
+    # "add" selected by the pre-registered dev rule (make dev-retrieval REWRITE=1, ADR-0021).
+    retrieval_rewrite: Literal["off", "replace", "add"] = "add"
+    rewrite_max_chars: int = 300  # the rewrite is a search string, not prose
+    # One rewrite call plus its repair.
+    rewrite_max_input_tokens: int = 4_000
+    rewrite_max_output_tokens: int = 6_000
+    rewrite_max_llm_calls: int = 2
+    rewrite_max_cost_usd: float = 0.01
     retrieval_overfetch: int = 4
     rrf_k: int = 60
     expand_enabled: bool = True
@@ -240,6 +253,20 @@ class Settings(BaseSettings):
     gold_draft_max_output_tokens: int = 6_000
     gold_draft_max_llm_calls: int = 2
     gold_draft_max_cost_usd: float = 0.05
+    # Dev paraphrase drafts (tuning-only set, never gold; same call budget as gold drafts).
+    # 5 per topic = 15 seeds, so the owner can reject a third and keep about 10.
+    dev_draft_per_topic: int = 5
+    dev_draft_seed: int = 2
+    # make dev-retrieval (ADR-0020): the sweep grid, the tuning-only dev set and the conflict
+    # guard questions (the 3 non-gold topic questions of the 20b live smoke).
+    dev_paraphrase_path: Path = Path("evals/dev_paraphrase.jsonl")
+    dev_guard_path: Path = Path("evals/dev_conflict_guard.jsonl")
+    dev_sweep_leg_k: list[int] = Field(default_factory=lambda: [8, 12, 16])
+    dev_sweep_direct_max: list[int] = Field(default_factory=lambda: [8, 10, 12, 14])
+    dev_sweep_max_docs: list[int] = Field(default_factory=lambda: [12, 14, 16, 18])
+    # ADR-0021 adopt bar, pre-registered: rewriting must get gold into context for this many dev
+    # items (today 1/11), with the conflict guard and the wiring fixture intact.
+    dev_rewrite_min_found: int = 3
 
     # --- Answerers (P6) ---
     baseline_k: int = 8  # naive RAG: vector top-k, nothing else
@@ -273,6 +300,17 @@ class Settings(BaseSettings):
         if pinned:
             raise ValueError(f"pinned tasks cannot fall back: {sorted(t.value for t in pinned)}")
         return value
+
+    @model_validator(mode="after")
+    def _retrieval_cut_fits_the_legs(self) -> Settings:
+        legs = (self.retrieval_leg_k, self.retrieval_direct_max, self.retrieval_max_docs)
+        if min(legs) <= 0:
+            raise ValueError("retrieval leg_k, direct_max and max_docs must be > 0")
+        if self.retrieval_direct_max > 2 * self.retrieval_leg_k:
+            raise ValueError(
+                "retrieval_direct_max cannot exceed 2 x retrieval_leg_k (two legs to fuse)"
+            )
+        return self
 
 
 @lru_cache

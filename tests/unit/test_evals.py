@@ -13,6 +13,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
+from papertrail.config import Settings
 from papertrail.domain.evals import (
     ClaimMeta,
     GoldItem,
@@ -28,7 +29,13 @@ from papertrail.domain.evals import (
 from papertrail.domain.failures import CacheMissError
 from papertrail.evals.judge import judge_answer, judge_budget
 from papertrail.evals.report import table
-from papertrail.evals.run import evaluate, git_commit, load_dataset, results_document
+from papertrail.evals.run import (
+    evaluate,
+    git_commit,
+    load_dataset,
+    results_document,
+    retrieval_config,
+)
 from papertrail.llm.cache import CacheMode
 from tests.unit.llm.fakes import JUDGE, SMALL, FakeTransport, Reply, make_runtime
 
@@ -273,3 +280,42 @@ def test_results_document_records_the_commit_it_is_given(tmp_path: Path) -> None
         commit="abc123",
     )
     assert doc["git_commit"] == "abc123"
+
+
+def test_results_document_records_the_retrieval_config(tmp_path: Path) -> None:
+    # ADR-0020: a row's retrieval settings are provenance, read from the file, not memory.
+    dataset = tmp_path / "d.jsonl"
+    dataset.write_text("{}\n", encoding="utf-8")
+    s = Settings.model_construct(
+        retrieval_leg_k=8,
+        retrieval_direct_max=14,
+        rrf_k=60,
+        retrieval_concept_max=3,
+        retrieval_stance_max=3,
+        retrieval_max_docs=18,
+        retrieval_rewrite="add",
+        baseline_k=8,
+    )
+    v05 = retrieval_config("v05", s)
+    doc = results_document(
+        label="l",
+        system="v05",
+        slice_name="smoke",
+        dataset=dataset,
+        judge_model="j",
+        rows=[],
+        retrieval=v05,
+    )
+    assert doc["retrieval"] == {
+        "leg_k": 8,
+        "direct_max": 14,
+        "rrf_k": 60,
+        "concept_max": 3,
+        "stance_max": 3,
+        "max_docs": 18,
+        "rewrite": "add",
+        "rewrite_prompt_version": "rewrite-v1",
+    }
+    off = Settings.model_construct(**{**s.__dict__, "retrieval_rewrite": "off"})
+    assert retrieval_config("v05", off)["rewrite_prompt_version"] == "none"
+    assert retrieval_config("baseline", s) == {"vector_k": 8}  # the frozen baseline's only knob

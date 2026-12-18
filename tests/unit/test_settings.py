@@ -181,3 +181,21 @@ def test_claim_relations_are_off_by_default(
     settings = Settings(_env_file=_filled_example(tmp_path, dict(REQUIRED_DUMMIES)))
     assert settings.link_claim_relations is False
     assert Settings.model_fields["link_claim_relations"].default is False
+
+
+@pytest.mark.parametrize(
+    ("overrides", "message"),
+    [
+        ({"RETRIEVAL_LEG_K": "4", "RETRIEVAL_DIRECT_MAX": "9"}, "cannot exceed 2 x"),
+        ({"RETRIEVAL_DIRECT_MAX": "0"}, "must be > 0"),
+        ({"RETRIEVAL_LEG_K": "0"}, "must be > 0"),
+    ],
+)
+def test_retrieval_cut_must_fit_the_two_legs(
+    tmp_path: Path, overrides: dict[str, str], message: str
+) -> None:
+    # ADR-0020: the fused cut takes at most what the two legs fetched.
+    env_file = _filled_example(tmp_path, {**REQUIRED_DUMMIES, **overrides})
+    with pytest.raises(ValidationError) as exc_info:
+        Settings(_env_file=env_file)
+    assert any(message in e["msg"] for e in exc_info.value.errors())

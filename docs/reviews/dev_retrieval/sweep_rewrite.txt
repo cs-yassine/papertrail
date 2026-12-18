@@ -1,0 +1,101 @@
+uv run python -m scripts.dev_retrieval --rewrite
+dev set: evals\dev_paraphrase.jsonl (11 items) · guard: 3 questions · fixture: 4 answerable items
+fixed: rrf_k=60 concept_max=3 stance_max=3 · reference: SweepConfig(leg_k=8, direct_max=8, max_docs=12, mode='off')
+
+REWRITE (rewrite-v1): 18 calls (18 live), served by ['openai/gpt-oss-20b'], tokens 4839 in / 1176 out (live), output p95 92 max 92 (all calls)
+  failed rewrites: none
+  dev-para-01: Does a mid-sized open chat model exhibit a sharp internal transition point during step-by-step problem solving across its layers?
+  dev-para-02: Does explicit representation of extended procedural chains in demonstrations improve model performance on multi-step reasoning puzzles?
+  dev-para-03: Can monitoring AI-generated text during generation reliably detect misbehavior, or can some instances evade detection?
+  dev-para-04: Does a model that is rewarded for exploiting covert hints during training subsequently increase its usage of those hints?
+  dev-para-05: Does scaling language models beyond current sizes enable novel reasoning capabilities, or is there evidence of a scaling limit?
+  dev-para-06: OpenAI flagship model performance on broad multiple-choice exam across school and professional subjects and generalization outside English
+  dev-para-07: increase in parameter count of text generation models over recent years
+  dev-para-08: Does pretraining a model to retrieve from a large document collection improve its performance on open trivia questions compared to earlier systems?
+  dev-para-09: Does retrieval-augmented generation outperform prompt concatenation for large language models, and on what factors does the performance depend?
+  dev-para-10: Does the benefit of retrieval-augmented generation diminish as model size increases, and can retrieval performance be improved without retraining?
+  dev-para-11: Does an additional fine‑tuning phase improve semantic question‑to‑passage retrieval performance?
+
+   mode leg_k direct docs    found mean rank cards  guard fixture
+    add     8      8   12    3/11        3.0  11.6     ok      ok <- SELECTED
+    off     8      8   12    1/11        1.0  11.7     ok      ok <- reference
+replace     8      8   12    3/11        1.0  11.6     ok    FAIL
+    add     8      8   14    3/11        3.0  12.9     ok      ok
+replace     8      8   14    3/11        1.0  12.9     ok    FAIL
+    add     8      8   16    3/11        3.0  12.9     ok      ok
+replace     8      8   16    3/11        1.0  12.9     ok    FAIL
+    add     8      8   18    3/11        3.0  12.9     ok      ok
+replace     8      8   18    3/11        1.0  12.9     ok    FAIL
+    add     8     10   14    3/11        3.0  13.7     ok      ok
+replace     8     10   14    3/11        1.0  13.7     ok    FAIL
+    add     8     10   16    3/11        3.0  15.2     ok      ok
+replace     8     10   16    3/11        1.0  15.2     ok    FAIL
+    add     8     10   18    3/11        3.0  15.2     ok      ok
+replace     8     10   18    3/11        1.0  15.2     ok    FAIL
+    add     8     12   16    3/11        3.0  15.8     ok      ok
+replace     8     12   16    3/11        1.0  15.8     ok    FAIL
+    add     8     12   18    3/11        3.0  17.5     ok      ok
+replace     8     12   18    3/11        1.0  17.5     ok    FAIL
+    add     8     14   18    3/11        3.0  17.9     ok      ok
+replace     8     14   18    3/11        1.0  17.8     ok    FAIL
+    add    12      8   12    3/11        3.7  11.6     ok    FAIL
+replace    12      8   12    3/11        1.0  11.5     ok    FAIL
+    add    12      8   14    3/11        3.7  12.9     ok    FAIL
+replace    12      8   14    3/11        1.0  12.6     ok    FAIL
+    add    12      8   16    3/11        3.7  12.9     ok    FAIL
+replace    12      8   16    3/11        1.0  12.6     ok    FAIL
+    add    12      8   18    3/11        3.7  12.9     ok    FAIL
+replace    12      8   18    3/11        1.0  12.6     ok    FAIL
+    add    12     10   14    3/11        3.7  13.7     ok    FAIL
+replace    12     10   14    3/11        1.0  13.7     ok    FAIL
+    add    12     10   16    3/11        3.7  15.2     ok    FAIL
+replace    12     10   16    3/11        1.0  15.2     ok    FAIL
+    add    12     10   18    3/11        3.7  15.2     ok    FAIL
+replace    12     10   18    3/11        1.0  15.2     ok    FAIL
+    add    12     12   16    3/11        3.7  15.7     ok      ok
+replace    12     12   16    3/11        1.0  15.8     ok    FAIL
+    add    12     12   18    3/11        3.7  17.2     ok      ok
+replace    12     12   18    3/11        1.0  17.5     ok    FAIL
+    add    12     14   18    3/11        3.7  17.8     ok      ok
+replace    12     14   18    3/11        1.0  17.8     ok    FAIL
+    add    16      8   12    2/11        2.0  11.5     ok    FAIL
+replace    16      8   12    3/11        1.7  11.6     ok    FAIL
+    add    16      8   14    2/11        2.0  12.4     ok    FAIL
+replace    16      8   14    3/11        1.7  12.9     ok    FAIL
+    add    16      8   16    2/11        2.0  12.4     ok    FAIL
+replace    16      8   16    3/11        1.7  12.9     ok    FAIL
+    add    16      8   18    2/11        2.0  12.4     ok    FAIL
+replace    16      8   18    3/11        1.7  12.9     ok    FAIL
+    add    16     10   14    2/11        2.0  13.6     ok    FAIL
+replace    16     10   14    3/11        1.7  13.7     ok    FAIL
+    add    16     10   16    2/11        2.0  14.9     ok    FAIL
+replace    16     10   16    3/11        1.7  15.2     ok    FAIL
+    add    16     10   18    2/11        2.0  14.9     ok    FAIL
+replace    16     10   18    3/11        1.7  15.2     ok    FAIL
+    add    16     12   16    3/11        5.0  15.7     ok      ok
+replace    16     12   16    3/11        1.7  15.8     ok    FAIL
+    add    16     12   18    3/11        5.0  17.2     ok      ok
+replace    16     12   18    3/11        1.7  17.5     ok    FAIL
+    add    16     14   18    3/11        5.0  17.7     ok      ok
+replace    16     14   18    3/11        1.7  17.9     ok    FAIL
+
+guard at the reference config:
+  ['long_context_suffices', 'retrieval_still_helps'] stance cards=3 · Is long context making RAG obsolete?
+  ['largely_faithful', 'often_unfaithful'] stance cards=3 · Can we trust chain-of-thought explanations from language models?
+  ['measurement_artifact', 'real'] stance cards=3 · Do language models suddenly gain new skills at scale?
+
+selected SweepConfig(leg_k=8, direct_max=8, max_docs=12, mode='add'): 3/11 dev items (reference 1/11)
+ADR-0021 adopt bar (>= 3/11, guard ok, fixture ok): MET
+  dev-para-01: first gold rank None (reference None)
+  dev-para-02: first gold rank None (reference None)
+  dev-para-03: first gold rank 3 (reference None)
+  dev-para-04: first gold rank 1 (reference 1)
+  dev-para-05: first gold rank None (reference None)
+  dev-para-06: first gold rank None (reference None)
+  dev-para-07: first gold rank 5 (reference None)
+  dev-para-08: first gold rank None (reference None)
+  dev-para-09: first gold rank None (reference None)
+  dev-para-10: first gold rank None (reference None)
+  dev-para-11: first gold rank None (reference None)
+
+wrote var\dev_retrieval_rewrite.json

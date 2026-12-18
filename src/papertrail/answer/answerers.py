@@ -83,9 +83,14 @@ class _Synth:
         rendered: str,
         prompt: ChatPromptTemplate,
         version: str,
+        *,
+        start: int | None = None,
+        rewritten_query: str | None = None,
+        rewrite_error: str | None = None,
     ) -> AnswerResult:
+        """``start``: the recorder index this answer's calls begin at (before a rewrite)."""
         retrieved = tuple(c.content_hash for c in cards)
-        start = len(self.calls.calls)
+        start = len(self.calls.calls) if start is None else start
         draft: AnswerDraft | None = None
         error: str | None = None
         if not cards:
@@ -113,6 +118,8 @@ class _Synth:
             "list_cost_usd": sum(r.list_cost_usd for r in records),
             "priced": all(r.priced for r in records),
             "served_by": tuple(dict.fromkeys(r.served_by for r in records)),
+            "rewritten_query": rewritten_query,
+            "rewrite_error": rewrite_error,
         }
         if draft is None:
             answer = SystemAnswer(answer="", cited=(), refused=False, error=error, **common)
@@ -173,9 +180,21 @@ class V05Answerer:
         self._synth = _Synth(runtime, calls, budget)
 
     async def run(self, question: str) -> AnswerResult:
-        cards = cards_from_docs(await self._retriever.ainvoke(question))
+        start = len(self._synth.calls.calls)  # so a REWRITE call (ADR-0021) is counted too
+        docs = await self._retriever.ainvoke(question)
+        cards = cards_from_docs(docs)
         rendered = render_by_position(cards, self._topics)
-        return await self._synth.run(question, cards, rendered, V05_PROMPT, V05_PROMPT_VERSION)
+        meta = docs[0].metadata if docs else {}
+        return await self._synth.run(
+            question,
+            cards,
+            rendered,
+            V05_PROMPT,
+            V05_PROMPT_VERSION,
+            start=start,
+            rewritten_query=meta.get("rewritten_query"),
+            rewrite_error=meta.get("rewrite_error"),
+        )
 
     async def answer(self, question: str) -> SystemAnswer:
         return (await self.run(question)).answer

@@ -12,7 +12,7 @@ NEO4J_TEST_URI := bolt://localhost:7687
 
 .PHONY: dev check test test-int \
         ingest eval-smoke eval-full run-api run-ui demo audit-budgets snapshot-graph \
-        link project-linking apply-stances search eval-report workbench draft-gold \
+        link project-linking apply-stances search eval-report workbench draft-gold draft-dev-paraphrase dev-retrieval \
         audit-synthesis ui-check
 
 ## --- Implemented (Phase 0) ---
@@ -93,6 +93,14 @@ audit-synthesis:
 # Draft direct/multi_hop gold items on MODEL_SMALL for owner review (live, cached).
 draft-gold:
 	uv run python -m scripts.draft_gold $(if $(LIMIT),--limit $(LIMIT),)
+
+# Dev paraphrase drafts (tuning-only set, never gold): 20b, cached. DRY=1 prints seeds only.
+draft-dev-paraphrase:
+	uv run python -m scripts.draft_dev_paraphrase $(if $(DRY),--dry-run,)
+
+# Retrieval sweep on the dev paraphrase set (ADR-0020). 0 LLM calls; needs the local graph.
+dev-retrieval:
+	uv run python -m scripts.dev_retrieval $(if $(REWRITE),--rewrite,)
 
 # Export the local graph to var/snapshots/ (gitignored). Aura push is Phase 11.
 snapshot-graph:

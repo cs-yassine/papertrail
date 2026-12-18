@@ -85,6 +85,8 @@ class SystemAnswer(BaseModel):
     served_by: tuple[str, ...] = ()  # every generator model that answered a call
     confidence: Literal["grounded", "hedged", "refused"] | None = None
     error: str | None = None  # the system failed (budget, empty or unparseable reply)
+    rewritten_query: str | None = None  # the retrieval query, when the question was rewritten
+    rewrite_error: str | None = None  # the rewrite failed; retrieval used the question as is
 
 
 @dataclass(frozen=True)

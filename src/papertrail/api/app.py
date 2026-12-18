@@ -186,7 +186,7 @@ def _live(s: Settings, driver: AsyncDriver) -> DemoAnswerer:
         s.answer_max_cost_usd,
     )
     v05 = V05Answerer(
-        retriever_from_settings(s, driver),
+        retriever_from_settings(s, driver, runtime),
         catalog.load_topics(s.topics_path),
         runtime=runtime,
         calls=calls,

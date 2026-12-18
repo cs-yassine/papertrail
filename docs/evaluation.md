@@ -37,6 +37,16 @@ There are 40 items, one JSON object per line:
 conflict items, because writing them would mean proposing stances before the owner labels them
 blind. Its runs go to `var/evals/` and are never reported.
 
+`evals/dev_paraphrase.jsonl` is the **tuning-only dev set** for the paraphrase retrieval fix:
+11 paraphrase items (4 / 3 / 4 by topic), each with `"split": "dev"`.
+- **Provenance:** seed claims were picked in code (`make draft-dev-paraphrase`, prompt
+  `dev-para-draft-v1`, 20b). Excluded: every gold claim (including conflict sides) and every
+  paper holding a gold paraphrase claim. The drafts are in `docs/reviews/dev_paraphrase_drafts.md`.
+- **Authorship:** Claude Code wrote the questions and key points (`author: "claude"`), at the
+  owner's request. It wrote them without looking at where their claims rank in retrieval.
+- **Use:** retrieval parameters are tuned on this set only. The frozen gold set is never used
+  for tuning, and dev numbers are never reported as results.
+
 ## Retrieval
 
 - **hit@5**: the item has a gold claim (gold claims ∪ both sides) among the **first 5 claims

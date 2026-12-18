@@ -48,6 +48,7 @@ from papertrail.llm.callbacks import ListRecorder, LoggingRecorder, TeeRecorder
 from papertrail.llm.client import LLMRuntime
 from papertrail.llm.router import default_runtime
 from papertrail.retrieval.hybrid import retriever_from_settings
+from papertrail.retrieval.rewrite import REWRITE_PROMPT_VERSION
 
 MetaLookup = Callable[[Sequence[str]], Awaitable[Mapping[str, ClaimMeta]]]
 Judge = Callable[[GoldItem, str], Awaitable[JudgeOutcome]]
@@ -136,6 +137,7 @@ def results_document(
     rows: Sequence[tuple[ItemScore, SystemAnswer]],
     prompt_version: str = "none",
     commit: str | None = None,
+    retrieval: Mapping[str, int | str] | None = None,
 ) -> dict[str, Any]:
     scores = [s for s, _ in rows]
     return {
@@ -149,6 +151,7 @@ def results_document(
         "system_prompt_version": prompt_version,
         "generator_models": sorted({m for _, a in rows for m in a.served_by}),
         "git_commit": commit,
+        "retrieval": dict(retrieval) if retrieval is not None else None,
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "cost_note": "list-price equivalent; real spend on free tiers is $0",
         "summary": summarize_by_slice(scores),
@@ -160,6 +163,8 @@ def results_document(
                 "cited": list(a.cited),
                 "confidence": a.confidence,
                 "error": a.error,
+                "rewritten_query": a.rewritten_query,
+                "rewrite_error": a.rewrite_error,
             }
             for s, a in rows
         ],
@@ -174,13 +179,31 @@ def eval_runtime(base: LLMRuntime) -> tuple[LLMRuntime, ListRecorder]:
 SYSTEMS = ("stub", "baseline", "v05")
 
 
+def retrieval_config(system: str, s: Settings) -> dict[str, int | str]:
+    """The retrieval settings a row ran with: provenance, not memory (ADR-0020)."""
+    if system == "baseline":
+        return {"vector_k": s.baseline_k}
+    return {
+        "leg_k": s.retrieval_leg_k,
+        "direct_max": s.retrieval_direct_max,
+        "rrf_k": s.rrf_k,
+        "concept_max": s.retrieval_concept_max,
+        "stance_max": s.retrieval_stance_max,
+        "max_docs": s.retrieval_max_docs,
+        "rewrite": s.retrieval_rewrite,
+        "rewrite_prompt_version": REWRITE_PROMPT_VERSION
+        if s.retrieval_rewrite != "off"
+        else "none",
+    }
+
+
 def build_system(
     name: str, s: Settings, driver: AsyncDriver, runtime: LLMRuntime, calls: ListRecorder
 ) -> System:
     """The system under test. Answerers share the eval runtime, so ``served_by`` is checked."""
     if name not in SYSTEMS:
         raise SystemExit(f"unknown system {name!r}; choose from {', '.join(SYSTEMS)}")
-    retriever = retriever_from_settings(s, driver)
+    retriever = retriever_from_settings(s, driver, runtime)
     if name == "stub":
         return StubSystem(retriever)
     budget = answer_budget(
@@ -244,6 +267,7 @@ async def main(args: argparse.Namespace, s: Settings) -> Path:
         rows=rows,
         prompt_version=system.prompt_version,
         commit=commit,
+        retrieval=retrieval_config(system.name, s),
     )
     out = args.out or s.eval_results_dir / f"{args.label}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
