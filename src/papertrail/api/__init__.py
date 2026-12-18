@@ -1,1 +1,1 @@
-"""FastAPI application: the public /ask, /papers, /claims, /search and /health endpoints."""
+"""Demo HTTP API (Phase 9-lite): POST /ask, GET /papers/{arxiv_id}, GET /health."""
