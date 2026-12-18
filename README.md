@@ -15,6 +15,8 @@ answerer, an eval harness with a frozen 40-item gold set, and a demo UI. Not bui
 agent loop with self-critique, a dedicated relevance gate, streaming, deployment
 ([what's next](#whats-next)).
 
+![Demo: a question about RAG vs long context, answered with citation chips; clicking a chip highlights the cited claim in the evidence panel, grouped by position](docs/screenshots/demo.gif)
+
 | A contested question: both positions, side by side | An out-of-domain question: refused, not an error |
 |---|---|
 | ![Emergent abilities: answer with citation chips and evidence grouped by position](docs/screenshots/01-emergent-abilities.png) | ![Out-of-domain question answered with "not covered by this corpus"](docs/screenshots/04-out-of-domain.png) |
