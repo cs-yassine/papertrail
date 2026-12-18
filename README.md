@@ -60,6 +60,11 @@ answerer on the real graph.
 | LLM calls per query | 1 | 1 |
 | list-price-equivalent $ per query | 0.00033 | 0.00051 |
 
+Latencies were measured during a batch run under the free-tier 8K tokens-per-minute limit
+and include rate-limit waiting: in the slowest v0.5 items the model call itself took under
+1.2 s and almost all of the rest was waiting for the limiter. The single questions in the
+screenshots took 0.9–3.4 s each.
+
 **Reading it honestly.** The baseline is vector top-8 into one LLM call; v0.5 changes only
 retrieval and the prompt, with the same single call. The clear gain is on contested
 questions: v0.5 cites both sides in 7 of 8 conflict items (baseline: 0), and conflict-slice
@@ -68,8 +73,7 @@ The cost of that: **paraphrased questions regress** — correctness 0.583 → 0.
 v0.5 refused 4 of 6, and in each of those retrieval found none of the gold claims. It
 refuses rather than guessing, so false answers stay at 0, but the false-refusal rate doubles.
 Pulling in both positions also raises conflict false alarms (1 → 3 of 32 items) and lowers
-citation precision. The p95 latency is dominated by free-tier rate-limit waits during the
-run (p50 is 1.0 s). Per-slice numbers are in the result files; metric definitions are fixed
+citation precision. Per-slice numbers are in the result files; metric definitions are fixed
 in [`docs/evaluation.md`](docs/evaluation.md). Real spend is $0: the cost row is the
 list-price equivalent of the tokens used, not a bill.
 
