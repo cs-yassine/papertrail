@@ -22,6 +22,7 @@ from neo4j import AsyncDriver, AsyncGraphDatabase
 from papertrail.domain.topics import TopicDef
 from papertrail.ingestion.schema import ensure_schema
 from papertrail.retrieval.hybrid import HybridGraphRetriever, format_hits
+from papertrail.retrieval.rewrite import RewriteOutcome
 from papertrail.retrieval.store import RetrievalStore
 
 DIM = 384
@@ -104,7 +105,8 @@ def _retriever(
         store=RetrievalStore(driver, DB, overfetch=4),
         embed=lambda q: QUERY,
         topics={TOPIC.id: TOPIC},
-        k=2,
+        leg_k=2,
+        direct_max=2,
         rrf_k=60,
         concept_max=concept_max,
         stance_max=2,
@@ -245,3 +247,19 @@ async def test_v05_answerer_on_the_graph_scores_conflict_from_stances(
     [(_, messages)] = transport.calls
     human = str(messages[-1].content)
     assert "position 'yes'" in human and "position 'no'" in human
+
+
+async def test_add_mode_fuses_the_rewrite_legs_on_the_real_indexes(driver: AsyncDriver) -> None:
+    # ADR-0021, with a fake rewriter (no LLM): the original query matches nothing in fulltext,
+    # the rewrite does, and add mode still returns the opposite-stance pins.
+    async def rewrite(q: str) -> RewriteOutcome:
+        return RewriteOutcome("zorblaxian widgets")
+
+    retriever = _retriever(driver, max_docs=6).model_copy(
+        update={"rewrite": rewrite, "rewrite_mode": "add"}
+    )
+    docs = await retriever.ainvoke("qqqnomatch")
+    hashes = [d.metadata["content_hash"] for d in docs]
+    assert "test-a1" in hashes
+    assert {d.metadata["arxiv_id"] for d in docs if d.metadata["via"] == "stance"} == {B}
+    assert {d.metadata["rewritten_query"] for d in docs} == {"zorblaxian widgets"}

@@ -12,6 +12,8 @@ rejects each one, and only kept items enter ``evals/dataset.jsonl`` as ``llm_dra
     like "large language models", links nothing).
 - **One GOLD_DRAFT call per seed** on MODEL_SMALL, no fallback. Claim text appears only in the
   human message (untrusted data). The model may decline a seed (``usable=false``).
+- ``paraphrase_dev`` (``papertrail.evals.dev_draft``) reuses the same call with its own
+  prompt. Those drafts seed the tuning-only dev set, never a gold item.
 - A quota stop ends the run cleanly with the drafts so far; a parse, empty-reply or budget
   failure marks that one draft ``failed`` and goes on. Every reply is cached, so a re-run
   after a quota stop pays only for the drafts it did not get.
@@ -45,7 +47,7 @@ from papertrail.llm.structured import call_structured
 GOLD_DRAFT_PROMPT_VERSION = "gold-draft-v1"
 DIRECT_KINDS = frozenset({"finding", "limitation", "definition"})
 MULTI_HOP_KIND = "finding"
-DraftSlice = Literal["direct", "multi_hop"]
+DraftSlice = Literal["direct", "multi_hop", "paraphrase_dev"]
 DRAFT_FAILURES = (StructuredParseError, EmptyCompletionError, BudgetExceeded)
 
 SEED_QUERY = """
@@ -258,7 +260,13 @@ class DraftRun:
 
 
 async def draft_one(
-    seed: Seed, runtime: LLMRuntime, calls: ListRecorder, budget: Budget
+    seed: Seed,
+    runtime: LLMRuntime,
+    calls: ListRecorder,
+    budget: Budget,
+    *,
+    prompt: ChatPromptTemplate = GOLD_DRAFT_PROMPT,
+    prompt_version: str = GOLD_DRAFT_PROMPT_VERSION,
 ) -> DraftRow:
     start = len(calls.calls)
     base: dict[str, Any] = {
@@ -267,15 +275,16 @@ async def draft_one(
         "topic": seed.topic,
         "gold_claims": [c.content_hash for c in seed.claims],
         "seeds": [_seed_view(c) for c in seed.claims],
+        "prompt_version": prompt_version,
     }
     try:
         with budget_scope(budget):
             out = await call_structured(
                 Task.GOLD_DRAFT,
-                GOLD_DRAFT_PROMPT,
+                prompt,
                 {"slice": seed.slice, "claims": render_claims(seed)},
                 DraftQuestion,
-                prompt_version=GOLD_DRAFT_PROMPT_VERSION,
+                prompt_version=prompt_version,
                 runtime=runtime,
             )
     except DRAFT_FAILURES as exc:
@@ -294,13 +303,22 @@ async def draft_one(
 
 
 async def draft_all(
-    seeds: Sequence[Seed], runtime: LLMRuntime, calls: ListRecorder, budget: Budget
+    seeds: Sequence[Seed],
+    runtime: LLMRuntime,
+    calls: ListRecorder,
+    budget: Budget,
+    *,
+    prompt: ChatPromptTemplate = GOLD_DRAFT_PROMPT,
+    prompt_version: str = GOLD_DRAFT_PROMPT_VERSION,
 ) -> DraftRun:
     """One call per seed, in order. Stops cleanly on quota; the rows so far are kept."""
     rows: list[DraftRow] = []
     for i, seed in enumerate(seeds):
         try:
-            rows.append(await draft_one(seed, runtime, calls, budget))
+            row = await draft_one(
+                seed, runtime, calls, budget, prompt=prompt, prompt_version=prompt_version
+            )
+            rows.append(row)
         except QuotaExhaustedError as exc:
             return DraftRun(rows, exc, not_reached=len(seeds) - i)
     return DraftRun(rows, None, not_reached=0)

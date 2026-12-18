@@ -28,11 +28,14 @@ class FakeStore(RetrievalStore):
     def __init__(self, vec: list[ClaimRow], ft: list[ClaimRow], other: list[ClaimRow]) -> None:
         self.vec, self.ft, self.other = vec, ft, other
         self.stance_calls: list[tuple[str, str]] = []
+        self.leg_ks: list[int] = []
 
     async def vector(self, embedding: Sequence[float], k: int) -> list[ClaimRow]:
+        self.leg_ks.append(k)
         return self.vec[:k]
 
     async def fulltext(self, query: str, k: int) -> list[ClaimRow]:
+        self.leg_ks.append(k)
         return self.ft[:k]
 
     async def concept_neighbours(
@@ -47,12 +50,15 @@ class FakeStore(RetrievalStore):
         return [r for r in self.other if r.content_hash not in exclude][:k]
 
 
-def _retriever(store: RetrievalStore, max_docs: int) -> HybridGraphRetriever:
+def _retriever(
+    store: RetrievalStore, max_docs: int, leg_k: int = 4, direct_max: int = 4
+) -> HybridGraphRetriever:
     return HybridGraphRetriever(
         store=store,
         embed=lambda q: [0.0],
         topics={"t": TOPIC},
-        k=4,
+        leg_k=leg_k,
+        direct_max=direct_max,
         rrf_k=60,
         concept_max=2,
         stance_max=2,
@@ -92,6 +98,30 @@ async def test_opposite_stance_claims_are_pinned_through_the_budget() -> None:
         ("y", "stance"),
     ]
     assert {"claim_id", "paper_title", "year", "leg", "topic", "stance"} <= set(docs[0].metadata)
+
+
+async def test_each_leg_fetches_leg_k_and_the_fused_cut_is_direct_max() -> None:
+    # ADR-0020: two disjoint 8-lists interleave, so cutting the fused list at 8 kept a leg's
+    # 7th hit out (the paraphrase misses: leg rank 7 -> fused rank 13-14). Cutting at 14 keeps it.
+    vec = [_row(f"v{i}", "p1", None) for i in range(8)]
+    ft = [_row(f"f{i}", "p2", None) for i in range(8)]
+    store = FakeStore(vec, ft, [])
+    narrow = await _retriever(store, max_docs=20, leg_k=8, direct_max=8).ainvoke("q")
+    assert store.leg_ks == [8, 8]
+    wide = await _retriever(store, max_docs=20, leg_k=8, direct_max=14).ainvoke("q")
+    narrow_ids = [d.metadata["content_hash"] for d in narrow]
+    wide_ids = [d.metadata["content_hash"] for d in wide]
+    assert len(narrow_ids) == 8 and "f6" not in narrow_ids
+    assert len(wide_ids) == 14 and {"f6", "v6"} <= set(wide_ids)
+    assert wide_ids[:8] == narrow_ids  # widening appends; it never reorders the top
+
+
+async def test_a_wider_cut_still_never_drops_a_pinned_stance_claim() -> None:
+    direct = [_row(f"d{i}", "p1") for i in range(8)]
+    store = FakeStore(direct, [], [_row("x", "p2", "no"), _row("y", "p2", "no")])
+    docs = await _retriever(store, max_docs=5, leg_k=8, direct_max=8).ainvoke("q")
+    vias = [d.metadata["via"] for d in docs]
+    assert vias == ["direct", "direct", "direct", "stance", "stance"]
 
 
 async def test_neutral_or_unlabelled_hits_trigger_no_stance_expansion() -> None:

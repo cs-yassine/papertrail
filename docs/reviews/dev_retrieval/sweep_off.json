@@ -1,0 +1,2087 @@
+{
+  "reference": {
+    "leg_k": 8,
+    "direct_max": 8,
+    "max_docs": 12,
+    "mode": "off"
+  },
+  "selected": {
+    "leg_k": 8,
+    "direct_max": 8,
+    "max_docs": 12,
+    "mode": "off"
+  },
+  "rewrites": {},
+  "rows": [
+    {
+      "leg_k": 8,
+      "direct_max": 8,
+      "max_docs": 12,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 11.727272727272727,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 12
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 12
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 12
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 12
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 12
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 12
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 12
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 12
+        }
+      ]
+    },
+    {
+      "leg_k": 8,
+      "direct_max": 8,
+      "max_docs": 14,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 13.181818181818182,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 14
+        }
+      ]
+    },
+    {
+      "leg_k": 8,
+      "direct_max": 8,
+      "max_docs": 16,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 13.181818181818182,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 14
+        }
+      ]
+    },
+    {
+      "leg_k": 8,
+      "direct_max": 8,
+      "max_docs": 18,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 13.181818181818182,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 14
+        }
+      ]
+    },
+    {
+      "leg_k": 8,
+      "direct_max": 10,
+      "max_docs": 14,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 13.818181818181818,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 13
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 13
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 14
+        }
+      ]
+    },
+    {
+      "leg_k": 8,
+      "direct_max": 10,
+      "max_docs": 16,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 15.454545454545455,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 13
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 13
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 16
+        }
+      ]
+    },
+    {
+      "leg_k": 8,
+      "direct_max": 10,
+      "max_docs": 18,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 15.454545454545455,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 13
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 13
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 16
+        }
+      ]
+    },
+    {
+      "leg_k": 8,
+      "direct_max": 12,
+      "max_docs": 16,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 15.909090909090908,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 15
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 16
+        }
+      ]
+    },
+    {
+      "leg_k": 8,
+      "direct_max": 12,
+      "max_docs": 18,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 17.727272727272727,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 15
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 18
+        }
+      ]
+    },
+    {
+      "leg_k": 8,
+      "direct_max": 14,
+      "max_docs": 18,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 18.0,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 18
+        }
+      ]
+    },
+    {
+      "leg_k": 12,
+      "direct_max": 8,
+      "max_docs": 12,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 11.727272727272727,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 12
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 12
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 12
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 12
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 12
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 12
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 12
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 12
+        }
+      ]
+    },
+    {
+      "leg_k": 12,
+      "direct_max": 8,
+      "max_docs": 14,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 13.181818181818182,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 14
+        }
+      ]
+    },
+    {
+      "leg_k": 12,
+      "direct_max": 8,
+      "max_docs": 16,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 13.181818181818182,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 14
+        }
+      ]
+    },
+    {
+      "leg_k": 12,
+      "direct_max": 8,
+      "max_docs": 18,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 13.181818181818182,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 14
+        }
+      ]
+    },
+    {
+      "leg_k": 12,
+      "direct_max": 10,
+      "max_docs": 14,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 13.818181818181818,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 13
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 13
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 14
+        }
+      ]
+    },
+    {
+      "leg_k": 12,
+      "direct_max": 10,
+      "max_docs": 16,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 15.454545454545455,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 13
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 13
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 16
+        }
+      ]
+    },
+    {
+      "leg_k": 12,
+      "direct_max": 10,
+      "max_docs": 18,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 15.454545454545455,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 13
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 13
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 16
+        }
+      ]
+    },
+    {
+      "leg_k": 12,
+      "direct_max": 12,
+      "max_docs": 16,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 15.909090909090908,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 15
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 16
+        }
+      ]
+    },
+    {
+      "leg_k": 12,
+      "direct_max": 12,
+      "max_docs": 18,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 17.727272727272727,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 15
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 18
+        }
+      ]
+    },
+    {
+      "leg_k": 12,
+      "direct_max": 14,
+      "max_docs": 18,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 18.0,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 18
+        }
+      ]
+    },
+    {
+      "leg_k": 16,
+      "direct_max": 8,
+      "max_docs": 12,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 11.727272727272727,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 12
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 12
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 12
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 12
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 12
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 12
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 12
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 12
+        }
+      ]
+    },
+    {
+      "leg_k": 16,
+      "direct_max": 8,
+      "max_docs": 14,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 13.181818181818182,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 14
+        }
+      ]
+    },
+    {
+      "leg_k": 16,
+      "direct_max": 8,
+      "max_docs": 16,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 13.181818181818182,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 14
+        }
+      ]
+    },
+    {
+      "leg_k": 16,
+      "direct_max": 8,
+      "max_docs": 18,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 13.181818181818182,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 11
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 14
+        }
+      ]
+    },
+    {
+      "leg_k": 16,
+      "direct_max": 10,
+      "max_docs": 14,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 13.818181818181818,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 13
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 13
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 14
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 14
+        }
+      ]
+    },
+    {
+      "leg_k": 16,
+      "direct_max": 10,
+      "max_docs": 16,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 15.454545454545455,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 13
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 13
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 16
+        }
+      ]
+    },
+    {
+      "leg_k": 16,
+      "direct_max": 10,
+      "max_docs": 18,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 15.454545454545455,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 13
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 13
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 16
+        }
+      ]
+    },
+    {
+      "leg_k": 16,
+      "direct_max": 12,
+      "max_docs": 16,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 15.909090909090908,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 15
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 16
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 16
+        }
+      ]
+    },
+    {
+      "leg_k": 16,
+      "direct_max": 12,
+      "max_docs": 18,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 17.727272727272727,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 15
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 18
+        }
+      ]
+    },
+    {
+      "leg_k": 16,
+      "direct_max": 14,
+      "max_docs": 18,
+      "mode": "off",
+      "found": 1,
+      "n": 11,
+      "mean_rank": 1.0,
+      "mean_cards": 18.0,
+      "guard_ok": true,
+      "fixture_ok": true,
+      "items": [
+        {
+          "item_id": "dev-para-01",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-02",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-03",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-04",
+          "first_gold_rank": 1,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-05",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-06",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-07",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-08",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-09",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-10",
+          "first_gold_rank": null,
+          "n_cards": 18
+        },
+        {
+          "item_id": "dev-para-11",
+          "first_gold_rank": null,
+          "n_cards": 18
+        }
+      ]
+    }
+  ]
+}
