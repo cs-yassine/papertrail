@@ -1,6 +1,7 @@
 # Pre-registration: eval row agent-v1 (bounded agent, ADR-0006, 0022, 0023)
 
-**DRAFT: the bar below is a proposal. The owner sets it before the run, never after.**
+Written **before** the run. The owner accepted the bar on 2026-12-23. It does not change after
+the run.
 
 ## What runs
 - Command: `make eval-full SYSTEM=agent LABEL=agent-v1`, from main, with a new, empty
@@ -10,14 +11,20 @@
   revision, degraded answers, stance tags on the cards.
 - What is unchanged: retrieval settings, `rewrite-v1`, the writer's model and rules, the judge.
 - Deadline 600 s per question (30 s when serving).
+- **Two daily windows are expected**: ~136 requests on 20b against 100 per day (`docs/costs.md`).
+  The second window resumes the same run: same commit, same settings, finished items kept. It
+  uses another new, empty `LLM_CACHE_PATH`, so the item the quota interrupted is answered again
+  in full and its latency and cost are real.
 
-## Proposed bar (in counts; every line equals v05.1, so "no worse on anything")
+## Success bar (in counts; every line equals v05.1, so "no worse on anything")
 | metric | bar | v05.1 | v05 | baseline |
 |---|---|---|---|---|
 | false answers | = 0 | 0 | 0 | 0 |
 | false refusals | ≤ 3 / 34 answerable | 3 / 34 | 6 / 34 | 3 / 34 |
 | conflict surfaced | ≥ 6 / 8 | 6 / 8 | 7 / 8 | 0 / 8 |
 | overall correctness | ≥ 0.7375 | 0.7375 | 0.675 | 0.625 |
+
+All four must hold.
 
 ## Expected, stated up front
 - The gate can only remove cards, so false refusals are the main risk.

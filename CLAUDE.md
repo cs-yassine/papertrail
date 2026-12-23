@@ -101,7 +101,7 @@ never change them afterwards:
 
 ---
 
-## Free-tier operating reality (verified 2026-09-24 in the live consoles — re-verify before any large job)
+## Free-tier operating reality (Groq limits re-read 2026-12-23 in the console — re-verify before any large job)
 
 Provider limits change frequently and the public numbers conflict. **Always read the live limits
 page in the console before sizing a job**, and record what you saw in `docs/costs.md` with a date.
@@ -115,8 +115,11 @@ The full readings live there; this is the operating summary.
   GitHub Models, Cloudflare Workers AI) is in `docs/costs.md`.
 - **Groq free, three usable models, each with its own bucket**: `openai/gpt-oss-120b` (MODEL_LARGE),
   `openai/gpt-oss-20b` (MODEL_SMALL), `qwen/qwen3.8-27b` (MODEL_JUDGE + MODEL_FALLBACK). Each is
-  ~30 RPM / 1K RPD / **8K TPM** / 200K TPD, **per model, not pooled** — routing tasks across all
+  **10 RPM / 100 RPD** / 8K TPM / 200K TPD, **per model, not pooled** — routing tasks across all
   three buys real throughput: **~600K tokens/day total**, not 200K.
+- **100 requests per day binds first for short calls** (it was 1K until some time after 2026-12-11).
+  Size every job in requests per model as well as tokens: at 100 requests, a job of ~900-token calls
+  uses under half of a day's tokens.
 - **8K TPM binds before TPD does.** 200K ÷ 8K ≈ 25 minutes of full-rate use exhausts a day's bucket.
   Ingestion is bursty by design: expect roughly half an hour of throughput per bucket per day, then a
   clean stop until reset. `max_concurrency=4` (spec §5.3) buys nothing here — at ~3–5K tokens per
@@ -189,7 +192,8 @@ an eval delta. Single provider (Groq); see "Free-tier operating reality" for why
 | `EXTRACTION` | MODEL_LARGE (`gpt-oss-120b`), **pinned, no fallback** — waits out quota instead, so the
   corpus is extracted by one model with consistent claim granularity. `extracted_by` recorded on
   every claim regardless |
-| `SYNTHESIZE`, `CRITIQUE` | MODEL_LARGE |
+| `SYNTHESIZE` (and the agent's revision) | MODEL_LARGE |
+| `CRITIQUE` | MODEL_SMALL for `agent-v1` (`CRITIQUE_MODEL_ROLE`, ADR-0023) |
 | `EVAL_JUDGE` | MODEL_JUDGE (`qwen/qwen3.8-27b`), **pinned, temp 0, never used for generation** |
 
 `RunnableWithFallbacks` now spans **models on the same provider** (`gpt-oss-20b` ⇄

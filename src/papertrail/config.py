@@ -221,10 +221,10 @@ class Settings(BaseSettings):
     llm_list_prices_per_mtok: dict[str, tuple[float, float]] = Field(default_factory=dict)
 
     # --- Rate limits, per model (each model is its own bucket) ---
-    # Groq console, Settings -> Limits, read 2026-12-03; identical for all three
+    # Groq console, Settings -> Limits, read 2026-12-23; identical for all three
     # routed models (docs/costs.md). Response headers override these at runtime.
-    ratelimit_rpm: int = 30
-    ratelimit_rpd: int = 1_000
+    ratelimit_rpm: int = 10
+    ratelimit_rpd: int = 100
     ratelimit_tpm: int = 8_000
     ratelimit_tpd: int = 200_000
     # A 429 whose retry-after is at most this is waited out inline; anything
