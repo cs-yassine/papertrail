@@ -1,6 +1,6 @@
 # ADR-0021: Rewrite the question into paper vocabulary before retrieval (one 20b call)
 
-**Status:** accepted (dev bar met, 2026-12-18; the v05.1 row is still to run)
+**Status:** accepted (dev bar met 2026-12-18; pre-registered gold bar met 2026-12-23)
 **Date:** 2026-12-18
 **Phase:** P4 follow-up (row v05.1)
 
@@ -38,6 +38,11 @@ dev set only.
   p95 is 92 tokens, so the 2,000 `max_tokens` default has ample headroom (ADR-0010).
 - **Caveat:** +2 items on 11 Claude-written dev items is a small, noisy margin. The gold row is
   the real test.
+
+## Gold row (`evals/results/v05.1-retrieval.json`, 2026-12-23, commit `0c132f2`)
+All four conditions of `docs/preregistration/v05.1.md` hold: false refusals 3/34, false answers
+0, conflict surfaced 6/8 (exactly the bar), correctness 0.7375. Paraphrase hit@5 is unchanged
+(0.167). Latency and cost are not usable: 32 of 40 items replayed from cache after a quota stop.
 
 ## Consequences
 - Two LLM calls per v05 query instead of one, plus the rewrite's latency, on the 20b bucket.
