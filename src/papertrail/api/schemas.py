@@ -8,6 +8,8 @@ from pydantic import BaseModel, Field
 
 from papertrail.domain.answer import Confidence
 
+AnswererKind = Literal["fake", "v05", "agent"]
+
 
 class AskRequest(BaseModel):
     question: str  # length is checked against config in the handler
@@ -36,7 +38,7 @@ class AskResponse(BaseModel):
     cost_list_price_usd: float | None  # None when a serving model has no list price
     latency_ms: int
     llm_calls: int
-    answerer: Literal["fake", "v05"]
+    answerer: AnswererKind
 
 
 class PaperClaim(BaseModel):
@@ -67,5 +69,5 @@ class ErrorBody(BaseModel):
 
 class Health(BaseModel):
     status: Literal["ok"] = "ok"
-    answerer: Literal["fake", "v05"]
+    answerer: AnswererKind
     fixture_answers: bool = Field(description="true when answers are hand-written fixtures")

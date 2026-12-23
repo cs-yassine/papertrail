@@ -26,15 +26,17 @@ from papertrail.domain.evals import (
     summarize,
     validate_dataset,
 )
-from papertrail.domain.failures import CacheMissError
+from papertrail.domain.failures import CacheMissError, QuotaExhaustedError
 from papertrail.evals.judge import judge_answer, judge_budget
 from papertrail.evals.report import table
 from papertrail.evals.run import (
+    Progress,
     evaluate,
     git_commit,
     load_dataset,
     results_document,
     retrieval_config,
+    run_key,
 )
 from papertrail.llm.cache import CacheMode
 from tests.unit.llm.fakes import JUDGE, SMALL, FakeTransport, Reply, make_runtime
@@ -319,3 +321,59 @@ def test_results_document_records_the_retrieval_config(tmp_path: Path) -> None:
     off = Settings.model_construct(**{**s.__dict__, "retrieval_rewrite": "off"})
     assert retrieval_config("v05", off)["rewrite_prompt_version"] == "none"
     assert retrieval_config("baseline", s) == {"vector_k": 8}  # the frozen baseline's only knob
+
+
+async def test_a_resumed_run_keeps_finished_items_and_answers_only_the_rest(
+    tmp_path: Path,
+) -> None:
+    class Quota(_Sys):
+        asked: list[str]
+
+        def __init__(self, stop_at: int) -> None:
+            super().__init__(_ans())
+            self.asked, self.stop_at = [], stop_at
+
+        async def answer(self, question: str) -> SystemAnswer:
+            if len(self.asked) == self.stop_at:
+                raise QuotaExhaustedError("m", "RPD")
+            self.asked.append(question)
+            return self._answer
+
+    async def judge(item: GoldItem, ans: str) -> JudgeOutcome:
+        return JudgeOutcome(1.0)
+
+    async def meta(hashes: Any) -> dict[str, ClaimMeta]:
+        return {}
+
+    async def run(system: Quota) -> Any:
+        items = [_item(id=f"i{n}", question=f"q{n}") for n in range(3)]
+        return await evaluate(
+            items,
+            system,
+            judge=judge,
+            judge_model=JUDGE,
+            meta_lookup=meta,
+            positions=POS,
+            progress=Progress(tmp_path / "row.partial.jsonl", "key"),
+        )
+
+    with pytest.raises(QuotaExhaustedError):
+        await run(Quota(stop_at=2))
+    first = Progress(tmp_path / "row.partial.jsonl", "key").done
+    second = Quota(stop_at=9)
+    rows = await run(second)
+    assert second.asked == ["q2"]
+    assert [s.item_id for s, _ in rows] == ["i0", "i1", "i2"]
+    assert rows[0] == first["i0"]  # the latency measured the first time, not a replay's
+    with pytest.raises(SystemExit, match="other code, data or settings"):
+        Progress(tmp_path / "row.partial.jsonl", "another key")
+
+
+def test_the_run_key_changes_with_data_commit_and_settings(tmp_path: Path) -> None:
+    data = tmp_path / "d.jsonl"
+    data.write_text("a", encoding="utf-8")
+    base = run_key(data, "c1", {"x": 1})
+    assert base == run_key(data, "c1", {"x": 1})
+    assert len({base, run_key(data, "c2", {"x": 1}), run_key(data, "c1", {"x": 2})}) == 3
+    data.write_text("b", encoding="utf-8")
+    assert run_key(data, "c1", {"x": 1}) != base

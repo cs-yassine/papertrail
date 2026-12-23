@@ -145,7 +145,9 @@ class RateLimiter:
         ):
             wait = hint.requests_reset_at - now
             if wait > self._max_inline_wait_s:
-                self._exhausted(key, "server reports no requests left", hint.requests_reset_at)
+                # The server's own limit, so a stop our ledger cannot explain (2026-12-18) can be.
+                reason = f"server reports no requests left (its limit: {self.limits_for(key).rpd})"
+                self._exhausted(key, reason, hint.requests_reset_at)
             return wait
         if (
             hint.remaining_tokens is not None

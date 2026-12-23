@@ -70,3 +70,14 @@ def test_import_lint_detects_violation(tmp_path: Path) -> None:
     assert len(violations) == 1
     assert violations[0].module == "neo4j"
     assert violations[0].file == fixture
+
+
+def test_only_the_agent_package_imports_langgraph() -> None:
+    offenders = [
+        (file, module)
+        for file in iter_py_files(SRC)
+        if SRC / "agent" not in file.parents
+        for module in imports_of(file)
+        if module == "langgraph" or module.startswith("langgraph.")
+    ]
+    assert offenders == []

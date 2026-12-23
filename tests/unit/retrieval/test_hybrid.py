@@ -154,3 +154,16 @@ def test_retrieval_never_names_a_relation_edge() -> None:
         for rel in ("SUPPORTS", "CONTRADICTS", "DISPUTES", "ADJUDICATED"):
             assert rel not in cypher, (name, rel)
         assert "relations" not in code.split('"""', 2)[2], name  # never imports relations.py
+
+
+async def test_expand_returns_only_unseen_claims_and_overfetches_past_seen_ones() -> None:
+    class Neighbours(FakeStore):
+        async def concept_neighbours(
+            self, hashes: Sequence[str], papers: Sequence[str], k: int
+        ) -> list[ClaimRow]:
+            assert (list(hashes), list(papers)) == (["a"], ["p-a"])
+            return [_row(h, f"p-{h}") for h in ("s1", "s2", "n1", "n2", "n3")][:k]
+
+    docs = await _retriever(Neighbours([], [], []), 12).expand(["a"], ["p-a"], {"s1", "s2"}, 2)
+    assert [d.metadata["content_hash"] for d in docs] == ["n1", "n2"]
+    assert {d.metadata["via"] for d in docs} == {"concept"}

@@ -179,6 +179,14 @@ def _live(s: Settings, driver: AsyncDriver) -> DemoAnswerer:
     runtime = dataclasses.replace(
         default_runtime(), recorder=TeeRecorder((LoggingRecorder(), calls))
     )
+    retriever = retriever_from_settings(s, driver, runtime)
+    topics = catalog.load_topics(s.topics_path)
+    if s.demo_answerer == "agent":
+        from papertrail.agent.answerer import build_agent
+        from papertrail.agent.nodes.deps import AgentDeps
+
+        agent = build_agent(s, AgentDeps(runtime, retriever, topics), calls, strict=False)
+        return LiveDemoAnswerer(agent, calls, kind="agent")
     budget = answer_budget(
         s.answer_max_input_tokens,
         s.answer_max_output_tokens,
@@ -186,8 +194,8 @@ def _live(s: Settings, driver: AsyncDriver) -> DemoAnswerer:
         s.answer_max_cost_usd,
     )
     v05 = V05Answerer(
-        retriever_from_settings(s, driver, runtime),
-        catalog.load_topics(s.topics_path),
+        retriever,
+        topics,
         runtime=runtime,
         calls=calls,
         budget=budget,

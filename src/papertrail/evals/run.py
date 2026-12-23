@@ -6,7 +6,11 @@
   every generator model seen, and per-item scores, so every reported number has a source.
 - A judge failure excludes that item and is counted. If the judge model ever served a
   generator call for the item, the item is excluded as ``judge_is_generator``.
-- A quota stop aborts the run and writes nothing: a partial run is not a result.
+- A quota stop aborts the run and writes no results file: a partial run is not a result. A full
+  run keeps each finished item in ``var/evals/<label>.partial.jsonl``, so re-running the same
+  command resumes with the latencies and costs really measured, instead of replaying the
+  response cache (which made the v05.1 row's latency and cost unusable). Any change to the code,
+  the dataset or the settings makes that file stale, and the run refuses it.
 """
 
 from __future__ import annotations
@@ -28,6 +32,8 @@ from typing import Any
 from neo4j import READ_ACCESS, AsyncDriver, AsyncGraphDatabase
 
 from papertrail import catalog
+from papertrail.agent.answerer import agent_config, build_agent
+from papertrail.agent.nodes.deps import AgentDeps
 from papertrail.answer.answerers import BaselineAnswerer, V05Answerer, answer_budget
 from papertrail.config import Settings, get_settings
 from papertrail.domain.budget import Budget
@@ -72,6 +78,33 @@ async def graph_meta(
         return {r["h"]: ClaimMeta(r["arxiv_id"], r["topic"], r["stance"]) async for r in result}
 
 
+class Progress:
+    """Finished items of one full run, one JSON line each, under a key naming the exact run."""
+
+    def __init__(self, path: Path, key: str) -> None:
+        self.path = path
+        self.done: dict[str, tuple[ItemScore, SystemAnswer]] = {}
+        if path.exists():
+            head, *lines = path.read_text(encoding="utf-8").splitlines()
+            if json.loads(head) != {"key": key}:
+                raise SystemExit(
+                    f"{path} is from a run with other code, data or settings. "
+                    "Move it away to start a new run."
+                )
+            for line in lines:
+                row = json.loads(line)
+                score = ItemScore.model_validate(row["score"])
+                self.done[score.item_id] = (score, SystemAnswer.model_validate(row["answer"]))
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"key": key}) + "\n", encoding="utf-8")
+
+    def add(self, score: ItemScore, answer: SystemAnswer) -> None:
+        row = {"score": score.model_dump(mode="json"), "answer": answer.model_dump(mode="json")}
+        with self.path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
 async def evaluate(
     items: Sequence[GoldItem],
     system: System,
@@ -80,10 +113,14 @@ async def evaluate(
     judge_model: str,
     meta_lookup: MetaLookup,
     positions: Mapping[str, tuple[str, str]],
+    progress: Progress | None = None,
 ) -> list[tuple[ItemScore, SystemAnswer]]:
     """Answer, judge and score each item, in dataset order (sequential: free-tier TPM)."""
     out: list[tuple[ItemScore, SystemAnswer]] = []
     for item in items:
+        if progress is not None and item.id in progress.done:
+            out.append(progress.done[item.id])
+            continue
         t0 = time.perf_counter()
         answer = await system.answer(item.question)
         latency = time.perf_counter() - t0
@@ -101,6 +138,8 @@ async def evaluate(
             item, answer, latency_s=latency, meta=meta, positions=positions, judge=outcome
         )
         out.append((score, answer))
+        if progress is not None:
+            progress.add(score, answer)
     return out
 
 
@@ -127,6 +166,13 @@ def git_commit(repo: Path = REPO_ROOT) -> str | None:
     return done.stdout.strip()
 
 
+def run_key(dataset: Path, commit: str | None, config: Mapping[str, object]) -> str:
+    """Identifies what a run measures, uncommitted changes to tracked files included."""
+    diff = subprocess.run(["git", "diff", "HEAD"], capture_output=True, cwd=REPO_ROOT).stdout
+    parts = [dataset.read_bytes(), diff, json.dumps([commit, config], sort_keys=True).encode()]
+    return hashlib.sha256(b"\0".join(hashlib.sha256(p).digest() for p in parts)).hexdigest()
+
+
 def results_document(
     *,
     label: str,
@@ -138,6 +184,7 @@ def results_document(
     prompt_version: str = "none",
     commit: str | None = None,
     retrieval: Mapping[str, int | str] | None = None,
+    agent: Mapping[str, int | float | str | bool] | None = None,
 ) -> dict[str, Any]:
     scores = [s for s, _ in rows]
     return {
@@ -152,9 +199,13 @@ def results_document(
         "generator_models": sorted({m for _, a in rows for m in a.served_by}),
         "git_commit": commit,
         "retrieval": dict(retrieval) if retrieval is not None else None,
+        "agent": dict(agent) if agent is not None else None,
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "cost_note": "list-price equivalent; real spend on free tiers is $0",
         "summary": summarize_by_slice(scores),
+        # Items with a replayed call: their latency and cost are not measurements.
+        "items_with_cached_calls": sum(1 for _, a in rows if a.cached_calls),
+        "degraded_answers": sum(1 for _, a in rows if a.degraded and a.error is None),
         "system_failures": sum(1 for _, a in rows if a.error is not None),
         "items": [
             {
@@ -163,6 +214,8 @@ def results_document(
                 "cited": list(a.cited),
                 "confidence": a.confidence,
                 "error": a.error,
+                "degraded": a.degraded,
+                "cached_calls": a.cached_calls,
                 "rewritten_query": a.rewritten_query,
                 "rewrite_error": a.rewrite_error,
             }
@@ -176,7 +229,7 @@ def eval_runtime(base: LLMRuntime) -> tuple[LLMRuntime, ListRecorder]:
     return dataclasses.replace(base, recorder=TeeRecorder((LoggingRecorder(), calls))), calls
 
 
-SYSTEMS = ("stub", "baseline", "v05")
+SYSTEMS = ("stub", "baseline", "v05", "agent")
 
 
 def retrieval_config(system: str, s: Settings) -> dict[str, int | str]:
@@ -206,6 +259,9 @@ def build_system(
     retriever = retriever_from_settings(s, driver, runtime)
     if name == "stub":
         return StubSystem(retriever)
+    if name == "agent":
+        deps = AgentDeps(runtime, retriever, catalog.load_topics(s.topics_path))
+        return build_agent(s, deps, calls, strict=True)
     budget = answer_budget(
         s.answer_max_input_tokens,
         s.answer_max_output_tokens,
@@ -243,6 +299,15 @@ async def main(args: argparse.Namespace, s: Settings) -> Path:
         s.eval_judge_max_cost_usd,
     )
     topics = catalog.load_topics(s.topics_path)
+    retrieval = retrieval_config(args.system, s)
+    agent = agent_config(s) if args.system == "agent" else None
+    progress = None
+    if args.slice == "full":
+        models = [s.model_large, s.model_small, s.model_judge]
+        key = run_key(args.dataset, commit, {"r": retrieval, "a": agent, "m": models})
+        progress = Progress(s.eval_progress_dir / f"{args.label}.partial.jsonl", key)
+        if progress.done:
+            print(f"resuming: {len(progress.done)} of {len(items)} items already done")
     driver = AsyncGraphDatabase.driver(s.neo4j_uri, auth=(s.neo4j_user, s.neo4j_password))
     try:
         system = build_system(args.system, s, driver, runtime, calls)
@@ -255,6 +320,7 @@ async def main(args: argparse.Namespace, s: Settings) -> Path:
             judge_model=s.model_judge,
             meta_lookup=lambda hs: graph_meta(driver, s.neo4j_database, hs),
             positions={t: d.positions for t, d in topics.items()},
+            progress=progress,
         )
     finally:
         await driver.close()
@@ -267,11 +333,14 @@ async def main(args: argparse.Namespace, s: Settings) -> Path:
         rows=rows,
         prompt_version=system.prompt_version,
         commit=commit,
-        retrieval=retrieval_config(system.name, s),
+        retrieval=retrieval,
+        agent=agent,
     )
     out = args.out or s.eval_results_dir / f"{args.label}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if progress is not None:
+        progress.path.unlink()  # every item is in the results file now
     return out
 
 

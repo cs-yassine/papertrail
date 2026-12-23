@@ -17,7 +17,10 @@ With ``rewrite_mode`` other than ``off`` (ADR-0021), a REWRITE call restates the
 paper vocabulary first: ``replace`` searches both legs with the rewrite (and ranks stance claims
 by it); ``add`` fuses four legs, the original and the rewrite (stance ranked by the original).
 A failed rewrite falls back to the original question; every document records the rewrite.
-The gate is a stub here; the relevance gate is an LLM judgement in P7 (ADR-0007).
+The gate is a stub here; the agent judges relevance in its own grade node.
+
+The agent rewrites once itself, so it calls ``retrieve(question, outcome)`` and, at most once,
+``expand`` for more concept neighbours. ``ainvoke`` is rewrite + retrieve + gate, as before.
 """
 
 from __future__ import annotations
@@ -50,7 +53,7 @@ Gate = Callable[[str, list[Document]], Awaitable[list[Document]]]
 
 
 async def passthrough_gate(query: str, docs: list[Document]) -> list[Document]:
-    """P4's stub: keeps every document. P7 replaces it with the LLM relevance gate."""
+    """P4's stub: keeps every document."""
     return docs
 
 
@@ -113,6 +116,10 @@ class HybridGraphRetriever(BaseRetriever):
             if self.rewrite is None:
                 raise ValueError(f"rewrite_mode={self.rewrite_mode!r} needs a rewriter")
             outcome = await self.rewrite(query)
+        return await self.gate(query, await self.retrieve(query, outcome))
+
+    async def retrieve(self, query: str, outcome: RewriteOutcome) -> list[Document]:
+        """Hybrid search and first expansion, with a rewrite already made (or not)."""
         embedding = await asyncio.to_thread(self.embed, query)
         searches: dict[str, tuple[str, Sequence[float]]] = {"": (query, embedding)}
         if outcome.query is not None:
@@ -146,7 +153,16 @@ class HybridGraphRetriever(BaseRetriever):
         for d in docs:
             d.metadata["rewritten_query"] = outcome.query
             d.metadata["rewrite_error"] = outcome.error
-        return await self.gate(query, docs)
+        return docs
+
+    async def expand(
+        self, hashes: Sequence[str], papers: Sequence[str], seen: set[str], k: int
+    ) -> list[Document]:
+        """Up to ``k`` unseen claims sharing a concept with ``hashes``, outside ``papers``."""
+        # Ask for enough rows that dropping the already-seen ones cannot starve the result.
+        rows = await self.store.concept_neighbours(hashes, papers, k + len(seen))
+        new = [r for r in rows if r.content_hash not in seen][:k]
+        return [_doc(r, r.score, "graph", "concept") for r in new]
 
     async def _stance(
         self, embedding: Sequence[float], hits: Sequence[ClaimRow], seen: Sequence[str]

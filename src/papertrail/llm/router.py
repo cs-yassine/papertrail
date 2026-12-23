@@ -34,7 +34,7 @@ ROUTES: dict[Task, Role] = {
     Task.ADJUDICATE: "small",
     Task.EXTRACTION: "large",
     Task.SYNTHESIZE: "large",
-    Task.CRITIQUE: "large",
+    Task.CRITIQUE: "small",  # overridden by config.critique_model_role (ADR-0023)
     Task.EVAL_JUDGE: "judge",
     Task.GOLD_DRAFT: "small",
 }
@@ -43,7 +43,7 @@ FALLBACK_ON = (QuotaExhaustedError, EmptyCompletionError, RetriableLLMError)
 
 
 def model_for(task: Task, settings: Settings) -> str:
-    role = ROUTES[task]
+    role = settings.critique_model_role if task is Task.CRITIQUE else ROUTES[task]
     return {
         "large": settings.model_large,
         "small": settings.model_small,

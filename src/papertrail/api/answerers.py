@@ -2,7 +2,7 @@
 
 - ``FakeDemoAnswerer`` serves hand-written fixtures (tests/fixtures/demo_answers.json) so the UI
   can be built without quota. Its metrics are its own, truthfully: 0 LLM calls, $0.
-- ``LiveDemoAnswerer`` wraps the P6 ``V05Answerer``: the same system the eval scores.
+- ``LiveDemoAnswerer`` wraps ``V05Answerer`` or ``AgentAnswerer``: the systems the eval scores.
 
 Both compute ``is_conflicted`` with ``domain.evals.is_conflicted`` from the cited papers'
 stances, the function every eval row uses, so the UI and the scores can never disagree.
@@ -16,12 +16,12 @@ import time
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal, Protocol
+from typing import Protocol
 
 from pydantic import BaseModel
 
-from papertrail.answer.answerers import V05Answerer
-from papertrail.api.schemas import AskResponse, Citation
+from papertrail.answer.answerers import AnswerResult
+from papertrail.api.schemas import AnswererKind, AskResponse, Citation
 from papertrail.domain.answer import Confidence
 from papertrail.domain.evals import ClaimMeta, is_conflicted
 from papertrail.llm.callbacks import ListRecorder
@@ -41,7 +41,7 @@ class Answered:
 
 
 class DemoAnswerer(Protocol):
-    kind: Literal["fake", "v05"]
+    kind: AnswererKind
 
     async def ask(self, question: str) -> Answered: ...
 
@@ -91,7 +91,7 @@ def _norm(q: str) -> str:
 
 
 class FakeDemoAnswerer:
-    kind: Literal["fake", "v05"] = "fake"
+    kind: AnswererKind = "fake"
 
     def __init__(self, path: Path) -> None:
         data = _FixtureFile.model_validate(json.loads(path.read_text(encoding="utf-8")))
@@ -106,10 +106,13 @@ class FakeDemoAnswerer:
         return Answered(f.answer, f.confidence, list(f.citations), 0.0, 0)
 
 
-class LiveDemoAnswerer:
-    kind: Literal["fake", "v05"] = "v05"
+class Answerer(Protocol):
+    async def run(self, question: str) -> AnswerResult: ...
 
-    def __init__(self, answerer: V05Answerer, calls: ListRecorder) -> None:
+
+class LiveDemoAnswerer:
+    def __init__(self, answerer: Answerer, calls: ListRecorder, kind: AnswererKind = "v05") -> None:
+        self.kind: AnswererKind = kind
         self._answerer, self._calls = answerer, calls
         # One question at a time: the answerer reads this question's calls off the shared
         # recorder, so overlapping requests would mix their costs. Free-tier TPM makes

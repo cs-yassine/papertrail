@@ -126,6 +126,13 @@ gold = gold claims ∪ both sides.
 - `make eval-report LABELS="baseline v0.5"` prints the table: the first label is the reference,
   and the other columns show deltas against it.
 - **Only a committed results file may supply a number** to the README or the UI.
-- A quota stop aborts a run and writes nothing.
+- A quota stop aborts a run and writes no results file. A full run keeps each finished item in
+  `var/evals/<LABEL>.partial.jsonl`; the same command resumes from it with the latencies it
+  measured. The file is refused if the commit, uncommitted changes, dataset or settings differ.
+- `items_with_cached_calls` counts items with at least one replayed call. If it is not 0, the
+  row's latency and cost are not measurements and are not quoted.
+- The agent (P7) records its settings under `agent`. A run cut short by a bound is a system
+  failure, excluded as above. An answer degraded because the critique failed twice is scored
+  like any other answer and counted in `degraded_answers` (ADR-0022).
 - CI uses `LLM_CACHE_MODE=replay_only`: a cache miss fails with "re-record locally", and CI
   holds no API key (correction #14).

@@ -60,5 +60,25 @@ class BudgetScopeMissingError(PaperTrailError):
     """An LLM call was attempted with no budget scope open. There is no unbudgeted mode."""
 
 
+class AgentBoundError(PaperTrailError):
+    """The agent hit one of its own bounds. The run stops and degrades; it never loops on."""
+
+
+class DeadlineExceeded(AgentBoundError):
+    """The question's wall-clock deadline passed, before or during a node."""
+
+
+class StepCapExceeded(AgentBoundError):
+    """More graph nodes ran than ``max_steps`` allows."""
+
+
+class NoProgressError(AgentBoundError):
+    """A node was entered twice with the same evidence and draft."""
+
+
+class PersistenceError(PaperTrailError):
+    """A write the harness relies on did not change the row it should have."""
+
+
 class CacheMissError(PaperTrailError):
     """Replay-only mode and the response is not recorded. Re-record locally; CI has no keys."""

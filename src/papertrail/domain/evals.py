@@ -87,6 +87,8 @@ class SystemAnswer(BaseModel):
     error: str | None = None  # the system failed (budget, empty or unparseable reply)
     rewritten_query: str | None = None  # the retrieval query, when the question was rewritten
     rewrite_error: str | None = None  # the rewrite failed; retrieval used the question as is
+    cached_calls: int = 0  # of llm_calls, replayed from cache: latency and cost are not real
+    degraded: bool = False  # the agent showed claim cards instead of a written answer
 
 
 @dataclass(frozen=True)
