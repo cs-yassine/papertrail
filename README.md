@@ -38,32 +38,38 @@ answerer on the real graph.
    LLM judge for correctness, and a committed naive-RAG baseline. Every system is reported as
    a delta against it, regressions included.
 
-## Results (v0.5)
+## Results
 
-40-item gold set, frozen 2026-12-18 (sha256 `852e7c7c…`). Both rows are committed runs:
+40-item gold set, frozen 2026-12-18 (sha256 `852e7c7c…`). All three systems are committed runs:
 [`baseline.json`](evals/results/baseline.json),
-[`v05-retrieval.json`](evals/results/v05-retrieval.json). Produced by
-`make eval-report LABELS="evals/results/baseline.json evals/results/v05-retrieval.json"`.
+[`v05-retrieval.json`](evals/results/v05-retrieval.json),
+[`v05.1-retrieval.json`](evals/results/v05.1-retrieval.json). Produced by
+`make eval-report LABELS="baseline v05-retrieval v05.1-retrieval"`.
 
-| metric | baseline (naive RAG) | v0.5 (hybrid + stance retrieval) |
-|---|---|---|
-| hit@5 | 0.500 | 0.588 |
-| citation precision | 0.427 | 0.384 |
-| citation recall | 0.441 | 0.493 |
-| correctness (judge) | 0.625 | 0.675 |
-| correct refusal | 1.000 | 1.000 |
-| false answer | 0.000 | 0.000 |
-| false refusal | 0.088 | 0.176 |
-| conflict surfaced | 0.000 | 0.875 |
-| conflict false alarm | 0.031 | 0.094 |
-| latency p50 / p95 (s) | 0.62 / 4.24 | 1.00 / 40.55 |
-| LLM calls per query | 1 | 1 |
-| list-price-equivalent $ per query | 0.00033 | 0.00051 |
+| metric | baseline (naive RAG) | v0.5 (hybrid + stance retrieval) | v0.5.1 (+ query rewriting) |
+|---|---|---|---|
+| hit@5 | 0.500 | 0.588 | 0.588 |
+| citation precision | 0.427 | 0.384 | 0.429 |
+| citation recall | 0.441 | 0.493 | 0.551 |
+| correctness (judge) | 0.625 | 0.675 | 0.738 |
+| correct refusal | 1.000 | 1.000 | 1.000 |
+| false answer | 0.000 | 0.000 | 0.000 |
+| false refusal | 0.088 | 0.176 | 0.088 |
+| conflict surfaced | 0.000 | 0.875 | 0.750 |
+| conflict false alarm | 0.031 | 0.094 | 0.125 |
+| latency p50 / p95 (s) | 0.62 / 4.24 | 1.00 / 40.55 | not measured (cached) |
+| LLM calls per query | 1 | 1 | 2 |
+| list-price-equivalent $ per query | 0.00033 | 0.00051 | not measured (cached) |
 
 Latencies were measured during a batch run under the free-tier 8K tokens-per-minute limit
 and include rate-limit waiting: in the slowest v0.5 items the model call itself took under
 1.2 s and almost all of the rest was waiting for the limiter. The single questions in the
 screenshots took 0.9–3.4 s each.
+
+The v0.5.1 run has no usable latency or cost: a first attempt stopped on the free-tier quota,
+and the re-run replayed 32 of 40 items from the response cache at zero cost. On the 8 items
+with live calls, the mean list-price equivalent was $0.00050, against $0.00046 for the same
+items in v0.5.
 
 **Reading it honestly.** The baseline is vector top-8 into one LLM call; v0.5 changes only
 retrieval and the prompt, with the same single call. The clear gain is on contested
@@ -76,6 +82,21 @@ Pulling in both positions also raises conflict false alarms (1 → 3 of 32 items
 citation precision. Per-slice numbers are in the result files; metric definitions are fixed
 in [`docs/evaluation.md`](docs/evaluation.md). Real spend is $0: the cost row is the
 list-price equivalent of the tokens used, not a bill.
+
+**v0.5.1: query rewriting.** One extra `gpt-oss-20b` call restates the question in the papers'
+vocabulary, and retrieval searches with both versions
+([ADR-0021](docs/adr/0021-query-rewriting-for-paraphrase-retrieval.md)). The
+[success bar](docs/preregistration/v05.1.md) was committed before the run, and **it was met**:
+false refusals 3/34 (bar ≤ 4), false answers 0, conflict surfaced 6/8 (bar ≥ 6, no margin),
+correctness 0.738 (bar ≥ 0.625). Paraphrase correctness returns to the baseline's level
+(0.250 → 0.583) but not above it. What that hides:
+- Paraphrase hit@5 is still 0.167: the gold claims are not ranked in the top 5. Two refused
+  items became correct answers, one of them by citing a claim that is not in the gold set.
+- A third refusal became an answer that scored 0: it says accuracy improves but not by how
+  much, which was the question. False refusal counts that as an improvement.
+- One conflict item no longer surfaces both sides, and conflict false alarms go from 3 to 4 of 32.
+- With one run on 40 items, a change of one or two items is within noise. The cause was
+  diagnosed on the gold paraphrase items; settings were chosen on a separate 11-item dev set.
 
 ## What didn't work
 
@@ -90,7 +111,9 @@ list-price equivalent of the tokens used, not a bill.
   paper level, the author's blind labels agreed with hidden model proposals on 92 of 100
   papers. That is agreement between two labellers, not accuracy.
 - **Paraphrase retrieval** (above): questions worded differently from the source claims miss
-  in retrieval for both systems (hit@5 0.167). Query rewriting in the agent is the planned fix.
+  in retrieval for every system (hit@5 0.167). Fusing deeper did nothing on the dev set (1 of 11
+  items under all 30 settings, [ADR-0020](docs/adr/0020-fuse-deeper-than-the-leg-depth.md)).
+  Query rewriting recovers answers, but not hit@5.
 
 ## Limitations
 
