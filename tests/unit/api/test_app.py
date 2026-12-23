@@ -15,6 +15,7 @@ import pytest
 from fastapi import FastAPI
 
 from papertrail import catalog
+from papertrail.agent.answerer import AgentAnswerer
 from papertrail.answer.answerers import AnswerResult, V05Answerer
 from papertrail.api.answerers import (
     Answered,
@@ -30,6 +31,7 @@ from papertrail.domain.evals import SystemAnswer
 from papertrail.domain.failures import QuotaExhaustedError
 from papertrail.domain.tasks import Task
 from papertrail.llm.callbacks import CallRecord, ListRecorder
+from tests.unit.agent.kit import critique, draft, grade, make_kit, rewrite
 from tests.unit.llm.fakes import make_settings
 
 FIXTURE = Path("tests/fixtures/demo_answers.json")
@@ -233,3 +235,16 @@ async def test_live_answerer_turns_a_failed_synthesis_into_an_error() -> None:
     with pytest.raises(AnswerFailed):
         await LiveDemoAnswerer(_ScriptedV05(failed, calls), calls).ask("q")
     assert calls.calls == []
+
+
+async def test_the_agent_serves_behind_the_same_response(tmp_path: Path) -> None:
+    small = [rewrite(), grade(1, 2), critique()]
+    kit = make_kit(tmp_path, small, [draft("A and B [1, 2].", 1, 2)])
+    agent = AgentAnswerer(kit.harness, kit.calls, strict=False)
+    app = _app(LiveDemoAnswerer(agent, kit.calls, kind="agent"))
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://t") as c:
+        assert (await c.get("/health")).json()["answerer"] == "agent"
+        body = (await _ask(c, "Is it real?")).json()
+    assert (body["answer"], body["confidence"]) == ("A and B [1, 2].", "grounded")
+    assert (body["answerer"], body["llm_calls"]) == ("agent", 4)
+    assert [x["claim_id"] for x in body["citations"]] == ["a", "b"]

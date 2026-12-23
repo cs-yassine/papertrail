@@ -169,19 +169,26 @@ class Settings(BaseSettings):
     retrieval_max_docs: int = 12  # documents returned; stance claims are never cut
 
     # --- Agent bounds ---
-    max_steps: int = 8
-    max_revisions: int = 1
-    max_expansions: int = 1
+    # The longest legal path is 10 nodes (tests/unit/agent/test_rules.py walks them all).
+    max_steps: int = Field(default=10, ge=1)
+    max_revisions: int = Field(default=1, ge=0)
+    max_expansions: int = Field(default=1, ge=0)
+    agent_gate: bool = True  # off: every retrieved card counts as relevant (an ablation row)
+    agent_critique: bool = True  # off: the first draft is the answer (an ablation row)
+    agent_expand_max: int = 6  # concept neighbours added by the one expansion
+    agent_degraded_cards: int = 3  # claim cards shown verbatim by a degraded answer
+    agent_history_turns: int = 4  # earlier turns of the session the rewrite may read
+    agent_history_answer_chars: int = 400  # each earlier answer is cut to this
+    # ADR-0023: agent-v1 runs the critic on MODEL_SMALL, so it is not the model that wrote the
+    # draft and it spends no MODEL_LARGE requests. Changing it is a new eval row.
+    critique_model_role: Literal["small", "large"] = "small"
 
-    # --- Budget envelope ---
-    # PROVISIONAL: sized for non-reasoning models. Phase 1's live audit
-    # (`make audit-budgets`) re-derives the whole envelope against the routed
-    # reasoning models' token overhead — do not treat these as final until it has run.
-    budget_max_input_tokens: int = 14_000
-    budget_max_output_tokens: int = 1_800  # PROVISIONAL — see docstring above
-    budget_max_llm_calls: int = 8
-    budget_max_cost_usd: float = 0.01
-    budget_deadline_s: int = 30
+    # --- Agent budget envelope, per question (derivation: docs/costs.md, "Agent envelope") ---
+    budget_max_input_tokens: int = 16_000
+    budget_max_output_tokens: int = 10_000
+    budget_max_llm_calls: int = 10
+    budget_max_cost_usd: float = 0.02  # list-price equivalent; real spend is $0
+    budget_deadline_s: float = 30.0  # serving: wall clock per question
 
     # --- LLM calls, per task (JSON objects in .env, keyed by Task value) ---
     # PROVISIONAL until `make audit-budgets` measures them: the Phase 0.5 spike
@@ -232,8 +239,12 @@ class Settings(BaseSettings):
 
     # --- Eval ---
     eval_smoke_size: int = 10
+    # Eval runs queue on the free tier's TPM limit for up to a minute per call. The serving
+    # deadline would turn that queueing into degraded answers, so eval has its own (ADR-0022).
+    eval_agent_deadline_s: float = 600.0
     eval_dataset_path: Path = Path("evals/dataset.jsonl")
     eval_results_dir: Path = Path("evals/results")  # committed: every reported number's source
+    eval_progress_dir: Path = Path("var/evals")  # finished items of an interrupted full run
     # One judge call per item, plus its repair; list-price equivalent, real spend is $0.
     eval_judge_max_input_tokens: int = 6_000
     eval_judge_max_output_tokens: int = 6_000
@@ -279,7 +290,7 @@ class Settings(BaseSettings):
 
     # --- Demo API (Phase 9-lite) ---
     # fake serves hand-written fixtures for UI development and tests only: never screenshot it.
-    demo_answerer: Literal["fake", "v05"] = "v05"
+    demo_answerer: Literal["fake", "v05", "agent"] = "v05"
     demo_fake_fixture: Path = Path("tests/fixtures/demo_answers.json")
     api_max_question_chars: int = 500
     api_cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])

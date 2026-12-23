@@ -32,9 +32,10 @@ def cards_from_rows(rows: Sequence[ClaimRow]) -> list[Card]:
     ]
 
 
-def cards_from_docs(docs: Sequence[Document]) -> list[Card]:
+def cards_from_docs(docs: Sequence[Document], first: int = 1) -> list[Card]:
+    """Number the documents from ``first`` (the agent appends cards; it never renumbers)."""
     out = []
-    for i, d in enumerate(docs, start=1):
+    for i, d in enumerate(docs, start=first):
         m = d.metadata
         out.append(
             Card(
@@ -53,8 +54,8 @@ def cards_from_docs(docs: Sequence[Document]) -> list[Card]:
     return out
 
 
-def _line(c: Card) -> str:
-    return f"[{c.n}] {c.paper_title} ({c.year}), {c.section}: {c.text}"
+def _line(c: Card, tag: str = "") -> str:
+    return f"[{c.n}] {c.paper_title} ({c.year}{tag}), {c.section}: {c.text}"
 
 
 def render_flat(cards: Sequence[Card]) -> str:
@@ -66,8 +67,14 @@ def position_label(stance: str) -> str:
     return stance.replace("_", " ")
 
 
-def render_by_position(cards: Sequence[Card], topics: Mapping[str, TopicDef]) -> str:
-    """Cards whose paper holds a position go under that position; the rest follow."""
+def render_by_position(
+    cards: Sequence[Card], topics: Mapping[str, TopicDef], *, tags: bool = False
+) -> str:
+    """Cards whose paper holds a position go under that position; the rest follow.
+
+    ``tags`` also writes the paper's position on each card (the agent). Without it the text is
+    exactly what the v0.5 rows were scored on.
+    """
     groups: dict[tuple[str, str], list[Card]] = {}
     rest: list[Card] = []
     for c in cards:
@@ -86,7 +93,8 @@ def render_by_position(cards: Sequence[Card], topics: Mapping[str, TopicDef]) ->
         parts.append(
             f"Papers holding the position '{position_label(stance)}' on: {topics[topic].question}"
         )
-        parts += [_line(c) for c in members]
+        tag = f" · {position_label(topic)}: {position_label(stance)}" if tags else ""
+        parts += [_line(c, tag) for c in members]
         parts.append("")
     if rest:
         parts.append("Other evidence (papers taking no position on a contested question):")

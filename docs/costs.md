@@ -188,11 +188,11 @@ as a measured lower bound on EXTRACTION's cost, not a sizing decision.
 |---|---|---|---|---|---|
 | EXTRACTION (spike, n=10, abstract+conclusion) | 468 tokens | 199 tokens | 42.5% | **0 / 10** | `low` |
 | ADJUDICATE (P1 audit, n=10, 5 candidates, `gpt-oss-20b`) | 228 p50 / 350 p95 | 147 p95 | — | **0 / 10** | `low` |
-| GRADE | | | | | |
-| REWRITE | | | | | |
-| PLAN | | | | | |
+| GRADE (P7 audit, n=7, `gpt-oss-20b`) | 345 p95 | 308 p95 | — | **0 / 7** | `low` |
+| REWRITE (P4 follow-up, n=18, `gpt-oss-20b`, ADR-0021) | 92 p95 | — | — | **0 / 18** | `low` |
+| PLAN | not built (ADR-0023) | | | | |
 | SYNTHESIZE (P6 audit, n=5 per answerer, `gpt-oss-120b`) | baseline 114 p50 / 145 p95; v05 192 p50 / 292 p95 | baseline 78 p95; v05 106 p95 | — | **0 / 10** | `low` |
-| CRITIQUE | | | | | |
+| CRITIQUE (P7 audit, n=5, `gpt-oss-20b`) | 354 p95 | 274 p95 | — | **0 / 5** | `low` |
 
 **`max_completion_tokens=2000` at `reasoning_effort=low` yielded zero empty completions
 across all 10 calls** — the highest single completion observed was 598 tokens (reasoning
@@ -201,7 +201,7 @@ evidence against the Lore failure mode for this specific (model, effort, section
 combination — it says nothing about `medium`/`high` effort, other tasks, or longer inputs.
 
 ⚠ The spec's `BUDGET_MAX_OUTPUT_TOKENS=1800` per request was sized for non-reasoning models.
-The audit must re-derive the whole per-request envelope, not just per-task `max_tokens`.
+It is re-derived under "Agent envelope" below (P7).
 
 ### P1 audit — `make audit-budgets`, run live 2026-12-03
 
@@ -247,8 +247,8 @@ indicative, not a tail estimate. Output tokens **include** reasoning.
 CRITIQUE, whose prompts do not exist until P6–P7. One fact is already certain:
 `BUDGET_MAX_OUTPUT_TOKENS=1800` is **smaller than a single call's reservation** (each call
 reserves its full `max_tokens`, 2000), so the agent would raise `BudgetExceeded` on its first
-call. The envelope is set from a measured audit of those tasks before the agent runs. It is
-tracked here, not guessed now.
+call. It is set from a
+measured audit of those tasks: see "Agent envelope" below (P7).
 
 ### P2 audit re-run — final extraction prompt `extract-v1`, run live 2026-12-07
 
@@ -506,6 +506,49 @@ the reset, logged to `var/ingest_3b_day2.log`:
   23,443 tokens, plus 22 attempts recorded at 0 tokens (retried). 0 judge exclusions, 0 system
   failures. The run was made at commit 1cdd77c; its `git_commit` field is null because the
   lookup failed at write time.
+
+### Agent envelope — P7, measured on 20b 2026-12-23, PROVISIONAL until the 120b audit
+
+What one question may spend. `make audit-agent` runs the real agent on 5 non-gold questions and
+prints this table and the derivation. This run had `MODEL_LARGE` set to `gpt-oss-20b`, to spare
+the 120b bucket (log `var/audit_agent_20b.log`). With n this small, **p95 is the maximum**.
+
+| prompt | calls | p95 in | p95 out | p95 reasoning | total tokens | bucket in the row |
+|---|---|---|---|---|---|---|
+| `rewrite-v1` | 5 | 261 | 76 | 49 | 1,649 | 20b |
+| `grade-v1` | 7 | 893 | 345 | 308 | 6,378 | 20b |
+| `agent-synth-v1` | 3 | 1,184 | 362 | 47 | 3,979 | **120b** |
+| `critique-v1` | 5 | 1,235 | 354 | 274 | 6,367 | 20b |
+| `revise-v1` | 2 | 1,323 | 175 | 34 | 2,870 | **120b** |
+
+**Derivation, from the longest legal path** (rewrite, grade, expand, grade, synthesize, critique,
+revise, critique, degrade: 7 calls):
+
+| bound | rule | needed | set to |
+|---|---|---|---|
+| calls | 7 on the path + 3 repairs | 10 | `BUDGET_MAX_LLM_CALLS=10` |
+| output | p95 of the 6 calls before the last (1,657) + the last call's reservation (2,000) + its escalation if it comes back empty (4,000) | 7,657 | `BUDGET_MAX_OUTPUT_TOKENS=10000` |
+| input | sum of p95 inputs on the path (7,024) x 1.5, because a repair resends its prompt | 10,536 | `BUDGET_MAX_INPUT_TOKENS=16000` |
+
+- The spec's 1,800 output tokens would have refused the **first** call, whose reservation alone
+  is 2,000 (tested in `tests/unit/agent/test_paths.py`).
+- `max_tokens` stays 2,000 for every task (ADR-0010): the largest output seen was 362.
+- The 120b audit (5 to 10 requests) replaces the synthesize and revise lines before the
+  `agent-v1` row. If the needed values then exceed the configured ones, the config changes first.
+
+**Projection for the 40-question `agent-v1` row**, from the totals above:
+
+| bucket | calls | tokens |
+|---|---|---|
+| 120b | 40 first drafts, up to 40 revisions | ~53K for the drafts (1,326 each), ~110K if every one is revised |
+| 20b | about 3 to 4 per question | ~115K (2,879 per question) |
+| qwen (judge) | about one per answered item | ~24K (measured on past rows) |
+
+- Tokens fit one day in every bucket. **Requests on 120b may not:** on 2026-12-18 Groq reported
+  none left after 68 calls and 91,854 tokens on our ledger, with a reset about 24 h after the
+  last call. The cause is unknown. At 68 requests a day the row needs one window, two at worst.
+- **Gate before the row:** the owner reads the 120b limits in the console and they are recorded
+  here with the date. _Not read yet._
 
 ## Throughput projections
 

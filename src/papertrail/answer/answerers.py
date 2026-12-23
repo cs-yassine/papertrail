@@ -115,6 +115,7 @@ class _Synth:
         common = {
             "retrieved": retrieved,
             "llm_calls": len(records),
+            "cached_calls": sum(r.cached for r in records),
             "list_cost_usd": sum(r.list_cost_usd for r in records),
             "priced": all(r.priced for r in records),
             "served_by": tuple(dict.fromkeys(r.served_by for r in records)),

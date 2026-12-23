@@ -263,3 +263,47 @@ async def test_add_mode_fuses_the_rewrite_legs_on_the_real_indexes(driver: Async
     assert "test-a1" in hashes
     assert {d.metadata["arxiv_id"] for d in docs if d.metadata["via"] == "stance"} == {B}
     assert {d.metadata["rewritten_query"] for d in docs} == {"zorblaxian widgets"}
+
+
+async def test_the_agent_expands_on_the_graph_and_logs_what_it_answered(
+    driver: AsyncDriver, tmp_path: Path
+) -> None:
+    """P7 end to end: real graph, retriever, LangGraph, checkpointer and question log; only the
+    model replies are scripted. The gate rejects all but one card, so the agent expands."""
+    import sqlite3
+
+    from papertrail.agent.harness import AgentHarness
+    from papertrail.agent.nodes.deps import AgentDeps
+    from papertrail.agent.repo import SqliteQueryRepo
+    from tests.unit.agent.kit import critique, draft, grade, rewrite
+    from tests.unit.llm.fakes import LARGE, SMALL, FakeTransport, make_runtime
+
+    retriever = _retriever(driver, concept_max=0, max_docs=4)
+    probe = [d.metadata["content_hash"] for d in await retriever.ainvoke("zorblaxian widgets")]
+    a1, b1 = probe.index("test-a1") + 1, probe.index("test-b1") + 1
+    new = len(probe) + 1
+    small = [rewrite("zorblaxian"), grade(a1), grade(new), critique()]
+    cited = f"Sharp [{a1}]; smooth [{b1}]; a note [{new}]."
+    transport = FakeTransport({SMALL: small, LARGE: [draft(cited, a1, b1, new)]})
+    log = tmp_path / "log.sqlite"
+    runtime, _, _ = make_runtime(
+        tmp_path,
+        transport,
+        sqlite_path=log,
+        checkpoint_path=tmp_path / "cp.sqlite",
+        agent_expand_max=2,
+    )
+    deps = AgentDeps(runtime, retriever, {TOPIC.id: TOPIC})
+    got = await AgentHarness(deps, SqliteQueryRepo(log)).run("zorblaxian widgets", "s")
+
+    assert got.failure is None and got.state.expansions_used == 1
+    added = got.state.cards[len(probe) :]
+    assert [c.n for c in added] == [new, new + 1]  # capped at agent_expand_max
+    assert {c.arxiv_id for c in added} == {C}  # concept neighbours, never superseded claims
+    assert got.state.retrieved == tuple(probe)  # hit@5 still reads retrieval before grading
+    # b1 was rejected by the gate, but it is the other side of a1: pinned, cited, flagged.
+    assert got.state.cited == ("test-a1", "test-b1", added[0].content_hash)
+    assert got.is_conflicted and got.persisted
+    with sqlite3.connect(log) as db:
+        [(status, stored)] = db.execute("SELECT status, cited_claim_ids FROM query_log").fetchall()
+    assert (status, json.loads(stored)) == ("answered", list(got.state.cited))

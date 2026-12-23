@@ -25,7 +25,7 @@ export interface AskResponse {
   cost_list_price_usd: number | null
   latency_ms: number
   llm_calls: number
-  answerer: 'fake' | 'v05'
+  answerer: 'fake' | 'v05' | 'agent'
 }
 
 export interface ApiError {

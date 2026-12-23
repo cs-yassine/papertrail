@@ -201,3 +201,22 @@ def test_v05_rules_require_inline_citations_and_worded_positions() -> None:
     assert "end every sentence that reports a finding with its citations" in rules
     assert "[n, m]" in rules
     assert "never as an identifier with underscores" in rules.replace("\n", " ")
+
+
+def test_v05_card_text_is_frozen_and_only_the_agent_adds_the_stance_tag() -> None:
+    """The exact text the v0.5 rows were scored on: any change must be a new labelled row."""
+    cards = [
+        Card(1, "a", "A says yes.", "PA", "2024", "pa", "abstract", "t", "real"),
+        Card(2, "n", "Neutral note.", "PN", "2024", "pn", "abstract", "t", "neutral"),
+    ]
+    heading = f"Papers holding the position 'real' on: {TOPIC.question}"
+    rest = (
+        "\n\nOther evidence (papers taking no position on a contested question):\n"
+        "[2] PN (2024), abstract: Neutral note."
+    )
+    assert render_by_position(cards, {"t": TOPIC}) == (
+        f"{heading}\n[1] PA (2024), abstract: A says yes.{rest}"
+    )
+    assert render_by_position(cards, {"t": TOPIC}, tags=True) == (
+        f"{heading}\n[1] PA (2024 · t: real), abstract: A says yes.{rest}"
+    )

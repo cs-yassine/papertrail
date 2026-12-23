@@ -7,11 +7,15 @@ the user and never an answer.
 A parse, empty-completion or budget failure falls back to the original question and records
 the error: retrieval still works, only without the rewrite. ``QuotaExhaustedError`` and
 ``CacheMissError`` propagate, so an eval stops rather than quietly scoring a degraded system.
+
+``budget=None`` spends from the budget scope already open: the agent has one per question, and
+a scope of its own here would hide this call from it.
 """
 
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
+from contextlib import nullcontext
 from dataclasses import dataclass
 
 from langchain_core.prompts import ChatPromptTemplate
@@ -59,10 +63,10 @@ Rewriter = Callable[[str], Awaitable[RewriteOutcome]]
 
 
 async def rewrite_query(
-    question: str, *, runtime: LLMRuntime, budget: Budget, max_chars: int
+    question: str, *, runtime: LLMRuntime, budget: Budget | None, max_chars: int
 ) -> RewriteOutcome:
     try:
-        with budget_scope(budget):
+        with budget_scope(budget) if budget is not None else nullcontext():
             out = await call_structured(
                 Task.REWRITE,
                 REWRITE_PROMPT,
@@ -73,7 +77,12 @@ async def rewrite_query(
             )
     except REWRITE_FAILURES as exc:
         return RewriteOutcome(None, type(exc).__name__)
-    query = " ".join(out.query.split())[:max_chars]
+    return clean_rewrite(out.query, max_chars)
+
+
+def clean_rewrite(raw: str, max_chars: int) -> RewriteOutcome:
+    """One line, capped. A blank rewrite counts as a failure, not as an empty search."""
+    query = " ".join(raw.split())[:max_chars]
     return RewriteOutcome(query or None, None if query else "EmptyRewrite")
 
 
