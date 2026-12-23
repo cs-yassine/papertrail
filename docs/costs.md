@@ -83,6 +83,27 @@ Identical to the 2026-09-24 reading. **8K TPM per model still binds**; everythin
 bursty, resumable ingestion and concurrency 1–2 stands. Only these three rows were re-read;
 the other models in the first table were not re-checked.
 
+### Console re-read, 2026-12-23: requests cut to 100 per day, 10 per minute
+
+Read by the project owner from console.groq.com → Settings → Limits (screenshot). **This
+replaces the two readings above.**
+
+| Model ID | RPM | RPD | TPM | TPD |
+|---|---|---|---|---|
+| `openai/gpt-oss-120b` | **10** (was 30) | **100** (was 1K) | 8K | 200K |
+| `openai/gpt-oss-20b` | **10** (was 30) | **100** (was 1K) | 8K | 200K |
+| `qwen/qwen3.8-27b` | **10** (was 30) | **100** (was 1K) | 8K | 200K |
+
+- **Requests per day now bind first** for any job of short calls. At ~900 tokens a call, 100
+  requests use under half of the 200K daily tokens.
+- **When it changed:** after 2026-12-11. Our ledger has 113 to 134 calls on 120b on 12-07, 12-10
+  and 12-11, which the new cap would not have allowed. The date itself is not known.
+- **The 2026-12-18 stop is only partly explained:** Groq reported no requests left after 68
+  calls on our ledger, still fewer than 100.
+- `RATELIMIT_RPM` and `RATELIMIT_RPD` default to the new values, so our limiter stops first.
+- **Consequence for serving the agent:** at ~3.4 calls on 20b per question, one day allows about
+  30 questions.
+
 ### Public-docs check, 2026-12-03 — NOT a console reading
 
 > The one exception to this file's "console only" rule, and labelled as such: after a 10-week
@@ -192,7 +213,7 @@ as a measured lower bound on EXTRACTION's cost, not a sizing decision.
 | REWRITE (P4 follow-up, n=18, `gpt-oss-20b`, ADR-0021) | 92 p95 | — | — | **0 / 18** | `low` |
 | PLAN | not built (ADR-0023) | | | | |
 | SYNTHESIZE (P6 audit, n=5 per answerer, `gpt-oss-120b`) | baseline 114 p50 / 145 p95; v05 192 p50 / 292 p95 | baseline 78 p95; v05 106 p95 | — | **0 / 10** | `low` |
-| CRITIQUE (P7 audit, n=5, `gpt-oss-20b`) | 354 p95 | 274 p95 | — | **0 / 5** | `low` |
+| CRITIQUE (P7 audit, n=5, `gpt-oss-20b`) | 544 p95 | 435 p95 | — | **0 / 5** | `low` |
 
 **`max_completion_tokens=2000` at `reasoning_effort=low` yielded zero empty completions
 across all 10 calls** — the highest single completion observed was 598 tokens (reasoning
@@ -507,19 +528,19 @@ the reset, logged to `var/ingest_3b_day2.log`:
   failures. The run was made at commit 1cdd77c; its `git_commit` field is null because the
   lookup failed at write time.
 
-### Agent envelope — P7, measured on 20b 2026-12-23, PROVISIONAL until the 120b audit
+### Agent envelope — P7, measured 2026-12-23 with 120b as the writer
 
 What one question may spend. `make audit-agent` runs the real agent on 5 non-gold questions and
-prints this table and the derivation. This run had `MODEL_LARGE` set to `gpt-oss-20b`, to spare
-the 120b bucket (log `var/audit_agent_20b.log`). With n this small, **p95 is the maximum**.
+prints this table and the derivation (log `var/audit_agent_120b.log`). With n this small, **p95
+is the maximum**.
 
-| prompt | calls | p95 in | p95 out | p95 reasoning | total tokens | bucket in the row |
+| prompt | model | calls | p95 in | p95 out | p95 reasoning | total tokens |
 |---|---|---|---|---|---|---|
-| `rewrite-v1` | 5 | 261 | 76 | 49 | 1,649 | 20b |
-| `grade-v1` | 7 | 893 | 345 | 308 | 6,378 | 20b |
-| `agent-synth-v1` | 3 | 1,184 | 362 | 47 | 3,979 | **120b** |
-| `critique-v1` | 5 | 1,235 | 354 | 274 | 6,367 | 20b |
-| `revise-v1` | 2 | 1,323 | 175 | 34 | 2,870 | **120b** |
+| `rewrite-v1` | 20b | 5 | 261 | 76 | 49 | 1,649 |
+| `grade-v1` | 20b | 7 | 893 | 345 | 308 | 6,378 |
+| `agent-synth-v1` | **120b** | 3 | 1,184 | 227 | 51 | 3,834 |
+| `critique-v1` | 20b | 5 | 1,106 | 544 | 435 | 7,073 |
+| `revise-v1` | **120b** | 2 | 1,366 | 402 | 235 | 3,351 |
 
 **Derivation, from the longest legal path** (rewrite, grade, expand, grade, synthesize, critique,
 revise, critique, degrade: 7 calls):
@@ -527,28 +548,24 @@ revise, critique, degrade: 7 calls):
 | bound | rule | needed | set to |
 |---|---|---|---|
 | calls | 7 on the path + 3 repairs | 10 | `BUDGET_MAX_LLM_CALLS=10` |
-| output | p95 of the 6 calls before the last (1,657) + the last call's reservation (2,000) + its escalation if it comes back empty (4,000) | 7,657 | `BUDGET_MAX_OUTPUT_TOKENS=10000` |
-| input | sum of p95 inputs on the path (7,024) x 1.5, because a repair resends its prompt | 10,536 | `BUDGET_MAX_INPUT_TOKENS=16000` |
+| output | p95 of the 6 calls before the last (1,939) + the last call's reservation (2,000) + its escalation if it comes back empty (4,000) | 7,939 | `BUDGET_MAX_OUTPUT_TOKENS=10000` |
+| input | sum of p95 inputs on the path (6,809) x 1.5, because a repair resends its prompt | 10,214 | `BUDGET_MAX_INPUT_TOKENS=16000` |
 
+- An earlier run with 20b as the writer needed 10,536 in and 7,657 out: the same envelope holds.
 - The spec's 1,800 output tokens would have refused the **first** call, whose reservation alone
   is 2,000 (tested in `tests/unit/agent/test_paths.py`).
-- `max_tokens` stays 2,000 for every task (ADR-0010): the largest output seen was 362.
-- The 120b audit (5 to 10 requests) replaces the synthesize and revise lines before the
-  `agent-v1` row. If the needed values then exceed the configured ones, the config changes first.
+- `max_tokens` stays 2,000 for every task (ADR-0010): the largest output seen was 544.
 
 **Projection for the 40-question `agent-v1` row**, from the totals above:
 
-| bucket | calls | tokens |
-|---|---|---|
-| 120b | 40 first drafts, up to 40 revisions | ~53K for the drafts (1,326 each), ~110K if every one is revised |
-| 20b | about 3 to 4 per question | ~115K (2,879 per question) |
-| qwen (judge) | about one per answered item | ~24K (measured on past rows) |
+| bucket | requests | limit per day | tokens |
+|---|---|---|---|
+| 120b | 40 first drafts, at most 80 with revisions | 100 | ~51K, at most ~118K |
+| 20b | **~136** (3.4 per question), at most 200 | 100 | ~121K |
+| qwen (judge) | about one per answered item, plus retries (61 at most on a past row) | 100 | ~24K (past rows) |
 
-- Tokens fit one day in every bucket. **Requests on 120b may not:** on 2026-12-18 Groq reported
-  none left after 68 calls and 91,854 tokens on our ledger, with a reset about 24 h after the
-  last call. The cause is unknown. At 68 requests a day the row needs one window, two at worst.
-- **Gate before the row:** the owner reads the 120b limits in the console and they are recorded
-  here with the date. _Not read yet._
+**The row needs two daily windows, because of requests on 20b.** It stops cleanly at the cap and
+resumes the next day.
 
 ## Throughput projections
 
