@@ -6,6 +6,7 @@ the results file records which model and prompt version did it).
 
 from __future__ import annotations
 
+import argparse
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -27,6 +28,7 @@ from papertrail.domain.evals import (
     validate_dataset,
 )
 from papertrail.domain.failures import CacheMissError, QuotaExhaustedError
+from papertrail.evals import run as run_module
 from papertrail.evals.judge import judge_answer, judge_budget
 from papertrail.evals.report import table
 from papertrail.evals.run import (
@@ -39,7 +41,7 @@ from papertrail.evals.run import (
     run_key,
 )
 from papertrail.llm.cache import CacheMode
-from tests.unit.llm.fakes import JUDGE, SMALL, FakeTransport, Reply, make_runtime
+from tests.unit.llm.fakes import JUDGE, SMALL, FakeTransport, Reply, make_runtime, make_settings
 
 POS = {"t": ("yes", "no")}
 META = {
@@ -367,6 +369,46 @@ async def test_a_resumed_run_keeps_finished_items_and_answers_only_the_rest(
     assert rows[0] == first["i0"]  # the latency measured the first time, not a replay's
     with pytest.raises(SystemExit, match="other code, data or settings"):
         Progress(tmp_path / "row.partial.jsonl", "another key")
+
+
+@pytest.mark.parametrize("slice_name", ["full", "smoke"])
+async def test_a_quota_stop_exits_with_what_was_saved_and_how_to_resume(
+    slice_name: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class StopsAtTheSecond(_Sys):
+        asked = 0
+
+        async def answer(self, question: str) -> SystemAnswer:
+            self.asked += 1
+            if self.asked == 2:
+                raise QuotaExhaustedError("small-model", "RPD 100 reached")
+            return self._answer
+
+    async def no_meta(*_: Any) -> dict[str, ClaimMeta]:
+        return {}
+
+    runtime, _, _ = make_runtime(tmp_path, FakeTransport({}))
+    system = StopsAtTheSecond(_ans(error="failed"))  # a failed answer needs no judge call
+    monkeypatch.setattr(run_module, "default_runtime", lambda: runtime)
+    monkeypatch.setattr(run_module, "build_system", lambda *_: system)
+    monkeypatch.setattr(run_module, "graph_meta", no_meta)
+    data = REPO / "evals/dev_dataset.jsonl"
+    items = [i for i in load_dataset(data) if slice_name == "full" or i.smoke]
+    s = make_settings(eval_progress_dir=tmp_path, eval_results_dir=tmp_path / "results")
+    args = argparse.Namespace(
+        system="stub", label="row", slice=slice_name, dataset=data, out=None, dev=True
+    )
+    with pytest.raises(SystemExit) as stop:
+        await run_module.main(args, s)
+    message = str(stop.value)  # a string code: Python prints it and exits with status 1
+    assert "small-model: RPD 100 reached" in message
+    if slice_name == "full":
+        assert f"1 of {len(items)} items saved" in message
+        assert "same command again" in message
+        assert len((tmp_path / "row.partial.jsonl").read_text(encoding="utf-8").splitlines()) == 2
+    else:
+        assert "Nothing saved" in message
+    assert not (tmp_path / "results").exists()
 
 
 def test_the_run_key_changes_with_data_commit_and_settings(tmp_path: Path) -> None:
