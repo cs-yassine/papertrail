@@ -48,6 +48,7 @@ from papertrail.domain.evals import (
     summarize_by_slice,
     validate_dataset,
 )
+from papertrail.domain.failures import QuotaExhaustedError
 from papertrail.evals.judge import JUDGE_PROMPT_VERSION, judge_answer, judge_budget
 from papertrail.evals.systems import StubSystem, System
 from papertrail.llm.callbacks import ListRecorder, LoggingRecorder, TeeRecorder
@@ -103,6 +104,17 @@ class Progress:
         row = {"score": score.model_dump(mode="json"), "answer": answer.model_dump(mode="json")}
         with self.path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        self.done[score.item_id] = (score, answer)
+
+
+def quota_stop_message(exc: QuotaExhaustedError, progress: Progress | None, total: int) -> str:
+    """What a quota stop means for this run: what is saved, and how to carry on."""
+    if progress is None:
+        return f"{exc}\nNothing saved: a smoke run starts over."
+    return (
+        f"{exc}\n{len(progress.done)} of {total} items saved in {progress.path.as_posix()}. "
+        "No results file yet.\nResume: run the same command again, with the same code and settings."
+    )
 
 
 async def evaluate(
@@ -322,6 +334,9 @@ async def main(args: argparse.Namespace, s: Settings) -> Path:
             positions={t: d.positions for t, d in topics.items()},
             progress=progress,
         )
+    except QuotaExhaustedError as exc:
+        # Expected on a free tier. Exits non-zero: a partial run is not a result.
+        raise SystemExit(quota_stop_message(exc, progress, len(items))) from exc
     finally:
         await driver.close()
     doc = results_document(
