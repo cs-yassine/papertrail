@@ -69,3 +69,29 @@ Read from the run's stored replies, per question:
 
 The demo default stays `v05`. These are gold items: they explain the row and must not be used to
 tune prompts or thresholds. P8 tunes on dev sets.
+
+## Switched-off rows (2026-12-26, commit `1d65b42`)
+Both replay `agent-v1`'s stored replies up to the point the switch changes something. **Neither
+met its bar** ([critique](../preregistration/agent-v1-no-critique.md),
+[gate](../preregistration/agent-v1-no-gate.md)). No exclusions and no system failures.
+
+| | v05.1 | agent-v1 | critique off | gate off |
+|---|---|---|---|---|
+| false answers | 0 | 0 | 0 | 0 |
+| false refusals (of 34) | 3 | 5 | 5 | 5 |
+| conflict surfaced (of 8) | 6 | 8 | 7 | 8 |
+| correctness | 0.7375 | 0.6875 | 0.7000 | 0.5375 |
+| conflict false alarms (of 32) | 4 | 3 | 2 | 15 |
+| degraded answers | - | 1 | 0 | 14 |
+
+- **Critique off** (exact replay): three scores moved. `multi_hop-cot_faithfulness-226f0960` and
+  `conflict-faith-01` gained half a point each; `conflict-emergence-02` lost half a point and one
+  side. The critique roughly breaks even, for about one extra call per question.
+- **Gate off is confounded, which the pre-registration did not foresee.** `draft_problems`
+  requires both positions to be cited when *relevant* cards hold both. With the gate off every
+  card is relevant, so the rule also fires on questions that are not about the disagreement. It
+  caused 11 of the 14 degraded answers and cost them 7.5 points; the other questions gained 1.5.
+  The row shows that this rule needs the gate. It does not show what the gate's filter is worth.
+- **Correction to the refusals above:** all three agent rows refuse the same five questions. The two
+  attributed to the gate are refused by the writer when the gate is off. On these questions,
+  loosening the gate alone would not have prevented a refusal.
