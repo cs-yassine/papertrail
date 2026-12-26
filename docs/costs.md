@@ -567,7 +567,8 @@ revise, critique, degrade: 7 calls):
 **The row needs two daily windows, because of requests on 20b.** It stops cleanly at the cap and
 resumes the next day.
 
-**Measured, 2026-12-25 and 26** (local rate-limit ledger; 32 questions, then 8):
+**Measured, 2026-12-25 and 26** (local rate-limit ledger; 32 questions, then 8).
+Run times: 2026-12-25 10:39–10:52 UTC and 2026-12-26 18:56–18:58 UTC.
 
 | bucket | requests, first + second window | tokens |
 |---|---|---|
