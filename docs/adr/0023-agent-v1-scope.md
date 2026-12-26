@@ -40,3 +40,32 @@ about 68 requests a day.
   One code rule was corrected after the 20b smoke run on 10 gold items: pinning had covered only
   the cards stance expansion added, narrower than the approved plan, and `conflict-emergence-01`
   lost one side to the gate. No prompt or threshold was changed because of a gold item.
+
+## Gold row (`evals/results/agent-v1.json`, 2026-12-25 and 26, commit `d9bfb98`)
+**The bar in `docs/preregistration/agent-v1.md` was not met.** False answers 0 and conflict
+surfaced 8/8 hold. False refusals 5/34 (bar 3) and correctness 0.6875 (bar 0.7375) do not. There
+were no exclusions, no system failures and no cached calls; one answer was degraded.
+
+| slice | correctness v05.1 → agent-v1 | false refusals v05.1 → agent-v1 |
+|---|---|---|
+| direct (12) | 0.833 → 0.833 | 0 → 1 |
+| multi-hop (8) | 0.688 → 0.438 | 2 → 2 |
+| conflict (8) | 0.562 → 0.562 | 0 → 0 |
+| paraphrase (6) | 0.583 → 0.583 | 1 → 2 |
+| unanswerable (6) | 1.000 → 1.000 | - |
+
+Read from the run's stored replies, per question:
+- **Refusals:** the gate found nothing relevant for `direct-cot_faithfulness-6882a92a` and
+  `paraphrase-03`. The writer refused `paraphrase-01` and both multi-hop items, although the gate
+  had passed 1, 5 and 2 cards.
+- **`multi_hop-cot_faithfulness-226f0960` (1 → 0):** the critic objected, correctly, that the cited
+  claim does not say faithfulness varies with size. The revision then said so explicitly, which
+  the judge scored as contradicting the gold answer.
+- **`multi_hop-emergent_abilities-05ec94e5` (1 → 0):** the gate and the critic both passed. The
+  writer added the opposing equal-scaling position, which the judge scored as a contradiction.
+- **`conflict-faith-01` (0.5 → 0):** rejected twice by the critic, so it was degraded. It still
+  counts as surfacing the conflict, because the quoted claims come from both sides.
+  `conflict-emergence-02` went from 0.5 to 1, so the slice did not move.
+
+The demo default stays `v05`. These are gold items: they explain the row and must not be used to
+tune prompts or thresholds. P8 tunes on dev sets.

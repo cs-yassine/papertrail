@@ -11,9 +11,10 @@ structured LLM call writes the answer, cites claims by number, states its confid
 says "not covered by this corpus" when nothing retrieved answers the question.
 
 **Status: v0.5.** Working end to end on a local graph: ingestion, hybrid retrieval, a one-call
-answerer, an eval harness with a frozen 40-item gold set, and a demo UI. Not built yet: the
-agent loop with self-critique, a dedicated relevance gate, streaming, deployment
-([what's next](#whats-next)).
+answerer, an eval harness with a frozen 40-item gold set, and a demo UI. A bounded agent with a
+relevance gate and self-critique is built and measured, but it **missed its success bar**, so
+the demo still uses the one-call answerer ([results](#results)). Not built yet: streaming,
+deployment ([what's next](#whats-next)).
 
 ![Demo: a question about RAG vs long context, answered with citation chips; clicking a chip highlights the cited claim in the evidence panel, grouped by position](docs/screenshots/demo.gif)
 
@@ -40,26 +41,27 @@ answerer on the real graph.
 
 ## Results
 
-40-item gold set, frozen 2026-12-18 (sha256 `852e7c7c…`). All three systems are committed runs:
+40-item gold set, frozen 2026-12-18 (sha256 `852e7c7c…`). All four systems are committed runs:
 [`baseline.json`](evals/results/baseline.json),
 [`v05-retrieval.json`](evals/results/v05-retrieval.json),
-[`v05.1-retrieval.json`](evals/results/v05.1-retrieval.json). Produced by
-`make eval-report LABELS="baseline v05-retrieval v05.1-retrieval"`.
+[`v05.1-retrieval.json`](evals/results/v05.1-retrieval.json),
+[`agent-v1.json`](evals/results/agent-v1.json). Produced by
+`make eval-report LABELS="baseline v05-retrieval v05.1-retrieval agent-v1"`.
 
-| metric | baseline (naive RAG) | v0.5 (hybrid + stance retrieval) | v0.5.1 (+ query rewriting) |
-|---|---|---|---|
-| hit@5 | 0.500 | 0.588 | 0.588 |
-| citation precision | 0.427 | 0.384 | 0.429 |
-| citation recall | 0.441 | 0.493 | 0.551 |
-| correctness (judge) | 0.625 | 0.675 | 0.738 |
-| correct refusal | 1.000 | 1.000 | 1.000 |
-| false answer | 0.000 | 0.000 | 0.000 |
-| false refusal | 0.088 | 0.176 | 0.088 |
-| conflict surfaced | 0.000 | 0.875 | 0.750 |
-| conflict false alarm | 0.031 | 0.094 | 0.125 |
-| latency p50 / p95 (s) | 0.62 / 4.24 | 1.00 / 40.55 | not measured (cached) |
-| LLM calls per query | 1 | 1 | 2 |
-| list-price-equivalent $ per query | 0.00033 | 0.00051 | not measured (cached) |
+| metric | baseline (naive RAG) | v0.5 (hybrid + stance retrieval) | v0.5.1 (+ query rewriting) | agent-v1 (+ gate, expansion, critique) |
+|---|---|---|---|---|
+| hit@5 | 0.500 | 0.588 | 0.588 | 0.588 |
+| citation precision | 0.427 | 0.384 | 0.429 | 0.445 |
+| citation recall | 0.441 | 0.493 | 0.551 | 0.544 |
+| correctness (judge) | 0.625 | 0.675 | 0.738 | 0.688 |
+| correct refusal | 1.000 | 1.000 | 1.000 | 1.000 |
+| false answer | 0.000 | 0.000 | 0.000 | 0.000 |
+| false refusal | 0.088 | 0.176 | 0.088 | 0.147 |
+| conflict surfaced | 0.000 | 0.875 | 0.750 | 1.000 |
+| conflict false alarm | 0.031 | 0.094 | 0.125 | 0.094 |
+| latency p50 / p95 (s) | 0.62 / 4.24 | 1.00 / 40.55 | not measured (cached) | 14.06 / 55.53 |
+| LLM calls per query | 1 | 1 | 2 | 4.1 |
+| list-price-equivalent $ per query | 0.00033 | 0.00051 | not measured (cached) | 0.00089 |
 
 Latencies were measured during a batch run under the free-tier 8K tokens-per-minute limit
 and include rate-limit waiting: in the slowest v0.5 items the model call itself took under
@@ -98,6 +100,31 @@ correctness 0.738 (bar ≥ 0.625). Paraphrase correctness returns to the baselin
 - With one run on 40 items, a change of one or two items is within noise. The cause was
   diagnosed on the gold paraphrase items; settings were chosen on a separate 11-item dev set.
 
+**agent-v1: a bounded agent, and a miss.** The agent adds a relevance gate, one graph expansion,
+a hedged route and a critique with one revision
+([ADR-0023](docs/adr/0023-agent-v1-scope.md)). Its [success bar](docs/preregistration/agent-v1.md)
+was "no worse than v0.5.1 on anything", and **it was not met**: two of four conditions failed.
+
+| condition | bar | agent-v1 | held |
+|---|---|---|---|
+| false answers | 0 | 0 | yes |
+| conflict surfaced | ≥ 6 / 8 | 8 / 8 | yes |
+| false refusals | ≤ 3 / 34 | 5 / 34 | **no** |
+| correctness | ≥ 0.7375 | 0.6875 | **no** |
+
+- **Better:** every conflict item now cites both sides.
+- **Worse:** all of the net correctness loss is in multi-hop questions (0.688 → 0.438, two of 8
+  items). The other slices' correctness is unchanged.
+- The two new false refusals scored 0 in v0.5.1 as well, so they cost no correctness. Of the five,
+  the gate caused two; in the other three the writer refused after the gate had found relevant
+  cards.
+- The critique can hurt. In one multi-hop item it was right that a claim did not support the
+  sentence, but the revision then contradicted the expected answer. In one conflict item it
+  rejected the draft twice, and the reader got quoted claims instead of an answer.
+- It makes 4.1 calls per question instead of 2, at a list-price equivalent of $0.00089. Latency
+  is measured with no cached reply, but includes waiting for a limit of 10 requests a minute.
+- This is one run on 40 items, and a change of one or two items is within noise.
+
 ## What didn't work
 
 - **LLM-judged claim contradictions.** The original design linked claims with
@@ -123,8 +150,8 @@ correctness 0.738 (bar ≥ 0.625). Paraphrase correctness returns to the baselin
   few sources.
 - **Evidence is grouped by the paper's position, not the claim's.** A side can include a
   definitional claim from a paper holding that position.
-- **Refusal comes from the synthesis call**, not from a dedicated relevance gate. The gate
-  arrives with the agent (Phase 8).
+- **Refusal comes from the synthesis call** in the demo, not from a dedicated relevance gate. The
+  agent has one, but is not the default because it missed its bar.
 - **Extraction can misattribute.** A claim can state a view the paper cites rather than its
   own finding (one known case, in 2409.01666).
 - **100 papers, free-tier models.** Generation uses `gpt-oss-120b`, the judge
@@ -188,9 +215,8 @@ builds the full corpus over several days of free quota.
 
 ## What's next
 
-- **Agent with self-critique** (Phases 7–8): a bounded LangGraph loop — rewrite, plan,
-  retrieve, grade, expand, synthesize, critique — with a dedicated relevance gate. It
-  replaces the answerer behind the same API and is reported as a new row.
+- **Tuning the agent** (Phase 8): rows with the gate and the critique switched off, to see what
+  each one costs and earns, then tuning on dev sets. It becomes the default only if it earns it.
 - **Streaming UI** (Phase 9): status events while the agent works, the answer only after
   critique passes.
 - **MCP server and tracing** (Phase 10), then **CI eval gate and deployment** on free tiers

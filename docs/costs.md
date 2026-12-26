@@ -567,6 +567,16 @@ revise, critique, degrade: 7 calls):
 **The row needs two daily windows, because of requests on 20b.** It stops cleanly at the cap and
 resumes the next day.
 
+**Measured, 2026-12-25 and 26** (local rate-limit ledger; 32 questions, then 8):
+
+| bucket | requests, first + second window | tokens |
+|---|---|---|
+| 120b | 38 + 3 = 41 | 43,871 |
+| 20b | 100 + 24 = 124 | 91,975 |
+| qwen (judge) | 31 + 2 = 33 | 23,415 |
+
+The projection held, slightly on the high side. 20b's 100 requests a day was the limit that bound.
+
 ## Throughput projections
 
 ### Measured: extraction cost per paper (Phase 0.5 spike, 2026-09-25, n=10)
