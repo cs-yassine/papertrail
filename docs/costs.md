@@ -578,6 +578,17 @@ Run times: 2026-12-25 10:39–10:52 UTC and 2026-12-26 18:56–18:58 UTC.
 
 The projection held, slightly on the high side. 20b's 100 requests a day was the limit that bound.
 
+**Switched-off rows, measured 2026-12-26** (local ledger, 19:49–20:10 UTC). Both replay `agent-v1`'s
+stored replies, so only new calls count. Judge figures include calls refused by the per-minute limit.
+
+| row | 120b | 20b | qwen (judge) |
+|---|---|---|---|
+| `agent-v1-no-critique` | 0 | 0 | 14 (6 refused) |
+| `agent-v1-no-gate` | 57 | 20 | 36 (7 refused) |
+
+Gate-off was projected at 40 to 50 requests on 120b and on 20b. It used more on 120b (17 revisions)
+and fewer on 20b, because most drafts failed a code check before any critique call.
+
 ## Throughput projections
 
 ### Measured: extraction cost per paper (Phase 0.5 spike, 2026-09-25, n=10)

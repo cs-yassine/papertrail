@@ -126,6 +126,30 @@ was "no worse than v0.5.1 on anything", and **it was not met**: two of four cond
   is measured with no cached reply, but includes waiting for a limit of 10 requests a minute.
 - This is one run on 40 items, and a change of one or two items is within noise.
 
+**What each part costs: two rows with one part switched off.** Each replays agent-v1's stored
+replies, so only the switched part changes; latency and cost are not measured. Each had its own
+bar, committed before the run ([critique](docs/preregistration/agent-v1-no-critique.md),
+[gate](docs/preregistration/agent-v1-no-gate.md)). **Neither was met.**
+
+| | v0.5.1 | agent-v1 | critique off | gate off |
+|---|---|---|---|---|
+| correctness | 0.738 | 0.688 | 0.700 (bar 0.7125) | 0.5375 (bar 0.7375) |
+| false answers | 0 | 0 | 0 | 0 |
+| false refusals (of 34) | 3 | 5 | 5 | 5 (bar 3) |
+| conflict surfaced (of 8) | 6 | 8 | 7 | 8 |
+| conflict false alarms (of 32) | 4 | 3 | 2 | 15 |
+| degraded answers | - | 1 | 0 | 14 |
+
+- The critique roughly breaks even: without it two answers score half a point more and one scores
+  half a point less.
+- The gate-off row does not isolate the gate. A code rule makes the answer cite both positions when
+  the relevant claims hold both, and without the gate every claim counts as relevant. That rule
+  caused 11 of the 14 degraded answers. We did not foresee this when setting the bar.
+- All three agent rows refuse the same five questions, so the writer refuses them with or without
+  the gate. This corrects the split above.
+- Files: [`agent-v1-no-critique.json`](evals/results/agent-v1-no-critique.json),
+  [`agent-v1-no-gate.json`](evals/results/agent-v1-no-gate.json).
+
 ## What didn't work
 
 - **LLM-judged claim contradictions.** The original design linked claims with
@@ -216,8 +240,8 @@ builds the full corpus over several days of free quota.
 
 ## What's next
 
-- **Tuning the agent** (Phase 8): rows with the gate and the critique switched off, to see what
-  each one costs and earns, then tuning on dev sets. It becomes the default only if it earns it.
+- **Tuning the agent** (Phase 8): the two switched-off rows are done; next is tuning on dev sets,
+  the writer's refusals included. It becomes the default only if it earns it.
 - **Streaming UI** (Phase 9): status events while the agent works, the answer only after
   critique passes.
 - **MCP server and tracing** (Phase 10), then **CI eval gate and deployment** on free tiers
