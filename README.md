@@ -98,7 +98,8 @@ correctness 0.738 (bar ≥ 0.625). Paraphrase correctness returns to the baselin
   much, which was the question. False refusal counts that as an improvement.
 - One conflict item no longer surfaces both sides, and conflict false alarms go from 3 to 4 of 32.
 - With one run on 40 items, a change of one or two items is within noise. The cause was
-  diagnosed on the gold paraphrase items; settings were chosen on a separate 11-item dev set.
+  diagnosed on the gold paraphrase items; settings were chosen on a separate
+  11-item dev set, written by Claude Code.
 
 **agent-v1: a bounded agent, and a miss.** The agent adds a relevance gate, one graph expansion,
 a hedged route and a critique with one revision
