@@ -95,3 +95,22 @@ met its bar** ([critique](../preregistration/agent-v1-no-critique.md),
 - **Correction to the refusals above:** all three agent rows refuse the same five questions. The two
   attributed to the gate are refused by the writer when the gate is off. On these questions,
   loosening the gate alone would not have prevented a refusal.
+
+## Follow-up row: gate and critique both off (2026-12-26, commit `3dc5c03`)
+Planned after the two rows above were read, to remove the citation rule that confounded gate-off.
+An exact replay of the gate-off first drafts, no exclusions. **It met its
+[bar](../preregistration/agent-v1-no-gate-no-critique.md)**, with no margin on conflicts:
+correctness 0.7375 (bar 0.7250), conflict surfaced 6/8 (bar 6).
+
+- **Against critique off** (the gate switch alone): correctness 0.7000 → 0.7375, conflict surfaced
+  7/8 → 6/8. Four scores moved: `multi_hop-cot_faithfulness-226f0960` (+0.5),
+  `multi_hop-emergent_abilities-05ec94e5` (+1), `conflict-emergence-02` (+0.5) and
+  `conflict-faith-02` (-0.5). So on this set the gate's filter, with the expansion that depends on
+  it, costs more than it earns.
+- **Against v05.1:** equal on correctness (0.7375) and conflict surfaced (6/8), with two more false
+  refusals (5/34 against 3/34). Those two questions scored 0 in v05.1 as well. With both parts off
+  the agent is close to v05.1 plus stance tags on the cards, so this is a return to v05.1's level,
+  not an improvement on it.
+- **What the gate and critique do buy:** conflict surfaced 8/8 with both on, against 6/8.
+- **What this cannot show:** false answers are 0 in every row, so six unanswerable questions cannot
+  tell whether the gate protects against them. That needs the larger dev set.

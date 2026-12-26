@@ -585,6 +585,7 @@ stored replies, so only new calls count. Judge figures include calls refused by 
 |---|---|---|---|
 | `agent-v1-no-critique` | 0 | 0 | 14 (6 refused) |
 | `agent-v1-no-gate` | 57 | 20 | 36 (7 refused) |
+| `agent-v1-no-gate-no-critique` (20:33–20:39 UTC) | 0 | 0 | 29 (14 refused) |
 
 Gate-off was projected at 40 to 50 requests on 120b and on 20b. It used more on 120b (17 revisions)
 and fewer on 20b, because most drafts failed a code check before any critique call.
