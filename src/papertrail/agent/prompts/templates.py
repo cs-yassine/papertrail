@@ -13,6 +13,7 @@ from papertrail.answer.prompts import V05_RULES
 GRADE_PROMPT_VERSION = "grade-v1"
 GRADE_SCORED_PROMPT_VERSION = "grade-v2"
 SYNTH_PROMPT_VERSION = "agent-synth-v1"
+SYNTH_PARTIAL_PROMPT_VERSION = "agent-synth-v2"
 CRITIQUE_PROMPT_VERSION = "critique-v1"
 REVISE_PROMPT_VERSION = "revise-v1"
 REWRITE_HISTORY_PROMPT_VERSION = "rewrite-hist-v1"
@@ -50,6 +51,16 @@ SYNTH_SYSTEM = (
     V05_RULES
     + "\nA claim marked with a position, such as (2023 \u00b7 topic: position), comes from "
     "a paper that holds that position."
+)
+
+SYNTH_PARTIAL_SYSTEM = (
+    SYNTH_SYSTEM
+    + "\nBefore you refuse, check each claim on its own. One claim that answers the question, or "
+    "a distinct part of it, is enough for an answer: report what it says, say in one plain "
+    "sentence which part of the question the claims do not cover, without guessing the answer, "
+    "and set confidence to hedged. Refuse only when no claim answers any part.\n"
+    "A claim on the same general subject, but not about the thing, quantity or condition the "
+    "question asks for, does not answer any part of it."
 )
 
 CRITIQUE_SYSTEM = (
@@ -93,6 +104,9 @@ GRADE_SCORED_PROMPT = ChatPromptTemplate.from_messages(
     [("system", GRADE_SCORED_SYSTEM), ("human", _CONTEXT)]
 )
 SYNTH_PROMPT = ChatPromptTemplate.from_messages([("system", SYNTH_SYSTEM), ("human", _CONTEXT)])
+SYNTH_PARTIAL_PROMPT = ChatPromptTemplate.from_messages(
+    [("system", SYNTH_PARTIAL_SYSTEM), ("human", _CONTEXT)]
+)
 CRITIQUE_PROMPT = ChatPromptTemplate.from_messages(
     [
         ("system", CRITIQUE_SYSTEM),

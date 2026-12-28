@@ -5,6 +5,9 @@ similarity cut that needs no model. Refusals happen before the critique, so swit
 changes none of them. The writer runs on MODEL_SMALL: MODEL_LARGE is kept for eval rows, so
 these counts do not predict a gold row's scores.
 
+A ``grade-v2`` cut stops as soon as the rule can no longer pick it. If the writer causes enough
+false refusals under the gate the rule picks, ``agent-synth-v2`` is then tried with that gate.
+
 Refuses to run if a dev question is a gold question. Replies are cached: after a quota stop, run
 it again and it resumes. The rule is in ``docs/preregistration/dev-gate-tuning.md``. Every number
 printed comes from this run, and the evidence goes to ``docs/reviews/dev_gate_sweep.json``.
@@ -15,6 +18,7 @@ from __future__ import annotations
 import asyncio
 import json
 import uuid
+from collections.abc import Callable, Sequence
 from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
@@ -32,8 +36,10 @@ from papertrail.evals.run import eval_runtime
 from papertrail.evals.tune_gate import (
     Outcome,
     RefusedBy,
+    Tally,
     card_quality,
     group_of,
+    ruled_out,
     select,
     similarity_cuts,
     tally,
@@ -47,10 +53,12 @@ from scripts.draft_dev_gate import read_jsonl
 OUT = REVIEWS_DIR / "dev_gate_sweep.json"
 LABELS = LabelStore(REVIEWS_DIR / "dev_gate_labels_claude.csv", key="item_id", value="label")
 CURRENT = "grade-v1"
+GATE_OFF = "gate off"  # always run in full: it shows what the gate protects against
+WRITER = "agent-synth-v2"
 # Closest to today first: that order breaks ties in the rule.
 SETTINGS: dict[str, dict[str, Any]] = {
     CURRENT: {"gate_prompt": "grade-v1"},
-    "gate off": {"agent_gate": False},
+    GATE_OFF: {"agent_gate": False},
     "grade-v2 >= 2": {"gate_prompt": "grade-v2", "gate_min_score": 2},
     "grade-v2 >= 1": {"gate_prompt": "grade-v2", "gate_min_score": 1},
     "grade-v2 >= 3": {"gate_prompt": "grade-v2", "gate_min_score": 3},
@@ -69,7 +77,10 @@ def dev_settings(s: Settings, **changes: Any) -> Settings:
 
 
 async def run_setting(
-    items: list[DevGateItem], s: Settings, retriever: HybridGraphRetriever
+    items: Sequence[DevGateItem],
+    s: Settings,
+    retriever: HybridGraphRetriever,
+    stop: Callable[[list[Outcome]], bool],
 ) -> tuple[list[Outcome], list[dict[str, Any]]]:
     base, calls = eval_runtime(default_runtime())
     deps = AgentDeps(replace(base, settings=s), retriever, catalog.load_topics(s.topics_path))
@@ -102,6 +113,8 @@ async def run_setting(
                 "answer": st.answer,
             }
         )
+        if stop(outcomes):
+            break
     return outcomes, details
 
 
@@ -117,12 +130,15 @@ async def main() -> None:
     print(f"dev questions: {sizes}")
 
     driver = AsyncGraphDatabase.driver(s.neo4j_uri, auth=(s.neo4j_user, s.neo4j_password))
-    tallies, report = [], {}
+    tallies: list[Tally] = []
+    report: dict[str, Any] = {}
+    failed: set[str] = set()
     try:
         retriever = retriever_from_settings(s, driver, default_runtime())
         top = {}
         for i in items:
-            hits = await retriever.store.vector(retriever.embed(i.question), 1)
+            # As deep as the retriever looks: inactive claims are filtered out after the search.
+            hits = await retriever.store.vector(retriever.embed(i.question), retriever.leg_k)
             top[i.id] = hits[0].score
         cuts = similarity_cuts(top, groups)
         for group in ("answer", "refuse"):
@@ -131,27 +147,52 @@ async def main() -> None:
         best = min((c for c in cuts if c.false_answers == 0), key=lambda c: c.false_refusals)
         print(f"best cut with no false answer: {best}")
 
-        for name, changes in SETTINGS.items():
-            try:
-                outcomes, details = await run_setting(items, dev_settings(s, **changes), retriever)
-            except QuotaExhaustedError as exc:
-                print(f"\nQuota stop in '{name}': {exc}. Resume: make tune-thresholds")
+        async def measure(name: str, changes: dict[str, Any], in_full: bool) -> None:
+            def stop(so_far: list[Outcome]) -> bool:
+                return not in_full and ruled_out(so_far, groups, tallies[0], s.dev_gate_min_gain)
+
+            # Today's false refusals first, so a setting that cannot win stops early.
+            order = sorted(items, key=lambda i: i.id not in failed)
+            changed = dev_settings(s, **changes)
+            outcomes, details = await run_setting(order, changed, retriever, stop)
+            if len(outcomes) < len(items):
+                report[name] = {"ruled_out_after": len(outcomes), "items": details}
+                last = details[-1]
+                print(f"{name:14} ruled out after {len(outcomes)} questions: {last['item_id']}")
                 return
             t = tally(name, outcomes, groups)
             kept = {d["item_id"]: frozenset(d["relevant"]) for d in details}
             quality = card_quality(cards.values(), kept, labels)
             tallies.append(t)
             report[name] = {"tally": asdict(t), "cards": asdict(quality), "items": details}
+            if name == CURRENT:
+                failed.update(
+                    o.item_id for o in outcomes if o.refused_by and groups[o.item_id] == "answer"
+                )
             print(
                 f"{name:14} false answers {t.false_answers}, false refusals {t.false_refusals} "
                 f"(gate {t.gate_refusals}, writer {t.writer_refusals}), requests {t.calls}, "
                 f"answered without evidence {t.answered_without_evidence} | "
                 f"cards kept {quality.kept}, right {quality.kept_relevant} of {quality.relevant}"
             )
+
+        try:
+            for name, changes in SETTINGS.items():
+                await measure(name, changes, in_full=name in (CURRENT, GATE_OFF))
+            gate = select(tallies, CURRENT, s.dev_gate_min_gain)
+            print(f"\nrule selects the gate: {gate}")
+            chosen = gate
+            base = next(t for t in tallies if t.setting == gate)
+            if base.writer_refusals >= s.dev_gate_min_gain:
+                name = f"{gate} + {WRITER}"
+                await measure(name, SETTINGS[gate] | {"agent_writer_prompt": WRITER}, in_full=True)
+                chosen = select([base, tallies[-1]], gate, s.dev_gate_min_gain)
+            print(f"rule selects: {chosen}")
+        except QuotaExhaustedError as exc:
+            print(f"\nQuota stop: {exc}. Resume: make tune-thresholds")
+            return
     finally:
         await driver.close()
-    chosen = select(tallies, CURRENT, s.dev_gate_min_gain)
-    print(f"\nrule selects: {chosen}")
     OUT.write_text(
         json.dumps(
             {
@@ -160,6 +201,7 @@ async def main() -> None:
                 "top_similarity": top,
                 "similarity_cuts": [asdict(c) for c in cuts],
                 "settings": report,
+                "selected_gate": gate,
                 "selected": chosen,
             },
             indent=1,

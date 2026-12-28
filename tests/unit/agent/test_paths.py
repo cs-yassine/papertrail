@@ -222,3 +222,17 @@ async def test_the_scored_gate_keeps_cards_at_or_above_the_cut(tmp_path: Path) -
         got = await kit.ask()
         assert got.state.relevant == want  # card 99 was never offered
         assert "score" in kit.prompts(SMALL)[1][0]
+
+
+async def test_the_writer_prompt_follows_its_setting(tmp_path: Path) -> None:
+    rule = "Refuse only when no claim answers any part."
+    for version, there in (("agent-synth-v1", False), ("agent-synth-v2", True)):
+        kit = make_kit(
+            tmp_path / version,
+            [rewrite(), grade(1, 2), critique()],
+            [draft("A [1].", 1)],
+            agent_writer_prompt=version,
+        )
+        await kit.ask()
+        assert (rule in kit.prompts(LARGE)[0][0]) is there
+        assert version in {c.prompt_version for c in kit.calls.calls}

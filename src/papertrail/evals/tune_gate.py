@@ -82,6 +82,16 @@ def select(tallies: Sequence[Tally], current: str, min_gain: int) -> str:
     return best.setting if today.false_refusals - best.false_refusals >= min_gain else current
 
 
+def ruled_out(
+    outcomes: Iterable[Outcome], groups: Mapping[str, Group], today: Tally, min_gain: int
+) -> bool:
+    """True once ``select`` can no longer pick this setting, whatever the other questions do."""
+    seen = [(groups[o.item_id], o.refused_by) for o in outcomes]
+    false_answers = sum(g == "refuse" and by is None for g, by in seen)
+    false_refusals = sum(g == "answer" and by is not None for g, by in seen)
+    return false_answers > 0 or today.false_refusals - false_refusals < min_gain
+
+
 @dataclass(frozen=True)
 class Cut:
     """Refuse when the closest claim is less similar than ``threshold``."""

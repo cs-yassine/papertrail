@@ -34,3 +34,10 @@ eval rows. The critique is off: refusals happen before it.
 ## What follows
 - If anything is adopted, one gold row `agent-v2` with its own pre-registration and `agent-v1`'s
   bar. If nothing is, there is no new gold row and the result is reported as null.
+
+## Amendment, 2026-12-28 (after `grade-v1` ran, before any other setting finished)
+`grade-v1`: 0 false answers and 3 false refusals, all by the writer. To save requests, a `grade-v2`
+cut now stops once the rule can no longer pick it: at its first false answer, or when it has more
+than 1 false refusal. This cannot change which setting is selected; the stopped settings have no
+full counts. Gate off still runs in full. The new writer prompt, `agent-synth-v2`, was written
+after reading those 3 refusals and before it ran on anything.

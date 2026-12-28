@@ -16,6 +16,7 @@ from papertrail.evals.tune_gate import (
     Tally,
     card_quality,
     group_of,
+    ruled_out,
     select,
     similarity_cuts,
     tally,
@@ -69,6 +70,15 @@ def test_a_false_answer_rules_a_setting_out_however_few_it_refuses() -> None:
 def test_the_current_setting_stays_unless_the_gain_is_large_enough() -> None:
     assert select([_t("now", 0, 5), _t("b", 0, 4)], "now", 2) == "now"
     assert select([_t("now", 0, 5), _t("b", 0, 3)], "now", 2) == "b"
+
+
+def test_ruled_out_only_when_the_rule_could_no_longer_pick_it() -> None:
+    today = _t("now", 0, 3)
+    refusals = [Outcome("a1", "writer", 2), Outcome("a2", "gate", 2)]
+    assert not ruled_out(refusals[:1], GROUPS, today, 2)  # 1 false refusal still saves 2
+    assert ruled_out(refusals, GROUPS, today, 2)
+    assert ruled_out([Outcome("t", None, 2)], GROUPS, today, 2)
+    assert not ruled_out([Outcome("m", "gate", 2), Outcome("t", "gate", 2)], GROUPS, today, 2)
 
 
 def test_ties_go_to_fewer_requests_then_to_the_setting_closest_to_today() -> None:

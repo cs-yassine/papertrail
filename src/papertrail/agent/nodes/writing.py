@@ -13,6 +13,7 @@ from papertrail.agent.prompts.templates import (
     CRITIQUE_PROMPT_VERSION,
     REVISE_PROMPT,
     REVISE_PROMPT_VERSION,
+    SYNTH_PARTIAL_PROMPT,
     SYNTH_PROMPT,
     SYNTH_PROMPT_VERSION,
 )
@@ -41,12 +42,13 @@ def _render(cards: Sequence[Card], deps: AgentDeps) -> str:
 
 
 async def synthesize(state: AgentState, deps: AgentDeps) -> dict[str, Any]:
+    version = deps.settings.agent_writer_prompt
     draft = await call_structured(
         Task.SYNTHESIZE,
-        SYNTH_PROMPT,
+        SYNTH_PROMPT if version == SYNTH_PROMPT_VERSION else SYNTH_PARTIAL_PROMPT,
         {"cards": _render(context_cards(state, deps.topics), deps), "question": state.asked},
         AnswerDraft,
-        prompt_version=SYNTH_PROMPT_VERSION,
+        prompt_version=version,
         runtime=deps.runtime,
     )
     update: dict[str, Any] = {"draft": draft}
