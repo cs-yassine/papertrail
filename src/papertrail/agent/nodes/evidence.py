@@ -10,6 +10,8 @@ from papertrail.agent.nodes.deps import AgentDeps
 from papertrail.agent.prompts.templates import (
     GRADE_PROMPT,
     GRADE_PROMPT_VERSION,
+    GRADE_SCORED_PROMPT,
+    GRADE_SCORED_PROMPT_VERSION,
     REWRITE_HISTORY_PROMPT,
     REWRITE_HISTORY_PROMPT_VERSION,
 )
@@ -33,6 +35,15 @@ class FollowUp(BaseModel):
 
 class Relevance(BaseModel):
     relevant_ids: list[int] = Field(default_factory=list)
+
+
+class CardScore(BaseModel):
+    id: int
+    score: int = Field(ge=0, le=3)
+
+
+class ScoredRelevance(BaseModel):
+    scores: list[CardScore] = Field(default_factory=list)
 
 
 async def rewrite(state: AgentState, deps: AgentDeps) -> dict[str, Any]:
@@ -92,18 +103,35 @@ async def grade(state: AgentState, deps: AgentDeps) -> dict[str, Any]:
         return {}
     offered = [c.n for c in new]
     if deps.settings.agent_gate:
+        chosen = await _relevant_ids(new, state.asked, deps)
+        kept = [n for n in offered if n in chosen]  # unknown numbers are dropped
+    else:
+        kept = offered
+    return {"graded": (*state.graded, *offered), "relevant": (*state.relevant, *kept)}
+
+
+async def _relevant_ids(cards: list[Card], question: str, deps: AgentDeps) -> set[int]:
+    values = {"cards": render_flat(cards), "question": question}
+    s = deps.settings
+    if s.gate_prompt == GRADE_PROMPT_VERSION:
         got = await call_structured(
             Task.GRADE,
             GRADE_PROMPT,
-            {"cards": render_flat(new), "question": state.asked},
+            values,
             Relevance,
             prompt_version=GRADE_PROMPT_VERSION,
             runtime=deps.runtime,
         )
-        kept = [n for n in offered if n in set(got.relevant_ids)]  # unknown numbers are dropped
-    else:
-        kept = offered
-    return {"graded": (*state.graded, *offered), "relevant": (*state.relevant, *kept)}
+        return set(got.relevant_ids)
+    scored = await call_structured(
+        Task.GRADE,
+        GRADE_SCORED_PROMPT,
+        values,
+        ScoredRelevance,
+        prompt_version=GRADE_SCORED_PROMPT_VERSION,
+        runtime=deps.runtime,
+    )
+    return {c.id for c in scored.scores if c.score >= s.gate_min_score}
 
 
 async def expand(state: AgentState, deps: AgentDeps) -> dict[str, Any]:

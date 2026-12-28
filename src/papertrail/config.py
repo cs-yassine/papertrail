@@ -174,6 +174,10 @@ class Settings(BaseSettings):
     max_revisions: int = Field(default=1, ge=0)
     max_expansions: int = Field(default=1, ge=0)
     agent_gate: bool = True  # off: every retrieved card counts as relevant (an ablation row)
+    # grade-v1 returns the relevant cards; grade-v2 scores each card 0-3 and keeps those at or
+    # above gate_min_score. Changing either is a new eval row (ADR-0007).
+    gate_prompt: Literal["grade-v1", "grade-v2"] = "grade-v1"
+    gate_min_score: int = Field(default=2, ge=1, le=3)
     agent_critique: bool = True  # off: the first draft is the answer (an ablation row)
     agent_expand_max: int = 6  # concept neighbours added by the one expansion
     agent_degraded_cards: int = 3  # claim cards shown verbatim by a degraded answer
@@ -279,6 +283,8 @@ class Settings(BaseSettings):
     dev_gate_owner_sample: int = 12
     dev_gate_min_kappa: float = 0.6  # per card: relevant or not
     dev_gate_min_same_answer: int = 10  # questions: "no" against "yes" or "partly"
+    # Adopt a tuned setting only if it saves this many dev false refusals (dev-gate-tuning.md).
+    dev_gate_min_gain: int = 2
     # make dev-retrieval (ADR-0020): the sweep grid, the tuning-only dev set and the conflict
     # guard questions (the 3 non-gold topic questions of the 20b live smoke).
     dev_paraphrase_path: Path = Path("evals/dev_paraphrase.jsonl")

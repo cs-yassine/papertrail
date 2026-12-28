@@ -13,7 +13,7 @@ NEO4J_TEST_URI := bolt://localhost:7687
 .PHONY: dev check test test-int \
         ingest eval-smoke eval-full run-api run-ui demo audit-budgets snapshot-graph \
         link project-linking apply-stances search eval-report workbench draft-gold draft-dev-paraphrase dev-retrieval \
-        audit-synthesis audit-agent ui-check draft-dev-gate dev-gate dev-gate-agreement
+        audit-synthesis audit-agent ui-check draft-dev-gate dev-gate dev-gate-agreement tune-thresholds
 
 ## --- Implemented (Phase 0) ---
 
@@ -113,6 +113,10 @@ dev-gate:
 # The owner's blind sample against Claude Code's labels, with the bars set in config. No LLM.
 dev-gate-agreement:
 	uv run python -m scripts.dev_gate_agreement
+
+# Sweep the gate on evals/dev_gate.jsonl, writer on MODEL_SMALL. Dev only, cached, resumable.
+tune-thresholds:
+	uv run python -m scripts.tune_thresholds
 
 # Retrieval sweep on the dev paraphrase set (ADR-0020). 0 LLM calls; needs the local graph.
 dev-retrieval:

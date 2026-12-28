@@ -80,6 +80,8 @@ def agent_config(s: Settings) -> dict[str, int | float | str | bool]:
     """The agent settings a row ran with, recorded in its results file."""
     return {
         "gate": s.agent_gate,
+        "gate_prompt": s.gate_prompt,
+        "gate_min_score": s.gate_min_score,
         "gate_min_relevant": s.gate_min_relevant,
         "critique": s.agent_critique,
         "critique_model": s.model_small if s.critique_model_role == "small" else s.model_large,

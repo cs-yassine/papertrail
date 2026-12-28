@@ -6,6 +6,7 @@ and the eval row are what measure that.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -204,3 +205,20 @@ async def test_switches_turn_the_gate_and_the_critique_off(tmp_path: Path) -> No
         "grounded",
         ("a",),
     )
+
+
+async def test_the_scored_gate_keeps_cards_at_or_above_the_cut(tmp_path: Path) -> None:
+    given = {1: 3, 2: 2, 3: 1, 99: 3}
+    body = {"scores": [{"id": i, "score": n} for i, n in given.items()]}
+    scores = Reply(content=json.dumps(body))
+    for cut, want in ((1, (1, 2, 3)), (2, (1, 2))):
+        kit = make_kit(
+            tmp_path / str(cut),
+            [rewrite(), scores, critique()],
+            [draft("A [1].", 1)],
+            gate_prompt="grade-v2",
+            gate_min_score=cut,
+        )
+        got = await kit.ask()
+        assert got.state.relevant == want  # card 99 was never offered
+        assert "score" in kit.prompts(SMALL)[1][0]

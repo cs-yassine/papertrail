@@ -1,0 +1,36 @@
+# Pre-registration: tuning the gate on the dev set
+
+**Date:** 2026-12-28, before any gate or writer ran on `evals/dev_gate.jsonl`.
+**Decided by:** Claude Code, on the owner's instruction to finish the phase.
+
+**Data:** the 36 dev questions and their labels (`docs/evaluation.md`). The gold set is not used.
+**Command:** `make tune-thresholds`. The writer runs on MODEL_SMALL, because MODEL_LARGE is kept for
+eval rows. The critique is off: refusals happen before it.
+
+## Settings compared
+1. `grade-v1`: today's gate, relevant or not per claim.
+2. Gate off: only the writer can refuse.
+3. `grade-v2`: a score from 0 to 3 per claim, kept at or above 1, 2 or 3.
+4. A cut on the question's top similarity score, with no model call. Reported at the gate only and
+   not eligible: it is the evidence for ADR-0007.
+
+## Rule for the gate
+- **False answer:** a trap or off-topic question is answered. **False refusal:** a question whose
+  retrieved claims answer it, at least partly, is refused. Answerable questions whose claims were
+  not retrieved are reported apart and count for neither.
+- Among settings with 0 false answers: fewest false refusals, then fewest requests, then the order
+  `grade-v1`, off, `grade-v2` at 2, 1, 3.
+- `grade-v1` stays unless the winner has at least 2 fewer false refusals.
+
+## Rule for the writer
+- A new writer prompt is tried only if the writer causes at least 2 false refusals under the
+  selected gate. At most one new version. It is adopted by the same rule: 0 false answers and at
+  least 2 fewer false refusals.
+
+## Rule for the critique and the revision
+- Changed only if the dev set, run once with the critique on, shows the fault. At most one new
+  version of each prompt.
+
+## What follows
+- If anything is adopted, one gold row `agent-v2` with its own pre-registration and `agent-v1`'s
+  bar. If nothing is, there is no new gold row and the result is reported as null.
