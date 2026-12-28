@@ -170,10 +170,13 @@ def pick_seeds(
     multi_hop_per_topic: int,
     max_concept_papers: int,
     rng_seed: int,
+    exclude: frozenset[str] = frozenset(),
 ) -> list[Seed]:
+    """``exclude``: claims no seed may use (the dev gate set keeps out every gold claim)."""
     rng = random.Random(rng_seed)
-    direct = pick_direct(claims, direct_per_topic, rng)
-    used = frozenset(c.content_hash for s in direct for c in s.claims)
+    allowed = [c for c in claims if c.content_hash not in exclude]
+    direct = pick_direct(allowed, direct_per_topic, rng)
+    used = exclude | {c.content_hash for s in direct for c in s.claims}
     return direct + pick_multi_hop(
         claims, multi_hop_per_topic, max_concept_papers, rng, exclude=used
     )

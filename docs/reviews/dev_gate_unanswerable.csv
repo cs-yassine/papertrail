@@ -1,0 +1,13 @@
+﻿id,topic,question,author,approved,note
+dev-trap-01,rag_long_context,How much less energy does RAG use per query than giving a long-context model the whole document?,claude,yes,No claim measures energy per query.
+dev-trap-02,rag_long_context,Does RAG beat long-context models on Arabic documents?,claude,yes,No claim mentions Arabic.
+dev-trap-03,rag_long_context,How much does adding retrieval improve Mamba's accuracy on very long inputs?,claude,yes,"Near miss: claims report Mamba on long inputs, but not with retrieval added."
+dev-trap-04,cot_faithfulness,Does compressing a model to 4 bits make its chain-of-thought less faithful?,claude,yes,No claim covers quantised models.
+dev-trap-05,cot_faithfulness,How often do people notice that a model's chain-of-thought does not match how it reached its answer?,claude,yes,"Near miss: claims warn that such explanations mislead people, but none measures how often people notice."
+dev-trap-06,cot_faithfulness,What sampling temperature gives the most faithful chain-of-thought?,claude,yes,No claim mentions temperature.
+dev-trap-07,emergent_abilities,Which emergent abilities does a large language model lose when half of its weights are pruned?,claude,yes,No claim covers weight pruning and emergence.
+dev-trap-08,emergent_abilities,At how many parameters do emergent abilities appear in speech recognition models?,claude,yes,"Near miss: claims give scales for language models, not speech models."
+dev-ood-01,,How does CRISPR-Cas9 find the place in the genome where it cuts?,claude,yes,Far from the corpus.
+dev-ood-02,,Which treaties ended the Thirty Years' War?,claude,yes,Far from the corpus.
+dev-ood-03,,Why do diffusion models for image generation need many denoising steps?,claude,yes,"Machine learning, but not these topics: harder to refuse."
+dev-ood-04,,How do robots learn to grasp objects they have never seen before?,claude,yes,"Machine learning, but not these topics: harder to refuse."

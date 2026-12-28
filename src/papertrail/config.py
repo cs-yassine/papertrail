@@ -268,6 +268,17 @@ class Settings(BaseSettings):
     # 5 per topic = 15 seeds, so the owner can reject a third and keep about 10.
     dev_draft_per_topic: int = 5
     dev_draft_seed: int = 2
+    # Dev gate drafts (tuning-only): 6 direct and 12 multi_hop, so the owner can reject about
+    # half and keep 4 and 6.
+    dev_gate_direct_per_topic: int = 2
+    dev_gate_multi_hop_per_topic: int = 4
+    dev_gate_seed: int = 3
+    dev_gate_path: Path = Path("evals/dev_gate.jsonl")
+    # The owner labels this many questions blind; Claude Code labels all of them. Claude's labels
+    # are used only if both bars hold on the sample. Set before the owner labelled anything.
+    dev_gate_owner_sample: int = 12
+    dev_gate_min_kappa: float = 0.6  # per card: relevant or not
+    dev_gate_min_same_answer: int = 10  # questions: "no" against "yes" or "partly"
     # make dev-retrieval (ADR-0020): the sweep grid, the tuning-only dev set and the conflict
     # guard questions (the 3 non-gold topic questions of the 20b live smoke).
     dev_paraphrase_path: Path = Path("evals/dev_paraphrase.jsonl")

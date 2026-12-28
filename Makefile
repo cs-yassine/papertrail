@@ -13,7 +13,7 @@ NEO4J_TEST_URI := bolt://localhost:7687
 .PHONY: dev check test test-int \
         ingest eval-smoke eval-full run-api run-ui demo audit-budgets snapshot-graph \
         link project-linking apply-stances search eval-report workbench draft-gold draft-dev-paraphrase dev-retrieval \
-        audit-synthesis audit-agent ui-check
+        audit-synthesis audit-agent ui-check draft-dev-gate dev-gate dev-gate-agreement
 
 ## --- Implemented (Phase 0) ---
 
@@ -101,6 +101,18 @@ draft-gold:
 # Dev paraphrase drafts (tuning-only set, never gold): 20b, cached. DRY=1 prints seeds only.
 draft-dev-paraphrase:
 	uv run python -m scripts.draft_dev_paraphrase $(if $(DRY),--dry-run,)
+
+# Direct and multi_hop drafts for the gate's dev set (never gold): 20b, cached. DRY=1 as above.
+draft-dev-gate:
+	uv run python -m scripts.draft_dev_gate $(if $(DRY),--dry-run,)
+
+# Assemble evals/dev_gate.jsonl from the review sheets. CARDS=1 also fetches the cards to label.
+dev-gate:
+	uv run python -m scripts.dev_gate $(if $(CARDS),--cards,)
+
+# The owner's blind sample against Claude Code's labels, with the bars set in config. No LLM.
+dev-gate-agreement:
+	uv run python -m scripts.dev_gate_agreement
 
 # Retrieval sweep on the dev paraphrase set (ADR-0020). 0 LLM calls; needs the local graph.
 dev-retrieval:
