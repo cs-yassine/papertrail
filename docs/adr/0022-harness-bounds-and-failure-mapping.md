@@ -42,4 +42,4 @@ tokens) are below what one legal path needs.
 - Seen live (demo API, 2026-12-23, every call on the one 20b bucket, minutes after a smoke run):
   2 of 4 questions hit the 30 s deadline and got a degraded answer. The demo therefore keeps
   `v05` as its default until the agent's serving latency is measured with 120b as the writer.
-- `query_log` is SQLite. Whether it stays there is a P9 decision (scale-to-zero hosts lose it).
+- `query_log` is SQLite. ADR-0024 keeps it there, because the live app runs locally.
