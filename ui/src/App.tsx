@@ -1,7 +1,8 @@
-import { useState } from 'react'
-import { ask, AskFailed, type AskResponse } from './api'
+import { useEffect, useRef, useState } from 'react'
+import { ask, AskFailed, engines, type AskResponse, type Engine } from './api'
 import { AnswerBubble } from './components/AnswerBubble'
 import { EvidencePanel } from './components/EvidencePanel'
+import { StatusLine } from './components/StatusLine'
 
 const EXAMPLES = [
   'Are emergent abilities in LLMs real?',
@@ -19,16 +20,33 @@ export default function App() {
   const [selected, setSelected] = useState<number | null>(null) // index into turns
   const [active, setActive] = useState<number | null>(null) // citation number
   const [question, setQuestion] = useState('')
-  const [busy, setBusy] = useState(false)
+  const [asking, setAsking] = useState<{ question: string; stages: string[] } | null>(null)
+  const [available, setAvailable] = useState<Engine[]>([])
+  const [useAgent, setUseAgent] = useState(false)
+  const busy = asking !== null
+  // The agent is an opt-in only where it is not already the server's default.
+  const agentOptIn = available.includes('agent') && available[0] !== 'agent'
+
+  useEffect(() => {
+    void engines().then(setAvailable)
+  }, [])
+
+  // Keep the newest question, its stages and then its answer in view.
+  const end = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: 'nearest' })
+  }, [asking, turns])
 
   async function submit(q: string) {
     const text = q.trim()
     if (!text || busy) return
-    setBusy(true)
+    setAsking({ question: text, stages: [] })
     setQuestion('')
+    const onStage = (stage: string) =>
+      setAsking((a) => a && { ...a, stages: [...a.stages, stage] })
     let turn: Turn
     try {
-      turn = { kind: 'answer', response: await ask(text) }
+      turn = { kind: 'answer', response: await ask(text, agentOptIn && useAgent ? 'agent' : null, onStage) }
     } catch (e) {
       const d = e instanceof AskFailed ? e.detail : { message: 'Unexpected error.', request_id: '' }
       turn = { kind: 'error', question: text, message: d.message, requestId: d.request_id }
@@ -37,7 +55,7 @@ export default function App() {
     setTurns((t) => [...t, turn])
     setSelected(turns.length)
     setActive(null)
-    setBusy(false)
+    setAsking(null)
   }
 
   const current = selected !== null ? turns[selected] : undefined
@@ -70,7 +88,7 @@ export default function App() {
       <main className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section className="flex min-h-0 flex-col border-r border-line">
           <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
-            {turns.length === 0 && (
+            {turns.length === 0 && !busy && (
               <div className="space-y-2">
                 <p className="text-sm text-muted">Try one of these:</p>
                 {EXAMPLES.map((q) => (
@@ -109,10 +127,34 @@ export default function App() {
                 )}
               </div>
             ))}
-            {busy && <p className="animate-pulse text-sm text-muted">Searching the papers…</p>}
+            {asking && (
+              <div className="space-y-2">
+                <p className="ml-auto w-fit max-w-[85%] rounded-lg bg-accent-soft px-4 py-2 text-sm">
+                  {asking.question}
+                </p>
+                <StatusLine stages={asking.stages} />
+              </div>
+            )}
+            <div ref={end} />
           </div>
+          {agentOptIn && (
+            <label className="flex items-baseline gap-2 border-t border-line px-6 pt-3 text-xs text-muted">
+              <input
+                type="checkbox"
+                checked={useAgent}
+                disabled={busy}
+                onChange={(e) => setUseAgent(e.target.checked)}
+                className="accent-accent"
+              />
+              <span>
+                <span className="text-ink">Use the agent (experimental).</span> It checks its answer
+                before showing it, but is slower and scored lower on our evaluation: correctness
+                0.688 against 0.738.
+              </span>
+            </label>
+          )}
           <form
-            className="flex gap-2 border-t border-line px-6 py-4"
+            className={`flex gap-2 px-6 py-4 ${agentOptIn ? '' : 'border-t border-line'}`}
             onSubmit={(e) => {
               e.preventDefault()
               void submit(question)
