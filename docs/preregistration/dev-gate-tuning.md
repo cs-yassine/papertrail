@@ -51,3 +51,7 @@ after reading those 3 refusals and before it ran on anything.
   unchanged. The original rule gave no bar for a revision prompt, so it is set here, with the same
   margin of 2: adopted only if both degraded answers are recovered, no other answer degrades, and no
   revised answer states an absence as its repair.
+
+## Outcome, 2027-01-01
+`revise-v2` recovered neither degraded answer and repeated the stated absence, so it was not adopted.
+No setting or prompt changed, and there is no `agent-v2` row.

@@ -157,7 +157,34 @@ bar, committed before the run ([critique](docs/preregistration/agent-v1-no-criti
   [`agent-v1-no-gate.json`](evals/results/agent-v1-no-gate.json),
   [`agent-v1-no-gate-no-critique.json`](evals/results/agent-v1-no-gate-no-critique.json).
 
+**Tuning on a dev set: nothing was adopted.** 36 questions outside the gold set, 20 to answer, 12 to
+refuse and 4 whose evidence retrieval missed ([how it was made](docs/evaluation.md)). The
+[rule](docs/preregistration/dev-gate-tuning.md) was committed first: no false answers, and at least 2
+fewer false refusals than today. `gpt-oss-20b` wrote the answers here, not the 120b of the gold rows.
+
+| on the dev set | false answers (of 12) | false refusals (of 20) |
+|---|---|---|
+| best similarity cut with no false answer, no model call | 0 | 18 |
+| no gate, the writer alone | 1 | 0 |
+| **today's gate** | **0** | **3**, all by the writer |
+| today's gate + a writer prompt that answers from one claim | 0 | 2 |
+
+- **Similarity cannot replace the gate.** On-topic questions with no answer score as high as real
+  ones ([ADR-0007](docs/adr/0007-relevance-gate-is-an-llm-judgement.md)).
+- **The gate does protect against false answers**, which the gold set was too small to show: without
+  it, one trap was answered. That is one case in 12.
+- **The false refusals come from the writer, not the gate.** The new writer prompt fixed 1 of 3, short
+  of the bar. Scoring claims 0 to 3 instead of yes or no met it at no cut-off.
+- **The critique rejected 2 of 18 dev answers twice**, so they were degraded. A stricter revision
+  prompt recovered neither.
+- So there is no new gold row, and the demo keeps the one-call answerer. Evidence:
+  [`dev_gate_sweep.json`](docs/reviews/dev_gate_sweep.json),
+  [`dev_gate_critique.json`](docs/reviews/dev_gate_critique.json).
+
 ## What didn't work
+
+- **Tuning the agent's gate, writer and revision prompts** (above): six alternatives to today's
+  agent, none of which met the rule set beforehand.
 
 - **LLM-judged claim contradictions.** The original design linked claims with
   `SUPPORTS` / `CONTRADICTS` edges judged by an LLM. Tested blind against the author before
@@ -247,8 +274,6 @@ builds the full corpus over several days of free quota.
 
 ## What's next
 
-- **Tuning the agent** (Phase 8): the switched-off rows are done; next is tuning on dev sets,
-  the writer's refusals included. It becomes the default only if it earns it.
 - **Streaming UI** (Phase 9): status events while the agent works, the answer only after
   critique passes.
 - **MCP server and tracing** (Phase 10), then **CI eval gate and deployment** on free tiers
