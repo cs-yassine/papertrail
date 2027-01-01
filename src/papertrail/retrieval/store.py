@@ -73,6 +73,13 @@ LIMIT $k
     + _RETURN
 )
 
+_TOPIC_PAPERS = """
+MATCH (p:Paper {topic: $topic}) WHERE p.stance IS NOT NULL
+RETURN p.arxiv_id AS arxiv_id, coalesce(p.title, p.arxiv_id) AS title,
+       left(coalesce(p.published, ''), 4) AS year, p.stance AS stance
+ORDER BY p.published, p.arxiv_id
+"""
+
 _LUCENE_SPECIAL = re.compile(r'([+\-&|!(){}\[\]^"~*?:\\/])')
 
 
@@ -93,6 +100,14 @@ class ClaimRow:
     topic: str | None
     stance: str | None
     score: float
+
+
+@dataclass(frozen=True)
+class PaperRow:
+    arxiv_id: str
+    title: str
+    year: str
+    stance: str
 
 
 class RetrievalStore:
@@ -154,3 +169,11 @@ class RetrievalStore:
             hashes=list(exclude),
             k=k,
         )
+
+    async def topic_papers(self, topic: str) -> list[PaperRow]:
+        """Every paper labelled with a stance on ``topic``, neutral ones included, oldest first."""
+        async with self._driver.session(
+            database=self._database, default_access_mode=READ_ACCESS
+        ) as session:
+            result = await session.run(_TOPIC_PAPERS, topic=topic)
+            return [PaperRow(**r.data()) async for r in result]
