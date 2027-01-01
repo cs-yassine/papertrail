@@ -1,8 +1,7 @@
 """The question log: written before any LLM call, completed afterwards, and checked both times.
 
-It is also the only source of conversation history (correction #3). SQLite for now, behind a
-protocol: where it lives in production is Phase 9's decision (correction #13), because a
-scale-to-zero host loses local files.
+It is also the only source of conversation history (correction #3). SQLite, because the live app
+runs locally (ADR-0024); a host that loses its disk would need another ``QueryRepo``.
 """
 
 from __future__ import annotations
@@ -48,7 +47,7 @@ class Outcome:
     list_cost_usd: float = 0.0
     latency_ms: int = 0
     rewritten_question: str | None = None
-    refusal_reason: str | None = None  # set when refused: which node refused
+    refusal_reason: str | None = None  # set when refused: which step refused
 
 
 class QueryRepo(Protocol):

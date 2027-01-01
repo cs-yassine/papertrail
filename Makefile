@@ -143,7 +143,7 @@ eval-full:
 eval-report:
 	uv run python -m papertrail.evals.report $(LABELS)
 
-# Demo (Phase 9-lite). DEMO_ANSWERER=fake serves dev fixtures: never screenshot it.
+# Demo (ADR-0024): both engines, v0.5.1 by default. DEMO_ANSWERER=fake serves dev fixtures: never screenshot it.
 run-api:
 	uv run uvicorn --factory papertrail.api.app:app_from_settings --port 8000
 

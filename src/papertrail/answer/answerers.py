@@ -45,6 +45,13 @@ from papertrail.retrieval.store import RetrievalStore
 
 SYNTHESIS_FAILURES = (StructuredParseError, EmptyCompletionError, BudgetExceeded)
 
+# Told the name of each stage as it starts. Names only: a draft never reaches a listener.
+OnStage = Callable[[str], None]
+
+
+def no_listener(stage: str) -> None:
+    """The default: nobody is watching."""
+
 
 @dataclass(frozen=True)
 class AnswerResult:
@@ -180,12 +187,15 @@ class V05Answerer:
         self._retriever, self._topics = retriever, topics
         self._synth = _Synth(runtime, calls, budget)
 
-    async def run(self, question: str) -> AnswerResult:
+    async def run(self, question: str, *, on_stage: OnStage = no_listener) -> AnswerResult:
         start = len(self._synth.calls.calls)  # so a REWRITE call (ADR-0021) is counted too
+        on_stage("retrieve")  # the query rewrite happens inside the retriever
         docs = await self._retriever.ainvoke(question)
         cards = cards_from_docs(docs)
         rendered = render_by_position(cards, self._topics)
         meta = docs[0].metadata if docs else {}
+        if cards:  # with none, the refusal below makes no call
+            on_stage("synthesize")
         return await self._synth.run(
             question,
             cards,

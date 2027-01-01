@@ -654,12 +654,10 @@ still entirely unmeasured — the spike only tested EXTRACTION.
 
 | Service | Limit | Mitigation |
 |---|---|---|
-| Neo4j AuraDB Free | Pauses after 3 days idle; **deleted after 30** | Local Docker Neo4j is the ingest target; Aura receives snapshots. Scheduled `/health/deep` ping keeps it awake |
-| Cloud Run | 2M req, 180K vCPU-s, 360K GiB-s per month (US free-tier regions) | `--min-instances 0`. Warm-up ping before demos. **Never** min-instances ≥ 1 |
+| Neo4j AuraDB Free | Pauses after 3 days idle; **deleted after 30** | Not used: local Docker Neo4j is the only graph (ADR-0024). A hosted graph would need a keep-alive ping |
+| Cloud Run | Needs a billing account | Not used: the live app runs locally (ADR-0024) |
 | GitHub Actions | Free for public repos | Repo stays public |
 | Langfuse | Hobby tier | Tracing optional via env; an outage or quota exhaustion must never fail a request or CI run |
-
-GCP billing alert set at $1: **[ ] not yet done**
 
 ---
 

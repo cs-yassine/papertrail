@@ -309,13 +309,17 @@ class Settings(BaseSettings):
     answer_max_llm_calls: int = 3
     answer_max_cost_usd: float = 0.05
 
-    # --- Demo API (Phase 9-lite) ---
+    # --- Demo API (ADR-0024) ---
     # fake serves hand-written fixtures for UI development and tests only: never screenshot it.
-    demo_answerer: Literal["fake", "v05", "agent"] = "v05"
+    demo_answerer: Literal["fake", "v05", "agent"] = "v05"  # the default engine (ADR-0024)
     demo_fake_fixture: Path = Path("tests/fixtures/demo_answers.json")
+    demo_fake_stage_s: float = 0.6  # how long each pretend stage lasts, so the UI can be seen
     api_max_question_chars: int = 500
     api_cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
     api_ask_rate_limit: str = "10/minute"  # slowapi syntax, per client address
+    # An idle stream sends a keep-alive and checks that the client is still there this often, so
+    # an abandoned question stops spending quota at most this long after the client leaves.
+    api_stream_tick_s: float = Field(default=2.0, gt=0)
 
     @field_validator("llm_max_tokens", "llm_reasoning_effort")
     @classmethod

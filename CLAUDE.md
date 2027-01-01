@@ -87,7 +87,7 @@ original text.
 | 10 | LLM drafts the gold set from the graph | LLM may draft `direct` and `multi_hop` only. **Write the 6 `paraphrase` items and the 4 in-domain traps by hand** — graph-derived questions are biased toward what is already retrievable. |
 | 11 | Vector search filtered `status='active'` | Post-filter with overfetch; Aura's vector index post-filters. Verify behaviour on your instance before relying on it. |
 | 12 | Cost column in the delta table | Free tiers make real cost $0. Compute **list-price equivalent** in the callback and label the column that way. Never present $0 as an achievement. |
-| 13 | `--min-instances 1`; SQLite for logs | See Deployment below. `min-instances 0`. SQLite on a scale-to-zero host is **ephemeral** — either accept that and document it, or move `query_log` into Neo4j. Decide in P9, not P11. |
+| 13 | `--min-instances 1`; SQLite for logs | Settled in ADR-0024: no hosted live app, and `query_log` stays in SQLite on the local disk. If a scale-to-zero host is ever used, its SQLite is **ephemeral**: move the log first. |
 | 14 | CI eval with "cached fixtures" | Record/replay keyed by (model, prompt_hash). A cache miss in CI **fails** with "re-record locally"; CI never holds live API keys. Load a committed graph snapshot into the Neo4j service container. |
 | 15 | 10-item smoke slice | Stratify it: ≥2 unanswerable, ≥2 conflict, ≥2 paraphrase. "False-answer rate > 0 fails" is meaningless if the slice contains nothing refusable. |
 | 16 | `ragas` in the stack | Drop from v1 dependencies — it is only used in stretch goals. |
@@ -150,17 +150,15 @@ ingest 300 papers in one sitting. Therefore:
 
 ---
 
-## Deployment (free)
+## Deployment (free) — decided in ADR-0024
 
-- **API**: Cloud Run, `--min-instances 0`, request-based billing, a US free-tier region, 512 MiB.
-  Stays inside Always Free (2M req/mo, 180k vCPU-s, 360k GiB-s). Cold starts are the price of free.
-- **Warm-up instead of min-instances**: a `/health` ping before demoing, plus a GitHub Actions cron
-  that pings `/health/deep` (which also keeps AuraDB awake). Never leave an instance running.
-- **UI**: static build on GitHub Pages or a Static HF Space (both free), calling the Cloud Run API.
-  Note: HF *compute* Spaces (Docker/Gradio) may now require a paid plan — verify before choosing.
-- **Budget guard**: set a GCP billing budget alert at $1 the day the project is created.
-- If Cloud Run cannot be made free without a card on file, raise it with the human rather than
-  proceeding.
+- **The live app runs locally**, from a clone. No hosted API: Cloud Run needs a billing account, and
+  100 model requests a day cannot serve the public and the evals. Do not propose a paid host.
+- **Phase 11 may publish a static replay page** on GitHub Pages: recorded real answers, labelled as
+  recorded. It needs no server, no key and no log.
+- **`query_log` stays in SQLite** on the local disk, for both engines.
+- **The demo's default engine is v0.5.1.** The agent is an opt-in and must not become the default
+  without an eval row that meets its bar.
 
 ---
 

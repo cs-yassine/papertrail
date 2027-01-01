@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import uuid
 
-from papertrail.agent.harness import AgentHarness
+from papertrail.agent.harness import AgentHarness, AnswerEvent, StatusEvent
 from papertrail.agent.nodes.deps import AgentDeps
 from papertrail.agent.prompts.templates import (
     CRITIQUE_PROMPT_VERSION,
@@ -19,7 +19,7 @@ from papertrail.agent.prompts.templates import (
     SYNTH_PROMPT_VERSION,
 )
 from papertrail.agent.repo import SqliteQueryRepo
-from papertrail.answer.answerers import AnswerResult
+from papertrail.answer.answerers import AnswerResult, OnStage, no_listener
 from papertrail.config import Settings
 from papertrail.domain.evals import SystemAnswer
 from papertrail.llm.callbacks import ListRecorder
@@ -34,10 +34,19 @@ class AgentAnswerer:
     def __init__(self, harness: AgentHarness, calls: ListRecorder, *, strict: bool) -> None:
         self._harness, self._calls, self._strict = harness, calls, strict
 
-    async def run(self, question: str) -> AnswerResult:
+    async def run(
+        self, question: str, *, request_id: str | None = None, on_stage: OnStage = no_listener
+    ) -> AnswerResult:
         """Each call is its own session: neither caller has a conversation to continue."""
         start = len(self._calls.calls)
-        result = await self._harness.run(question, session_id=uuid.uuid4().hex)
+
+        def on_event(event: StatusEvent | AnswerEvent) -> None:
+            if isinstance(event, StatusEvent):  # the answer is returned, not announced
+                on_stage(event.node)
+
+        result = await self._harness.run(
+            question, session_id=uuid.uuid4().hex, request_id=request_id, on_event=on_event
+        )
         state, records = result.state, self._calls.calls[start:]
         error = result.failure if self._strict or state.answer is None else None
         failed = error is not None

@@ -11,10 +11,11 @@ structured LLM call writes the answer, cites claims by number, states its confid
 says "not covered by this corpus" when nothing retrieved answers the question.
 
 **Status: v0.5.** Working end to end on a local graph: ingestion, hybrid retrieval, a one-call
-answerer, an eval harness with a frozen 40-item gold set, and a demo UI. A bounded agent with a
-relevance gate and self-critique is built and measured, but it **missed its success bar**, so
-the demo still uses the one-call answerer ([results](#results)). Not built yet: streaming,
-deployment ([what's next](#whats-next)).
+answerer, an eval harness with a frozen 40-item gold set, and a demo UI that shows each step while it
+works. A bounded agent with a relevance gate and self-critique is built and measured, but it **missed
+its success bar**, so the demo uses the one-call answerer by default and offers the agent as a
+labelled, experimental switch ([results](#results)). The live app runs locally; there is no hosted
+version ([why](docs/adr/0024-local-live-app-and-streaming.md)).
 
 ![Demo: a question about RAG vs long context, answered with citation chips; clicking a chip highlights the cited claim in the evidence panel, grouped by position](docs/screenshots/demo.gif)
 
@@ -24,7 +25,7 @@ deployment ([what's next](#whats-next)).
 
 More: [RAG vs long context](docs/screenshots/02-rag-long-context.png) ·
 [CoT faithfulness](docs/screenshots/03-cot-faithfulness.png). All four are from the real
-answerer on the real graph.
+answerer on the real graph, taken before the step-by-step status was added.
 
 ## What makes it different
 
@@ -209,7 +210,9 @@ fewer false refusals than today. `gpt-oss-20b` wrote the answers here, not the 1
   few sources.
 - **Evidence is grouped by the paper's position, not the claim's.** A side can include a
   definitional claim from a paper holding that position.
-- **Refusal comes from the synthesis call** in the demo, not from a dedicated relevance gate. The
+- **No hosted demo.** The free model quota is 100 requests a day per model, too little for the public and
+  the evals together, so trying it means running it locally.
+- **Refusal comes from the synthesis call** in the demo by default, not from a dedicated relevance gate. The
   agent has one, but is not the default because it missed its bar.
 - **Extraction can misattribute.** A claim can state a view the paper cites rather than its
   own finding (one known case, in 2409.01666).
@@ -269,15 +272,18 @@ make apply-stances    # the author's paper positions, from the manifest
 make demo             # API on :8000, UI on http://localhost:5173
 ```
 
+The page shows each step as it happens, then the finished answer. `POST /ask` does the same for any
+client that accepts `text/event-stream`, and returns plain JSON otherwise. An answer is sent only once
+it is final: a draft the agent's critique may still reject never leaves the server.
+
 With 10 papers the answers cover less than the screenshots above; `make ingest N=100`
 builds the full corpus over several days of free quota.
 
 ## What's next
 
-- **Streaming UI** (Phase 9): status events while the agent works, the answer only after
-  critique passes.
-- **MCP server and tracing** (Phase 10), then **CI eval gate and deployment** on free tiers
-  (Phase 11).
+- **MCP server and tracing** (Phase 10).
+- **CI eval gate** (Phase 11), and perhaps a static page that replays recorded answers, labelled as
+  recorded.
 
 ## Development
 

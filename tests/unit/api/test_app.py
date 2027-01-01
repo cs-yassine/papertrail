@@ -63,7 +63,7 @@ class Raising:
     def __init__(self, exc: Exception) -> None:
         self.exc = exc
 
-    async def ask(self, question: str) -> Answered:
+    async def ask(self, question: str, **kw: Any) -> Answered:
         raise self.exc
 
 
@@ -85,7 +85,12 @@ async def _ask(c: httpx.AsyncClient, q: str) -> httpx.Response:
 
 async def test_health_says_answers_are_fixtures(client: httpx.AsyncClient) -> None:
     r = await client.get("/health")
-    assert r.json() == {"status": "ok", "answerer": "fake", "fixture_answers": True}
+    assert r.json() == {
+        "status": "ok",
+        "answerer": "fake",
+        "engines": ["fake"],
+        "fixture_answers": True,
+    }
 
 
 @pytest.mark.parametrize("question", [EMERGENCE, RAG])
@@ -177,6 +182,7 @@ def test_fixtures_are_marked_dev_only_and_cover_every_state() -> None:
     data = json.loads(FIXTURE.read_text(encoding="utf-8"))
     assert "Never screenshot" in data["note"]
     assert {a["confidence"] for a in data["answers"]} == {"grounded", "hedged", "refused"}
+    assert any(a.get("degraded") for a in data["answers"])
 
 
 def _record() -> CallRecord:
@@ -197,7 +203,7 @@ class _ScriptedV05(V05Answerer):
     def __init__(self, result: AnswerResult, calls: ListRecorder) -> None:
         self.result, self.calls = result, calls
 
-    async def run(self, question: str) -> AnswerResult:
+    async def run(self, question: str, **kw: Any) -> AnswerResult:
         self.calls.calls.append(_record())
         return self.result
 
@@ -223,7 +229,7 @@ def _result(**answer: Any) -> AnswerResult:
 async def test_live_answerer_maps_cited_cards_and_empties_its_recorder() -> None:
     calls = ListRecorder()
     live = LiveDemoAnswerer(_ScriptedV05(_result(), calls), calls)
-    got = await live.ask("q")
+    got = await live.ask("q", request_id="r")
     assert [(c.n, c.claim_id, c.stance) for c in got.citations] == [(3, "h3", "real")]
     assert (got.cost_list_price_usd, got.llm_calls) == (None, 1)  # unpriced: no fake $0
     assert calls.calls == []
@@ -233,7 +239,7 @@ async def test_live_answerer_turns_a_failed_synthesis_into_an_error() -> None:
     calls = ListRecorder()
     failed = _result(answer="", cited=(), confidence=None, error="EmptyCompletionError")
     with pytest.raises(AnswerFailed):
-        await LiveDemoAnswerer(_ScriptedV05(failed, calls), calls).ask("q")
+        await LiveDemoAnswerer(_ScriptedV05(failed, calls), calls).ask("q", request_id="r")
     assert calls.calls == []
 
 

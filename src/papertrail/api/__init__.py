@@ -1,1 +1,1 @@
-"""Demo HTTP API (Phase 9-lite): POST /ask, GET /papers/{arxiv_id}, GET /health."""
+"""Demo HTTP API (ADR-0024): POST /ask (JSON or SSE), GET /papers/{arxiv_id}, GET /health."""
