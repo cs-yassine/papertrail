@@ -45,6 +45,7 @@ from papertrail.domain.failures import (
     StructuredParseError,
 )
 from papertrail.llm.budget import budget_scope
+from papertrail.observability.tracing import enter_stage
 
 log = logging.getLogger(__name__)
 
@@ -122,6 +123,11 @@ class AgentHarness:
         s, clock = self._deps.settings, self._deps.runtime.clock
         rid = request_id or uuid.uuid4().hex
         emit: Listener = on_event or (lambda event: None)
+
+        def on_enter(node: str) -> None:
+            enter_stage(node)
+            emit(StatusEvent(node))
+
         started = clock.now()
         await self._repo.start(rid, session_id, question)  # write-ahead: before any spend
         state = AgentState(question=question)
@@ -134,7 +140,7 @@ class AgentHarness:
                     clock,
                     started + self._deadline_s,
                     s.max_steps,
-                    lambda node: emit(StatusEvent(node)),
+                    on_enter,
                 )
                 async for reached in self._states(state, guard, f"{session_id}:{rid}"):
                     state = reached  # kept, so a cut-short run can still show its evidence

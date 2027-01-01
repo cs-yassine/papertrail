@@ -47,6 +47,7 @@ from papertrail.api.schemas import (
 from papertrail.api.stream import EVENT_STREAM, answer_events
 from papertrail.config import Settings, get_settings
 from papertrail.domain.failures import QuotaExhaustedError
+from papertrail.observability.tracing import OFF, Tracing, tracing_from_settings
 
 log = logging.getLogger(__name__)
 
@@ -85,6 +86,7 @@ def create_app(
     positions: Mapping[str, tuple[str, str]],
     lifespan: Callable[[FastAPI], AsyncIterator[None]] | None = None,
     opt_in: Sequence[DemoAnswerer] = (),
+    tracing: Tracing = OFF,
 ) -> FastAPI:
     """``answerer`` is the default engine; ``opt_in`` ones answer only when asked for by name."""
     engines = {a.kind: a for a in (answerer, *opt_in)}
@@ -175,7 +177,7 @@ def create_app(
                 )
 
             events = answer_events(
-                lambda on_stage: respond(engine, question, rid, positions, on_stage),
+                lambda on_stage: respond(engine, question, rid, positions, on_stage, tracing),
                 failed,
                 request.is_disconnected,
                 settings.api_stream_tick_s,
@@ -184,7 +186,7 @@ def create_app(
                 events, media_type=EVENT_STREAM, headers={"Cache-Control": "no-cache"}
             )
         try:
-            return await respond(engine, question, rid, positions)
+            return await respond(engine, question, rid, positions, tracing=tracing)
         except (QuotaExhaustedError, AnswerFailed) as exc:
             raise ask_error(exc) from exc
 
@@ -204,15 +206,18 @@ def app_from_settings() -> FastAPI:
     topics = catalog.load_topics(s.topics_path)
     positions = {t: d.positions for t, d in topics.items()}
     driver = AsyncGraphDatabase.driver(s.neo4j_uri, auth=(s.neo4j_user, s.neo4j_password))
+    # Fixture answers are not worth a trace.
+    tracing = OFF if s.demo_answerer == "fake" else tracing_from_settings(s)
     engines: list[DemoAnswerer] = (
         [FakeDemoAnswerer(s.demo_fake_fixture, s.demo_fake_stage_s)]
         if s.demo_answerer == "fake"
-        else _live(s, driver, positions)
+        else _live(s, driver, positions, tracing)
     )
 
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         yield
         await driver.close()
+        await asyncio.to_thread(tracing.close)
 
     return create_app(
         s,
@@ -221,11 +226,15 @@ def app_from_settings() -> FastAPI:
         positions,
         lifespan=lifespan,
         opt_in=engines[1:],
+        tracing=tracing,
     )
 
 
 def _live(
-    s: Settings, driver: AsyncDriver, positions: Mapping[str, tuple[str, str]]
+    s: Settings,
+    driver: AsyncDriver,
+    positions: Mapping[str, tuple[str, str]],
+    tracing: Tracing,
 ) -> list[DemoAnswerer]:
     """Both engines over one runtime, the default (``DEMO_ANSWERER``) first."""
     import dataclasses
@@ -240,7 +249,7 @@ def _live(
 
     calls = ListRecorder()
     runtime = dataclasses.replace(
-        default_runtime(), recorder=TeeRecorder((LoggingRecorder(), calls))
+        default_runtime(), recorder=TeeRecorder((LoggingRecorder(), calls, tracing))
     )
     retriever = retriever_from_settings(s, driver, runtime)
     topics = catalog.load_topics(s.topics_path)

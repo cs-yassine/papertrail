@@ -54,6 +54,7 @@ from papertrail.evals.systems import StubSystem, System
 from papertrail.llm.callbacks import ListRecorder, LoggingRecorder, TeeRecorder
 from papertrail.llm.client import LLMRuntime
 from papertrail.llm.router import default_runtime
+from papertrail.observability.tracing import OFF, Tracing, tracing_from_settings
 from papertrail.retrieval.hybrid import retriever_from_settings
 from papertrail.retrieval.rewrite import REWRITE_PROMPT_VERSION
 
@@ -126,6 +127,7 @@ async def evaluate(
     meta_lookup: MetaLookup,
     positions: Mapping[str, tuple[str, str]],
     progress: Progress | None = None,
+    tracing: Tracing = OFF,
 ) -> list[tuple[ItemScore, SystemAnswer]]:
     """Answer, judge and score each item, in dataset order (sequential: free-tier TPM)."""
     out: list[tuple[ItemScore, SystemAnswer]] = []
@@ -133,9 +135,20 @@ async def evaluate(
         if progress is not None and item.id in progress.done:
             out.append(progress.done[item.id])
             continue
-        t0 = time.perf_counter()
-        answer = await system.answer(item.question)
-        latency = time.perf_counter() - t0
+        with tracing.question(
+            item.question, request_id=item.id, system=system.name, source="eval"
+        ) as trace:
+            t0 = time.perf_counter()
+            answer = await system.answer(item.question)
+            latency = time.perf_counter() - t0
+            facts = {
+                "confidence": answer.confidence,
+                "degraded": answer.degraded,
+                "llm_calls": answer.llm_calls,
+                "citations": len(answer.cited),
+                "error": answer.error,
+            }
+            trace.finish(answer.answer, facts)
         fixed = deterministic_correctness(item, answer)
         if answer.error is not None:
             outcome = JudgeOutcome(None, excluded=f"system_failed: {answer.error}")
@@ -236,9 +249,10 @@ def results_document(
     }
 
 
-def eval_runtime(base: LLMRuntime) -> tuple[LLMRuntime, ListRecorder]:
+def eval_runtime(base: LLMRuntime, tracing: Tracing = OFF) -> tuple[LLMRuntime, ListRecorder]:
     calls = ListRecorder()
-    return dataclasses.replace(base, recorder=TeeRecorder((LoggingRecorder(), calls))), calls
+    recorder = TeeRecorder((LoggingRecorder(), calls, tracing))
+    return dataclasses.replace(base, recorder=recorder), calls
 
 
 SYSTEMS = ("stub", "baseline", "v05", "agent")
@@ -303,7 +317,8 @@ async def main(args: argparse.Namespace, s: Settings) -> Path:
     if args.slice == "smoke":
         items = [i for i in items if i.smoke]
     commit = git_commit()  # at the start, so a failed lookup shows before the run, not after
-    runtime, calls = eval_runtime(default_runtime())
+    tracing = tracing_from_settings(s)
+    runtime, calls = eval_runtime(default_runtime(), tracing)
     budget: Budget = judge_budget(
         s.eval_judge_max_input_tokens,
         s.eval_judge_max_output_tokens,
@@ -333,12 +348,14 @@ async def main(args: argparse.Namespace, s: Settings) -> Path:
             meta_lookup=lambda hs: graph_meta(driver, s.neo4j_database, hs),
             positions={t: d.positions for t, d in topics.items()},
             progress=progress,
+            tracing=tracing,
         )
     except QuotaExhaustedError as exc:
         # Expected on a free tier. Exits non-zero: a partial run is not a result.
         raise SystemExit(quota_stop_message(exc, progress, len(items))) from exc
     finally:
         await driver.close()
+        tracing.close()
     doc = results_document(
         label=args.label,
         system=system.name,

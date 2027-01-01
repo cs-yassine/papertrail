@@ -49,7 +49,7 @@ def list_price_usd(
 
 
 class LoggingRecorder:
-    """Default recorder: one structured log line per call. Tracing (P10) plugs in here."""
+    """Default recorder: one structured log line per call."""
 
     def record(self, call: CallRecord) -> None:
         log.info(

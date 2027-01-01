@@ -40,6 +40,7 @@ from papertrail.llm.budget import budget_scope
 from papertrail.llm.callbacks import ListRecorder
 from papertrail.llm.client import LLMRuntime
 from papertrail.llm.structured import call_structured
+from papertrail.observability.tracing import enter_stage
 from papertrail.retrieval.hybrid import HybridGraphRetriever
 from papertrail.retrieval.store import RetrievalStore
 
@@ -161,8 +162,10 @@ class BaselineAnswerer:
         self._synth = _Synth(runtime, calls, budget)
 
     async def run(self, question: str) -> AnswerResult:
+        enter_stage("retrieve")
         embedding = await asyncio.to_thread(self._embed, question)
         cards = cards_from_rows(await self._store.vector(embedding, self._k))
+        enter_stage("synthesize")
         return await self._synth.run(
             question, cards, render_flat(cards), BASELINE_PROMPT, BASELINE_PROMPT_VERSION
         )
@@ -189,12 +192,14 @@ class V05Answerer:
 
     async def run(self, question: str, *, on_stage: OnStage = no_listener) -> AnswerResult:
         start = len(self._synth.calls.calls)  # so a REWRITE call (ADR-0021) is counted too
+        enter_stage("retrieve")
         on_stage("retrieve")  # the query rewrite happens inside the retriever
         docs = await self._retriever.ainvoke(question)
         cards = cards_from_docs(docs)
         rendered = render_by_position(cards, self._topics)
         meta = docs[0].metadata if docs else {}
         if cards:  # with none, the refusal below makes no call
+            enter_stage("synthesize")
             on_stage("synthesize")
         return await self._synth.run(
             question,

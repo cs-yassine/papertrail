@@ -31,6 +31,7 @@ from papertrail.api.schemas import AnswererKind, AskResponse, Citation
 from papertrail.domain.answer import Confidence
 from papertrail.domain.evals import ClaimMeta, is_conflicted
 from papertrail.llm.callbacks import ListRecorder
+from papertrail.observability.tracing import OFF, Tracing, enter_stage
 
 log = logging.getLogger(__name__)
 
@@ -68,9 +69,20 @@ async def respond(
     request_id: str,
     positions: Mapping[str, tuple[str, str]],
     on_stage: OnStage = no_listener,
+    tracing: Tracing = OFF,
 ) -> AskResponse:
     t0 = time.perf_counter()
-    got = await answerer.ask(question, request_id=request_id, on_stage=on_stage)
+    with tracing.question(
+        question, request_id=request_id, system=answerer.kind, source="api"
+    ) as trace:
+        got = await answerer.ask(question, request_id=request_id, on_stage=on_stage)
+        facts = {
+            "confidence": got.confidence,
+            "degraded": got.degraded,
+            "llm_calls": got.llm_calls,
+            "citations": len(got.citations),
+        }
+        trace.finish(got.answer, facts)
     return AskResponse(
         request_id=request_id,
         question=question,
@@ -215,6 +227,7 @@ class LiveDemoAnswerer:
         self, question: str, *, request_id: str, on_stage: OnStage = no_listener
     ) -> Answered:
         if self._lock.locked():
+            enter_stage("queued")
             on_stage("queued")
         async with self._lock:
             try:
