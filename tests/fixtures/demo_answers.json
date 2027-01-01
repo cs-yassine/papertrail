@@ -166,6 +166,46 @@
       "confidence": "refused",
       "answer": "This question is not covered by this corpus.",
       "citations": []
+    },
+    {
+      "question": "Show a degraded answer",
+      "confidence": "hedged",
+      "degraded": true,
+      "stages": [
+        "rewrite",
+        "retrieve",
+        "grade",
+        "synthesize",
+        "critique",
+        "revise",
+        "critique",
+        "degrade"
+      ],
+      "answer": "I could not produce a verified answer to this question. These are the closest claims found, quoted as extracted from the papers:\n[1] Emergent abilities cannot be predicted simply by extrapolating the performance of smaller models. (Emergent Abilities of Large Language Models, 2022)\n[3] We demonstrate that selecting appropriate metrics can produce never-before-seen seemingly emergent abilities in multiple vision tasks across diverse deep networks. (Are Emergent Abilities of Large Language Models a Mirage?, 2023)",
+      "citations": [
+        {
+          "n": 1,
+          "claim_id": "255d1946b485e0afd5c3768bd1907edbe9f8feeb4865c1b3d96ace5c3ec6977b",
+          "text": "Emergent abilities cannot be predicted simply by extrapolating the performance of smaller models.",
+          "paper_title": "Emergent Abilities of Large Language Models",
+          "year": "2022",
+          "arxiv_id": "2206.07682v2",
+          "section": "abstract",
+          "topic": "emergent_abilities",
+          "stance": "real"
+        },
+        {
+          "n": 3,
+          "claim_id": "3ef250d9c7f711d53c8bdb9eb90ed71882ee99d89b982c0fe9fe21c5c0758c93",
+          "text": "We demonstrate that selecting appropriate metrics can produce never-before-seen seemingly emergent abilities in multiple vision tasks across diverse deep networks.",
+          "paper_title": "Are Emergent Abilities of Large Language Models a Mirage?",
+          "year": "2023",
+          "arxiv_id": "2304.15004v2",
+          "section": "abstract",
+          "topic": "emergent_abilities",
+          "stance": "measurement_artifact"
+        }
+      ]
     }
   ]
 }

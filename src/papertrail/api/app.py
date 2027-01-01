@@ -3,19 +3,23 @@
 
 Errors always have the shape ``{"error": {"kind", "message", "request_id"}}``: never a stack
 trace. A refusal is a normal 200 answer with ``confidence="refused"``, not an error.
+
+``POST /ask`` answers with JSON, or with server-sent events when the client accepts
+``text/event-stream`` (api/stream.py). A bad request is refused before either starts.
 """
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import uuid
-from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping, Sequence
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from neo4j import AsyncDriver, AsyncGraphDatabase
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
@@ -28,6 +32,7 @@ from papertrail.api.answerers import (
     DemoAnswerer,
     FakeDemoAnswerer,
     LiveDemoAnswerer,
+    LoggedAnswerer,
     respond,
 )
 from papertrail.api.papers import GraphPapers, PaperSource
@@ -39,6 +44,7 @@ from papertrail.api.schemas import (
     Health,
     PaperResponse,
 )
+from papertrail.api.stream import EVENT_STREAM, answer_events
 from papertrail.config import Settings, get_settings
 from papertrail.domain.failures import QuotaExhaustedError
 
@@ -49,6 +55,16 @@ class ApiError(Exception):
     def __init__(self, status: int, kind: str, message: str) -> None:
         super().__init__(message)
         self.status, self.kind, self.message = status, kind, message
+
+
+def ask_error(exc: Exception) -> ApiError:
+    """What the reader is told when answering fails. The cause is logged, never sent."""
+    if isinstance(exc, QuotaExhaustedError):
+        message = "The free model quota is used up. Try again later."
+        return ApiError(503, "quota_exhausted", message)
+    if isinstance(exc, AnswerFailed):
+        return ApiError(503, "answer_failed", "No answer could be produced. Try again.")
+    return ApiError(500, "internal", "Something went wrong on the server.")
 
 
 def _request_id(request: Request) -> str:
@@ -68,7 +84,10 @@ def create_app(
     papers: PaperSource,
     positions: Mapping[str, tuple[str, str]],
     lifespan: Callable[[FastAPI], AsyncIterator[None]] | None = None,
+    opt_in: Sequence[DemoAnswerer] = (),
 ) -> FastAPI:
+    """``answerer`` is the default engine; ``opt_in`` ones answer only when asked for by name."""
+    engines = {a.kind: a for a in (answerer, *opt_in)}
     limiter = Limiter(key_func=get_remote_address)
     app = FastAPI(
         title="PaperTrail demo API",
@@ -111,15 +130,28 @@ def create_app(
     @app.exception_handler(Exception)
     async def unexpected(request: Request, exc: Exception) -> JSONResponse:
         log.exception("unhandled error, request_id=%s", _request_id(request))
-        return _error(request, 500, "internal", "Something went wrong on the server.")
+        err = ask_error(exc)
+        return _error(request, err.status, err.kind, err.message)
 
     @app.get("/health")
     async def health() -> Health:
-        return Health(answerer=answerer.kind, fixture_answers=answerer.kind == "fake")
+        return Health(
+            answerer=answerer.kind,
+            engines=list(engines),
+            fixture_answers=answerer.kind == "fake",
+        )
 
-    @app.post("/ask", responses={422: {"model": ErrorBody}, 503: {"model": ErrorBody}})
+    @app.post(
+        "/ask",
+        response_model=AskResponse,
+        responses={
+            200: {"content": {EVENT_STREAM: {}}},
+            422: {"model": ErrorBody},
+            503: {"model": ErrorBody},
+        },
+    )
     @limiter.limit(settings.api_ask_rate_limit)
-    async def ask(request: Request, body: AskRequest) -> AskResponse:
+    async def ask(request: Request, body: AskRequest) -> AskResponse | StreamingResponse:
         question = body.question.strip()
         if not question:
             raise ApiError(422, "invalid_request", "Ask a question.")
@@ -129,14 +161,32 @@ def create_app(
                 "question_too_long",
                 f"Keep the question under {settings.api_max_question_chars} characters.",
             )
+        engine = engines.get(body.engine or answerer.kind)
+        if engine is None:
+            raise ApiError(422, "engine_unavailable", "This server does not run that engine.")
+        rid = _request_id(request)
+        if EVENT_STREAM in request.headers.get("accept", ""):
+
+            def failed(exc: Exception) -> ErrorBody:
+                log.error("stream failed, request_id=%s", rid, exc_info=exc)
+                err = ask_error(exc)
+                return ErrorBody(
+                    error=ErrorDetail(kind=err.kind, message=err.message, request_id=rid)
+                )
+
+            events = answer_events(
+                lambda on_stage: respond(engine, question, rid, positions, on_stage),
+                failed,
+                request.is_disconnected,
+                settings.api_stream_tick_s,
+            )
+            return StreamingResponse(
+                events, media_type=EVENT_STREAM, headers={"Cache-Control": "no-cache"}
+            )
         try:
-            return await respond(answerer, question, _request_id(request), positions)
-        except QuotaExhaustedError as exc:
-            raise ApiError(
-                503, "quota_exhausted", "The free model quota is used up. Try again later."
-            ) from exc
-        except AnswerFailed as exc:
-            raise ApiError(503, "answer_failed", "No answer could be produced. Try again.") from exc
+            return await respond(engine, question, rid, positions)
+        except (QuotaExhaustedError, AnswerFailed) as exc:
+            raise ask_error(exc) from exc
 
     @app.get("/papers/{arxiv_id}", responses={404: {"model": ErrorBody}})
     async def paper(arxiv_id: str) -> PaperResponse:
@@ -154,8 +204,10 @@ def app_from_settings() -> FastAPI:
     topics = catalog.load_topics(s.topics_path)
     positions = {t: d.positions for t, d in topics.items()}
     driver = AsyncGraphDatabase.driver(s.neo4j_uri, auth=(s.neo4j_user, s.neo4j_password))
-    answerer: DemoAnswerer = (
-        FakeDemoAnswerer(s.demo_fake_fixture) if s.demo_answerer == "fake" else _live(s, driver)
+    engines: list[DemoAnswerer] = (
+        [FakeDemoAnswerer(s.demo_fake_fixture, s.demo_fake_stage_s)]
+        if s.demo_answerer == "fake"
+        else _live(s, driver, positions)
     )
 
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -163,13 +215,24 @@ def app_from_settings() -> FastAPI:
         await driver.close()
 
     return create_app(
-        s, answerer, GraphPapers(driver, s.neo4j_database), positions, lifespan=lifespan
+        s,
+        engines[0],
+        GraphPapers(driver, s.neo4j_database),
+        positions,
+        lifespan=lifespan,
+        opt_in=engines[1:],
     )
 
 
-def _live(s: Settings, driver: AsyncDriver) -> DemoAnswerer:
+def _live(
+    s: Settings, driver: AsyncDriver, positions: Mapping[str, tuple[str, str]]
+) -> list[DemoAnswerer]:
+    """Both engines over one runtime, the default (``DEMO_ANSWERER``) first."""
     import dataclasses
 
+    from papertrail.agent.answerer import build_agent
+    from papertrail.agent.nodes.deps import AgentDeps
+    from papertrail.agent.repo import SqliteQueryRepo
     from papertrail.answer.answerers import V05Answerer, answer_budget
     from papertrail.llm.callbacks import ListRecorder, LoggingRecorder, TeeRecorder
     from papertrail.llm.router import default_runtime
@@ -181,12 +244,7 @@ def _live(s: Settings, driver: AsyncDriver) -> DemoAnswerer:
     )
     retriever = retriever_from_settings(s, driver, runtime)
     topics = catalog.load_topics(s.topics_path)
-    if s.demo_answerer == "agent":
-        from papertrail.agent.answerer import build_agent
-        from papertrail.agent.nodes.deps import AgentDeps
-
-        agent = build_agent(s, AgentDeps(runtime, retriever, topics), calls, strict=False)
-        return LiveDemoAnswerer(agent, calls, kind="agent")
+    agent = build_agent(s, AgentDeps(runtime, retriever, topics), calls, strict=False)
     budget = answer_budget(
         s.answer_max_input_tokens,
         s.answer_max_output_tokens,
@@ -200,4 +258,10 @@ def _live(s: Settings, driver: AsyncDriver) -> DemoAnswerer:
         calls=calls,
         budget=budget,
     )
-    return LiveDemoAnswerer(v05, calls)
+    logged = LoggedAnswerer(v05, SqliteQueryRepo(s.sqlite_path), calls, positions)
+    lock = asyncio.Lock()  # one recorder, so one question at a time across both engines
+    engines: list[DemoAnswerer] = [
+        LiveDemoAnswerer(logged, calls, "v05", lock),
+        LiveDemoAnswerer(agent, calls, "agent", lock),
+    ]
+    return sorted(engines, key=lambda e: e.kind != s.demo_answerer)
