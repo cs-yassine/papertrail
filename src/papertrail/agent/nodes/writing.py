@@ -11,6 +11,7 @@ from papertrail.agent.nodes.deps import AgentDeps
 from papertrail.agent.prompts.templates import (
     CRITIQUE_PROMPT,
     CRITIQUE_PROMPT_VERSION,
+    REVISE_NARROW_PROMPT,
     REVISE_PROMPT,
     REVISE_PROMPT_VERSION,
     SYNTH_PARTIAL_PROMPT,
@@ -86,9 +87,10 @@ async def critique(state: AgentState, deps: AgentDeps) -> dict[str, Any]:
 async def revise(state: AgentState, deps: AgentDeps) -> dict[str, Any]:
     old = state.draft
     assert old is not None, "the graph only reaches revise with a draft"
+    version = deps.settings.agent_revise_prompt
     new = await call_structured(
         Task.SYNTHESIZE,
-        REVISE_PROMPT,
+        REVISE_PROMPT if version == REVISE_PROMPT_VERSION else REVISE_NARROW_PROMPT,
         {
             "cards": _render(context_cards(state, deps.topics), deps),
             "question": state.asked,
@@ -96,7 +98,7 @@ async def revise(state: AgentState, deps: AgentDeps) -> dict[str, Any]:
             "reasons": "\n".join(f"- {r}" for r in state.reasons),
         },
         AnswerDraft,
-        prompt_version=REVISE_PROMPT_VERSION,
+        prompt_version=version,
         runtime=deps.runtime,
     )
     return {

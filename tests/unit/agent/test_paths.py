@@ -236,3 +236,19 @@ async def test_the_writer_prompt_follows_its_setting(tmp_path: Path) -> None:
         await kit.ask()
         assert (rule in kit.prompts(LARGE)[0][0]) is there
         assert version in {c.prompt_version for c in kit.calls.calls}
+
+
+async def test_the_revision_prompt_follows_its_setting(tmp_path: Path) -> None:
+    rule = "leave it out instead"
+    for version, there in (("revise-v1", False), ("revise-v2", True)):
+        kit = make_kit(
+            tmp_path / version,
+            [rewrite(), grade(1, 2), critique("ungrounded", "too strong"), critique()],
+            [draft("A always [1].", 1), draft("A [1].", 1)],
+            agent_revise_prompt=version,
+        )
+        got = await kit.ask()
+        first, revision = kit.prompts(LARGE)
+        assert got.state.answer == "A [1]."
+        assert rule not in first[0] and (rule in revision[0]) is there
+        assert "too strong" in revision[1] and "A always [1]." in revision[1]

@@ -1,5 +1,8 @@
 """Sweep the relevance gate on its dev set (`make tune-thresholds`).
 
+    uv run python -m scripts.tune_thresholds              # gate settings, then the writer prompt
+    uv run python -m scripts.tune_thresholds --critique   # critique on, both revision prompts
+
 Runs the real agent, critique off, on ``evals/dev_gate.jsonl`` once per gate setting, plus a
 similarity cut that needs no model. Refusals happen before the critique, so switching it off
 changes none of them. The writer runs on MODEL_SMALL: MODEL_LARGE is kept for eval rows, so
@@ -15,6 +18,7 @@ printed comes from this run, and the evidence goes to ``docs/reviews/dev_gate_sw
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import json
 import uuid
@@ -51,6 +55,8 @@ from papertrail.review.labels import REVIEWS_DIR, LabelStore
 from scripts.draft_dev_gate import read_jsonl
 
 OUT = REVIEWS_DIR / "dev_gate_sweep.json"
+CRITIQUE_OUT = REVIEWS_DIR / "dev_gate_critique.json"
+REVISE_PROMPTS = ("revise-v1", "revise-v2")
 LABELS = LabelStore(REVIEWS_DIR / "dev_gate_labels_claude.csv", key="item_id", value="label")
 CURRENT = "grade-v1"
 GATE_OFF = "gate off"  # always run in full: it shows what the gate protects against
@@ -111,11 +117,46 @@ async def run_setting(
                 "expanded": st.expansions_used > 0,
                 "confidence": st.confidence,
                 "answer": st.answer,
+                "revisions": st.revisions_used,
+                "reasons": list(st.reasons),
+                "degraded": st.degraded,
             }
         )
         if stop(outcomes):
             break
     return outcomes, details
+
+
+async def critique_run() -> None:
+    """Today's agent with the critique on, once per revision prompt."""
+    s = get_settings()
+    items = [DevGateItem.model_validate(i) for i in read_jsonl(s.dev_gate_path)]
+    if found := problems(items, [g["question"] for g in read_jsonl(s.eval_dataset_path)]):
+        raise SystemExit(f"dev set not usable: {found}")
+    driver = AsyncGraphDatabase.driver(s.neo4j_uri, auth=(s.neo4j_user, s.neo4j_password))
+    try:
+        retriever = retriever_from_settings(s, driver, default_runtime())
+        runs = {}
+        for version in REVISE_PROMPTS:
+            on = dev_settings(s, agent_critique=True, agent_revise_prompt=version)
+            _, runs[version] = await run_setting(items, on, retriever, lambda so_far: False)
+    except QuotaExhaustedError as exc:
+        print(f"Quota stop: {exc}. Resume: make tune-thresholds CRITIQUE=1")
+        return
+    finally:
+        await driver.close()
+    CRITIQUE_OUT.write_text(
+        json.dumps({"model": s.model_small, "runs": runs}, indent=1, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    for version, details in runs.items():
+        answered = [d for d in details if d["refused_by"] is None]
+        degraded = [d["item_id"] for d in answered if d["degraded"]]
+        print(
+            f"{version}: {len(answered)} answered, {sum(d['revisions'] > 0 for d in answered)} "
+            f"revised, {len(degraded)} degraded {degraded}"
+        )
+    print(f"wrote {CRITIQUE_OUT}")
 
 
 async def main() -> None:
@@ -214,4 +255,6 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--critique", action="store_true", help="try both revision prompts")
+    asyncio.run(critique_run() if parser.parse_args().critique else main())

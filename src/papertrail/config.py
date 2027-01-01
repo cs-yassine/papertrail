@@ -180,6 +180,8 @@ class Settings(BaseSettings):
     gate_min_score: int = Field(default=2, ge=1, le=3)
     # agent-synth-v2 answers from one claim, or the part the claims cover. A new eval row.
     agent_writer_prompt: Literal["agent-synth-v1", "agent-synth-v2"] = "agent-synth-v1"
+    # revise-v2 may only remove or soften what the critique rejected. A new eval row.
+    agent_revise_prompt: Literal["revise-v1", "revise-v2"] = "revise-v1"
     agent_critique: bool = True  # off: the first draft is the answer (an ablation row)
     agent_expand_max: int = 6  # concept neighbours added by the one expansion
     agent_degraded_cards: int = 3  # claim cards shown verbatim by a degraded answer

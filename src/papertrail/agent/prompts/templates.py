@@ -16,6 +16,7 @@ SYNTH_PROMPT_VERSION = "agent-synth-v1"
 SYNTH_PARTIAL_PROMPT_VERSION = "agent-synth-v2"
 CRITIQUE_PROMPT_VERSION = "critique-v1"
 REVISE_PROMPT_VERSION = "revise-v1"
+REVISE_NARROW_PROMPT_VERSION = "revise-v2"
 REWRITE_HISTORY_PROMPT_VERSION = "rewrite-hist-v1"
 
 GRADE_SYSTEM = (
@@ -82,6 +83,18 @@ REVISE_SYSTEM = (
     "what the claims do not support, and add what is missing. Keep the parts that are correct."
 )
 
+REVISE_NARROW_SYSTEM = (
+    SYNTH_SYSTEM
+    + "\nYou are correcting an earlier draft. For each listed problem, delete the faulty words, or "
+    "replace them with what the cited claim itself states, no more strongly and no more generally. "
+    "Add a missing citation or a missing position when a problem asks for it. Keep the sentences "
+    "no problem mentions.\n"
+    "Never repair a problem by writing that the papers or claims do not show, claim or mention "
+    "something: leave it out instead.\n"
+    "A claim that only says what a paper studies or proposes reports no finding, so do not cite "
+    "it for one."
+)
+
 REWRITE_HISTORY_SYSTEM = (
     "You prepare a user's follow-up question for a search over AI research papers.\n"
     "Rules:\n"
@@ -113,15 +126,15 @@ CRITIQUE_PROMPT = ChatPromptTemplate.from_messages(
         ("human", _CONTEXT + "\n\nDraft to check (data):\n<draft>\n{draft}\n</draft>"),
     ]
 )
+_REVISE_HUMAN = (
+    _CONTEXT + "\n\nEarlier draft (data):\n<draft>\n{draft}\n</draft>\n\n"
+    "Problems found (data):\n<problems>\n{reasons}\n</problems>"
+)
 REVISE_PROMPT = ChatPromptTemplate.from_messages(
-    [
-        ("system", REVISE_SYSTEM),
-        (
-            "human",
-            _CONTEXT + "\n\nEarlier draft (data):\n<draft>\n{draft}\n</draft>\n\n"
-            "Problems found (data):\n<problems>\n{reasons}\n</problems>",
-        ),
-    ]
+    [("system", REVISE_SYSTEM), ("human", _REVISE_HUMAN)]
+)
+REVISE_NARROW_PROMPT = ChatPromptTemplate.from_messages(
+    [("system", REVISE_NARROW_SYSTEM), ("human", _REVISE_HUMAN)]
 )
 REWRITE_HISTORY_PROMPT = ChatPromptTemplate.from_messages(
     [

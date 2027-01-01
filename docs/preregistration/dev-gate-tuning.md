@@ -41,3 +41,13 @@ cut now stops once the rule can no longer pick it: at its first false answer, or
 than 1 false refusal. This cannot change which setting is selected; the stopped settings have no
 full counts. Gate off still runs in full. The new writer prompt, `agent-synth-v2`, was written
 after reading those 3 refusals and before it ran on anything.
+
+## Amendment, 2027-01-01 (after the sweep and one critique run, before `revise-v2` ran)
+- **Gate and writer:** the rule kept `grade-v1` and `agent-synth-v1`. Nothing was adopted.
+- **Critique run:** of 18 answers, 4 were revised and 2 of those were rejected again and degraded.
+  One revision replaced an unsupported claim with a statement that the papers do not claim it. The
+  gold row showed the same fault (ADR-0023), which was known when this was read.
+- **`revise-v2`** may only remove or soften, never state an absence. The critique prompt is
+  unchanged. The original rule gave no bar for a revision prompt, so it is set here, with the same
+  margin of 2: adopted only if both degraded answers are recovered, no other answer degrades, and no
+  revised answer states an absence as its repair.

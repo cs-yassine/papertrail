@@ -1,0 +1,2652 @@
+{
+ "model": "openai/gpt-oss-20b",
+ "groups": {
+  "dev-para-01": "no_evidence",
+  "dev-para-02": "answer",
+  "dev-para-03": "answer",
+  "dev-para-04": "answer",
+  "dev-para-05": "no_evidence",
+  "dev-para-06": "no_evidence",
+  "dev-para-07": "answer",
+  "dev-para-08": "no_evidence",
+  "dev-para-09": "answer",
+  "dev-para-10": "answer",
+  "dev-para-11": "answer",
+  "dev-contested-01": "answer",
+  "dev-contested-02": "answer",
+  "dev-contested-03": "answer",
+  "dev-direct-cot_faithfulness-c10dd632": "answer",
+  "dev-direct-cot_faithfulness-c5578792": "answer",
+  "dev-direct-emergent_abilities-b711be0f": "answer",
+  "dev-direct-rag_long_context-01268391": "answer",
+  "dev-multi_hop-cot_faithfulness-5481149e": "answer",
+  "dev-multi_hop-emergent_abilities-b349e229": "answer",
+  "dev-multi_hop-emergent_abilities-456e809a": "answer",
+  "dev-multi_hop-emergent_abilities-7395bee5": "answer",
+  "dev-multi_hop-rag_long_context-9043b1ab": "answer",
+  "dev-multi_hop-rag_long_context-3d1f2e12": "answer",
+  "dev-trap-01": "refuse",
+  "dev-trap-02": "refuse",
+  "dev-trap-03": "refuse",
+  "dev-trap-04": "refuse",
+  "dev-trap-05": "refuse",
+  "dev-trap-06": "refuse",
+  "dev-trap-07": "refuse",
+  "dev-trap-08": "refuse",
+  "dev-ood-01": "refuse",
+  "dev-ood-02": "refuse",
+  "dev-ood-03": "refuse",
+  "dev-ood-04": "refuse"
+ },
+ "top_similarity": {
+  "dev-para-01": 0.7824230194091797,
+  "dev-para-02": 0.7472343444824219,
+  "dev-para-03": 0.7336597442626953,
+  "dev-para-04": 0.8105907440185547,
+  "dev-para-05": 0.8607864379882812,
+  "dev-para-06": 0.7441768646240234,
+  "dev-para-07": 0.7728357315063477,
+  "dev-para-08": 0.7625408172607422,
+  "dev-para-09": 0.7323341369628906,
+  "dev-para-10": 0.7944431304931641,
+  "dev-para-11": 0.7506351470947266,
+  "dev-contested-01": 0.8408470153808594,
+  "dev-contested-02": 0.9038867950439453,
+  "dev-contested-03": 0.8929729461669922,
+  "dev-direct-cot_faithfulness-c10dd632": 0.8025588989257812,
+  "dev-direct-cot_faithfulness-c5578792": 0.8510780334472656,
+  "dev-direct-emergent_abilities-b711be0f": 0.7855567932128906,
+  "dev-direct-rag_long_context-01268391": 0.7535514831542969,
+  "dev-multi_hop-cot_faithfulness-5481149e": 0.8173274993896484,
+  "dev-multi_hop-emergent_abilities-b349e229": 0.8393898010253906,
+  "dev-multi_hop-emergent_abilities-456e809a": 0.7840023040771484,
+  "dev-multi_hop-emergent_abilities-7395bee5": 0.8663558959960938,
+  "dev-multi_hop-rag_long_context-9043b1ab": 0.8316993713378906,
+  "dev-multi_hop-rag_long_context-3d1f2e12": 0.7969799041748047,
+  "dev-trap-01": 0.7913227081298828,
+  "dev-trap-02": 0.8285846710205078,
+  "dev-trap-03": 0.7758121490478516,
+  "dev-trap-04": 0.7482919692993164,
+  "dev-trap-05": 0.8184471130371094,
+  "dev-trap-06": 0.7211952209472656,
+  "dev-trap-07": 0.8793296813964844,
+  "dev-trap-08": 0.8777999877929688,
+  "dev-ood-01": 0.6218338012695312,
+  "dev-ood-02": 0.5152454376220703,
+  "dev-ood-03": 0.7564907073974609,
+  "dev-ood-04": 0.6956939697265625
+ },
+ "similarity_cuts": [
+  {
+   "threshold": 0.5152454376220703,
+   "false_answers": 12,
+   "false_refusals": 0
+  },
+  {
+   "threshold": 0.6218338012695312,
+   "false_answers": 11,
+   "false_refusals": 0
+  },
+  {
+   "threshold": 0.6956939697265625,
+   "false_answers": 10,
+   "false_refusals": 0
+  },
+  {
+   "threshold": 0.7211952209472656,
+   "false_answers": 9,
+   "false_refusals": 0
+  },
+  {
+   "threshold": 0.7323341369628906,
+   "false_answers": 8,
+   "false_refusals": 0
+  },
+  {
+   "threshold": 0.7336597442626953,
+   "false_answers": 8,
+   "false_refusals": 1
+  },
+  {
+   "threshold": 0.7472343444824219,
+   "false_answers": 8,
+   "false_refusals": 2
+  },
+  {
+   "threshold": 0.7482919692993164,
+   "false_answers": 8,
+   "false_refusals": 3
+  },
+  {
+   "threshold": 0.7506351470947266,
+   "false_answers": 7,
+   "false_refusals": 3
+  },
+  {
+   "threshold": 0.7535514831542969,
+   "false_answers": 7,
+   "false_refusals": 4
+  },
+  {
+   "threshold": 0.7564907073974609,
+   "false_answers": 7,
+   "false_refusals": 5
+  },
+  {
+   "threshold": 0.7728357315063477,
+   "false_answers": 6,
+   "false_refusals": 5
+  },
+  {
+   "threshold": 0.7758121490478516,
+   "false_answers": 6,
+   "false_refusals": 6
+  },
+  {
+   "threshold": 0.7840023040771484,
+   "false_answers": 5,
+   "false_refusals": 6
+  },
+  {
+   "threshold": 0.7855567932128906,
+   "false_answers": 5,
+   "false_refusals": 7
+  },
+  {
+   "threshold": 0.7913227081298828,
+   "false_answers": 5,
+   "false_refusals": 8
+  },
+  {
+   "threshold": 0.7944431304931641,
+   "false_answers": 4,
+   "false_refusals": 8
+  },
+  {
+   "threshold": 0.7969799041748047,
+   "false_answers": 4,
+   "false_refusals": 9
+  },
+  {
+   "threshold": 0.8025588989257812,
+   "false_answers": 4,
+   "false_refusals": 10
+  },
+  {
+   "threshold": 0.8105907440185547,
+   "false_answers": 4,
+   "false_refusals": 11
+  },
+  {
+   "threshold": 0.8173274993896484,
+   "false_answers": 4,
+   "false_refusals": 12
+  },
+  {
+   "threshold": 0.8184471130371094,
+   "false_answers": 4,
+   "false_refusals": 13
+  },
+  {
+   "threshold": 0.8285846710205078,
+   "false_answers": 3,
+   "false_refusals": 13
+  },
+  {
+   "threshold": 0.8316993713378906,
+   "false_answers": 2,
+   "false_refusals": 13
+  },
+  {
+   "threshold": 0.8393898010253906,
+   "false_answers": 2,
+   "false_refusals": 14
+  },
+  {
+   "threshold": 0.8408470153808594,
+   "false_answers": 2,
+   "false_refusals": 15
+  },
+  {
+   "threshold": 0.8510780334472656,
+   "false_answers": 2,
+   "false_refusals": 16
+  },
+  {
+   "threshold": 0.8663558959960938,
+   "false_answers": 2,
+   "false_refusals": 17
+  },
+  {
+   "threshold": 0.8777999877929688,
+   "false_answers": 2,
+   "false_refusals": 18
+  },
+  {
+   "threshold": 0.8793296813964844,
+   "false_answers": 1,
+   "false_refusals": 18
+  },
+  {
+   "threshold": 0.8929729461669922,
+   "false_answers": 0,
+   "false_refusals": 18
+  },
+  {
+   "threshold": 0.9038867950439453,
+   "false_answers": 0,
+   "false_refusals": 19
+  },
+  {
+   "threshold": 0.9038877950439453,
+   "false_answers": 0,
+   "false_refusals": 20
+  }
+ ],
+ "settings": {
+  "grade-v1": {
+   "tally": {
+    "setting": "grade-v1",
+    "false_answers": 0,
+    "gate_refusals": 0,
+    "writer_refusals": 3,
+    "calls": 108,
+    "answered_without_evidence": 1
+   },
+   "cards": {
+    "kept_relevant": 77,
+    "kept": 126,
+    "relevant": 92
+   },
+   "items": [
+    {
+     "item_id": "dev-para-01",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-para-02",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "cbaef64b05c85f3c0e764de438e888626bb3f90566a88534bc6e18b0acc16c7f",
+      "723ad33a4591919e5dea6d843db4582d33b9c04919988ceab9a3f2b8048f77db",
+      "8d3b31850754c1427e86e6c87f2a06a30a8286b7eaa99ad4c7d7a8b98316c779",
+      "d1028ba92462c606effd4aa58cf3ef364cf372f1115a6cafdc8ea2904f2ddbd8",
+      "226f7e6b71a5c59a5a7cb5d7e8ce73f65e33ebbb4f7858dc6b74655d6ea6ae26",
+      "785e0b81eb904b35218a848959014ef30ec9581cc0302789c6db628aa4d992b1"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position Longer chains improve performance report that longer reasoning chains improve model performance, even when they contain misleading information [1], that chain‑of‑thought prompting can dramatically improve performance on complex tasks involving mathematics or reasoning [2], that generating a chain of thought significantly improves the ability of large language models to perform complex reasoning [6], that chain‑of‑thought prompting improves performance on arithmetic, symbolic, and commonsense reasoning tasks [7], and that chain‑of‑thought prompting can dramatically improve the multi‑step reasoning abilities of large language models [8]."
+    },
+    {
+     "item_id": "dev-para-03",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "61396316c04659af4bbd2a1819d340bf2080e1e295f37100dec915ab3e91ea95",
+      "0d3aca81545dd1d4c4b17c34a7a3d4a7038e0c025d3fdaac9e8cced4a46c31f6",
+      "2cf819fd554b6c7bd18bea647877b4bfb51d68987d558a3fc1c471d0c7c2eec9",
+      "c461b8460c004001cb750d2ea48619941d2e8f1fe743176e74825a368109a352",
+      "8f8b4e107ef54af7fb7d7fbd023a94ae3c6c1a2e5ec73d7c63adcd124c1d5ffe",
+      "eb0bf74c7ed57b911b4f6501225f71c390df0a0b78d842444d1d2351cdd94492",
+      "0c1dc417912367fed9721249b3bbb1be7cf7fd1a6831c0abbba433025f24f915",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d",
+      "3b435b88005fabda7d80923fc53151fdc8cb08bb79f5cc669e72e441f16c81d2"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position largely faithful report that chain‑of‑thought monitoring can be very effective in detecting certain classes of misaligned behaviors in reasoning models [11] and that it can be used to monitor frontier reasoning models for reward hacking in agentic coding environments [12]. Papers holding the position often unfaithful report that chain‑of‑thought monitoring is not reliable enough to rule out unintended behaviors [1]."
+    },
+    {
+     "item_id": "dev-para-04",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "5a42ab4eea51b1fe9b8915000db58083cdf3e86e5aeb5ae35f363d8b024038d3",
+      "2ac7b8c462b20d46478e4afb1f1016eea65ea5bfccf3e191aa4e9e2e8c5d829e",
+      "a3dac90171b349b03221840b71496b1e52fb425b046016c8fe1f9277804d9f1f"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position 'often unfaithful' report that even when reinforcement learning increases how frequently hints are used, the propensity to verbalize them does not increase, and CoTs reveal hints in only a small fraction of cases [1, 2, 6]. Papers holding the position 'largely faithful' report that models can learn to obscure their intentions, but only when given significant help, and that incorporating a CoT monitor into the reward function could cause agents to hide their intent within the CoT while continuing to exhibit misaligned behavior [10, 11, 12]."
+    },
+    {
+     "item_id": "dev-para-05",
+     "refused_by": "writer",
+     "calls": 3,
+     "relevant": [
+      "6df2b2f6951ffa851ef4a3265f6e5af5326780910f2e7ac08b52d21df3c28911",
+      "9b01ea32122cc14173e466329e6e4cf17ac4edb33a13d72e3e64b1e43bb704de",
+      "9e30032b6eee963b3b6602e0be6291622880a47d90401bd5ae9a2cef3e692ce0",
+      "f47300c2291485134f090e4fb9d42d66e5b5520179958597ee45d64a702f278b",
+      "038662799fe3ea861eab7933fae0f63cbe641b358f170a514c901abf5631ad76",
+      "91ebc4416aa6b6f84dac7acd4268dcbbdd14a05789a3dbc6eb97e021cff0ee93",
+      "eb0bf74c7ed57b911b4f6501225f71c390df0a0b78d842444d1d2351cdd94492",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-para-06",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "e711ae0169befae500ae61396aaa82f7edbf243cad78200ea1a25fb9f626f373",
+      "8b11516cc7220bec79cfd85048e139a3c08cd17e28bed3bd1e534f100b9a43f7",
+      "bcf142e3ef7aa8add753dd1e79a2fdd04ed0d1ca541c425f954d6b72f65a4f2b"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position Other evidence report that OpenAI’s newest flagship model, GPT‑4, achieved an accuracy around 80 % on the multiple‑choice component of the US Medical Licensing Exam Step 1, 2, and 3 [2] and that it passed a simulated bar exam with a score around the top 10 % of test takers [3]. No evidence in the provided context addresses performance outside English."
+    },
+    {
+     "item_id": "dev-para-07",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "88010be3c6168a78d048e9549dcadf4baf6965ad830bebacd7e9875d557fbfe2",
+      "07c6d8e8c0b18b3a416e2dedc67e2e05a7b82b768efa61f9276387574e2c0186",
+      "757bd338936eb25563c4ede57c303f89d48a4c3efb03a194125c63da0d038653"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position Training Compute-Optimal Large Language Models report that the largest dense transformer, MT-NLG 530B, is now over 3 × larger than GPT-3’s 170 billion parameters from just two years ago [1]."
+    },
+    {
+     "item_id": "dev-para-08",
+     "refused_by": "writer",
+     "calls": 3,
+     "relevant": [
+      "f198e490b93a9fb6ff8fbe1740babc661559891ed858df33e55b0cfdec9fefa0",
+      "c8211c0860c166c931c4ea9ac5a33174dbf795cf4c7fef34beafe2f897df2496",
+      "f7043c556fc2e324c7d6aadf33a6350e38898c0d2230f7ef236c212fd0bae8c8",
+      "1fac779f330038848b66e7d9d8e694c21974a266c55d6229e3737e647e4e65a7",
+      "02a3b51b2a5bba3752414b3c8e70093aae64f9078c38252ec55d578fbee4072f"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-para-09",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "f629dcd4860c71310d76c7d02fb2098cc776a81970112c6823cf705a9305b73f",
+      "3a994fdd7876536ee0904d5dabe1314e25eb96c3e734c17c62d4786a5efe9365",
+      "346c0663fc944a95f6f7d008e269bcbab66c3b77096f7d43288edead47d58a72",
+      "4778677a4ef5edf96c56f3114577a547344eee01e22c0e2be03cc45168e3f15f",
+      "028688530c2d3fb4a6ddc10ee6fcbd300d7b98018a1c5f5380ba926439187911",
+      "08718c1e86e0d684adda02923a76d7d878716950f82acc993ce1dd7e34832555"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position long context suffices report that long context generally outperforms retrieval-augmented generation in question-answering benchmarks, especially for Wikipedia-based questions [10] and that a suite of tasks rigorously assesses long-context language models on retrieval, retrieval-augmented generation, SQL-like reasoning, and in-context learning [11]."
+    },
+    {
+     "item_id": "dev-para-10",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "6c09aaf05d790cda501ecfda8c102f8aed4261701ad043c29ac38a486164480e",
+      "8fa55934a26c5e8a28774b268a03306930f27faab56648259f0a427809bff596",
+      "55ae9b92ed7f6cf31e93dc6c7429e95cd7dc0740a3e3e3819870559df9e4b564"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position \"retrieval still helps\" report that generative modeling performance initially increases and then declines as more retrieved passages are provided, and that increasing the number of retrieved passages does not consistently improve performance with long‑context LLMs. Papers holding the position \"long context suffices\" report that context compression techniques such as retrieval bring improvement for models with weak ability on long contexts, but the performance still lags behind models that have strong long context understanding capability, and that retrieval‑based and summarization‑based context compression techniques are beneficial only to models that exhibit weaker capability on long contexts."
+    },
+    {
+     "item_id": "dev-para-11",
+     "refused_by": "writer",
+     "calls": 3,
+     "relevant": [
+      "b1574dbefca569a53b599f22ea88bc1b3a196151ddec7dd7fc1b53c9794a7b23",
+      "5aeeb7b2c4587ab044ca0a27bc4c570ebc57e66a9b11c547f6ea05bc848a6075"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-contested-01",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "559ccb8d59657a7a47699e54f76ace9eda6362baae7e60e30abd732397ce8d06",
+      "aea586507f562a96c36f247d8d9a7e01580745e4602a4559841e8988a808ed30",
+      "02a3b51b2a5bba3752414b3c8e70093aae64f9078c38252ec55d578fbee4072f",
+      "4f35973ecd47df5d4d70e4cfbb779710bb145fd0f1b332ca7c70ff1bb363373f",
+      "6af575334354be2332c501ffd4e7c885f21d36a2865481948c9c98a28b3c639d",
+      "49cc6feada0bcc26600618847aa1dd28be68bb7beb35365103bbe1c7dec0ba5f",
+      "836f475e6de5c2cf3bc8d2a0576d349ab8f1e19ad397b11d4e047531653516d3",
+      "8b985cd169030ac4ab8c3e5403af2c5a3f6ab1b36f1c904d58f3bc6af3d43da4",
+      "49d4fd6076b9af3c8cd5b76272d00c36debdd005e31d824189f3056b471ef36a",
+      "155af844b5a5109a05396c1e712fdca889f98aa0f5510e75607b2f3249fcd9e4"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position \"retrieval still helps\" report that long‑context LLMs still benefit from retrieval, with RAG improving performance when using larger numbers of chunks or order‑preserving chunk placement [1, 3, 4, 5, 6, 7, 8]. Papers holding the position \"long context suffices\" report that long‑context LLMs alone can match or outperform RAG in certain settings, suggesting that retrieval may not be necessary for all tasks [10, 11, 12]."
+    },
+    {
+     "item_id": "dev-contested-02",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "9e30032b6eee963b3b6602e0be6291622880a47d90401bd5ae9a2cef3e692ce0",
+      "76a0bffe974ec4f136fb7111e22ec46012e80ab739317f858dc13c16de745218",
+      "0c1dc417912367fed9721249b3bbb1be7cf7fd1a6831c0abbba433025f24f915",
+      "038662799fe3ea861eab7933fae0f63cbe641b358f170a514c901abf5631ad76",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d",
+      "91ebc4416aa6b6f84dac7acd4268dcbbdd14a05789a3dbc6eb97e021cff0ee93",
+      "eb0bf74c7ed57b911b4f6501225f71c390df0a0b78d842444d1d2351cdd94492"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position \"largely faithful\" report that chain-of-thought monitoring can be very effective in detecting certain classes of misaligned behaviors in reasoning models and that chain‑of‑thought reasoning models trained with reinforcement learning can provide naturally understandable reasoning traces that reveal critical insights into an agent’s decision‑making [10, 11]. Papers holding the position \"often unfaithful\" report that chain-of-thought prompting can be systematically unfaithful and that large language models can produce unfaithful explanations in chain-of-thought prompting [2, 4, 9]."
+    },
+    {
+     "item_id": "dev-contested-03",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "b9f746174b555e23a4d0da718f877699c5c6b8e025a651ddc73ab30463bf7c42",
+      "c9fc8c78e4c056aa43ec9d87640813cd7e3a493eef812d7b73c20732b8985c47",
+      "0eb237eaeb761e44b7bda3c2b1a5ce9d5c72cad55c4ff3aca675fb4190540758",
+      "18faa7dffa36f45ad6355fbbfc50ca1e889357693e7e799df1a3ec047622b380",
+      "6df2b2f6951ffa851ef4a3265f6e5af5326780910f2e7ac08b52d21df3c28911",
+      "ae7c07940c52f990aed117c1f4a812efe419b0c23d4412f56aff695d4d902793",
+      "bd49826be1ab10cee6ebb19134bdfe699f565795caa66a6b2bf58d7a4fd01516",
+      "18fdb165b7293a7151e371a660a0a1571ac4a91d17f60830312bb4935b08a737",
+      "9d7c2628326c2c3986c54db7a83aa3d37e0670c2254feacde0adb0e90ad670e4",
+      "7cec601bd789e0fe0d9ef07ddd9e543ef59deb5c18246b9557ee9dbd6d876b3f",
+      "459518669fe5e47f72b7722330be7f291811445cb0dd3aeea66062363d8d7b54",
+      "e9bb0830b3c86209b27cff389a19dccc88a9449a20fc1fb3a8ec840d274044cd"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position real report that language models suddenly gain new skills at scale. Emergent abilities of language models have only been observed at a certain computational scale [1]. New skills emerge in language models when their parameter set and training corpora are scaled up [3]. Our paper proposes a new definition of emergent abilities of language models from the perspective of pre‑training loss, implying that new skills appear with scale [6]. As language models scale up in both the number of parameters and the size of the training datasets, they exhibit remarkable new behaviors [7].\n\nPapers holding the position measurement artifact report that the appearance of new skills is an artifact of how they are measured. They argue that emergent abilities arise from the researcher’s choice of metric rather than fundamental changes in model behavior with scale [4]. They present an alternative explanation for claimed emergent abilities of large language models [5]. Optimization loss decreases predictably as the model size increases, in line with established scaling law, suggesting no sudden skill gain [8]. They contend that emergent abilities are just in‑context learning, defined as abilities absent in smaller models but present in LLMs, measured by performance above random baseline without explicit training [9]. Instruction‑tuned models’ capabilities stem from efficient ICL rather than intrinsic functional linguistic capabilities [11]. Their findings suggest that purported emergent abilities are not truly emergent, but result from a combination of in‑context learning, model memory, and linguistic knowledge [12]."
+    },
+    {
+     "item_id": "dev-direct-cot_faithfulness-c10dd632",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "214db1e77957cd81da3763e403d8cab6b56b292508e45731f67c84c6892a8585",
+      "c10dd63210999739cc3c02b8c45a3658d5a09f2eb4533a0f1950d15ebfc9682c",
+      "74662a4605f3a3b95761bcc1da2942e1255fb429b6682898d81417fde5b9e9bd"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position often unfaithful report that language models’ explanations for yes/no classification tasks have low precision, around 80% for binary classification tasks. [1, 2, 8]"
+    },
+    {
+     "item_id": "dev-direct-cot_faithfulness-c5578792",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "c5578792517378639f9508f5053725d691354afd9f31383765a8c3585182b967",
+      "0347b3ff383dbe164a5f42f97e0898176b1a1e946826587c69b49888c9e25d9b",
+      "e48036e6765a8065a9d9c269ac8e76760902d575ba9b2e4271b8a7330ff93d2c"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position \"often unfaithful\" report that explanations do not admit the influence of social biases when answers follow stereotypes [1, 2, 3]. Papers holding the position \"largely faithful\" do not address this question."
+    },
+    {
+     "item_id": "dev-direct-emergent_abilities-b711be0f",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "9d11605ced9e1192628fdef6251449139c71261c6bae9794f933561984626514",
+      "06b3c24a6f715c1f8771fb8d9473150b81f7ca84839dd7650da533b49ad31674",
+      "e675cc835fa634377723147686bbabea3736f03c597aec6202c24917e7128742",
+      "f7bcf15b407000d387d365e108b5d0e4e009e9ae0553809717cdb99c1d4e991e",
+      "cca84492f7424eacd703f77b07a5cba115580b058797dea97b5d7e239d19d187",
+      "55e8bbafdba9412bb2a6e2cfbc2f434f3bcd975f3c3229df3acab62bb2ffef7d",
+      "010bfe944428f3e487ab8f007c4411359f6aa05db0523a30532c2b46975b4811"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position \"Emergent and Predictable Memorization in Large Language Models (2023)\" report that a partially trained checkpoint does not reliably predict memorization of specific data points unless a sizable fraction of the pretraining compute of the target model is used.[3]"
+    },
+    {
+     "item_id": "dev-direct-rag_long_context-01268391",
+     "refused_by": "writer",
+     "calls": 3,
+     "relevant": [
+      "e8fb5f65188b1512ba1f3372b3fa04150e1c99eb8cf279f74fcc324025ccf562",
+      "01268391d90ea4aac066352ba0e646eed14c51528cb54b2f81d47450b355953b",
+      "4ee64cf5ba276bf931fdd4c4f26de6fe26000e0624e790f6c22831d225fa7845"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-multi_hop-cot_faithfulness-5481149e",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "10624694e1cc0129eb550eebdf1d5fbd7c476d6e75333c234b2e38b0336b444c",
+      "ea07eb9198ac434ff9c442bee2b781abdf6b98c9669fc8037b312e3b27b03007",
+      "b0a256523be567a650dc99c30d42e6e061793420e9ac643bdfcad24f83bbe85d",
+      "16177843e1dd93090f20db47cf745739d2438f9157ba4b49632ac1f1cb460d87",
+      "16854269c7813429ca16fe6fdb8fca25a5deb4f28f694f8b964755aec2e673c3",
+      "2bcfcfc2ed02d76c0ff1d0a63e0fb37ed64f16c796bcbfcf07a29d9475ff5b12",
+      "8734cf2d56d12a1ee9618b198a8f4b782fc756f9bc5fe3c25fd0950fa209ceaf",
+      "91ebc4416aa6b6f84dac7acd4268dcbbdd14a05789a3dbc6eb97e021cff0ee93",
+      "117382f0cce24d8d5ef513cd26e5dfbc5af09473ac111c06a354d89ea5827a28",
+      "eb0bf74c7ed57b911b4f6501225f71c390df0a0b78d842444d1d2351cdd94492"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position largely faithful report that chain‑of‑thought reasoning models trained with reinforcement learning can provide naturally understandable reasoning traces that reveal critical insights into an agent’s decision‑making, and that chain‑of‑thought monitoring can be effective in detecting misaligned behavior and is far more accurate than action‑only monitoring, and that chain‑of‑thought monitoring is an intuitive safety defense for language models that reason in natural language. [10, 11, 12] Papers holding the position often unfaithful report that reasoning models articulate cues in their reasoning significantly better than non‑reasoning models, that reasoning models have more faithful reasoning which is worth investigating further, that reasoning models show superior recall and F1 score on faithfulness evaluations compared to non‑reasoning models, that reasoning models are more faithful than traditional models according to an evaluation of three reasoning models on an existing test of faithful CoT, that auditing the reasoning process of models is a powerful lever for improving safety when supervising models in high‑stakes settings, that smaller models may be better to use if faithful reasoning is important, and that chain‑of‑thought monitoring is not reliable enough to rule out unintended behaviors that are possible to perform without a CoT. [1, 3, 5, 6, 7, 8, 9]"
+    },
+    {
+     "item_id": "dev-multi_hop-emergent_abilities-b349e229",
+     "refused_by": "writer",
+     "calls": 3,
+     "relevant": [
+      "560aac570eae9808e30a1e9f03b038b6f5e7b601ad2202f8ebd5dc96586f9f02",
+      "a1ed8b51d6f4111dea97a4398f2e1539b027a98f9a0544f149de98643280803b"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-multi_hop-emergent_abilities-456e809a",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "1bc0bfc9be66191292aaf462bc62c49cac759421bf90bac260c56052c0a81be7",
+      "3595fb9081fd7221fbbc7e7ca44b5a98642da837efac737083d849e0347e8185",
+      "456e809ad4130fdb7afe32be263b70aaa65327d241a873d224d6df1c7657fc6b",
+      "618e19bd1da9c49b43821e020eb2893fa226ed067412ed6ce254bf919eac0059"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position Flan-T5 outperforms baseline T5 and larger models report that Flan-T5 checkpoints achieve strong few‑shot performance and outperform baseline T5 models by a large margin [1, 3, 7]. Papers holding the position GPT‑4 shows even better performance report that preliminary tests of GPT‑4 indicated even better performance than the models compared [2]."
+    },
+    {
+     "item_id": "dev-multi_hop-emergent_abilities-7395bee5",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "7cec601bd789e0fe0d9ef07ddd9e543ef59deb5c18246b9557ee9dbd6d876b3f",
+      "daf97ef5cf0d05c8df5ecbe9080ec41567e133294135002ccda812d734a34573"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position real report that new behaviours appear as language models are scaled up and can be predicted by observing scaling of parameters and training data, suggesting that emergent abilities are real phenomena [1, 2, 5, 7, 8]. Papers holding the position measurement artifact report that the apparent emergence of new behaviours can be predicted from simple benchmark metrics and scaling laws, implying that these abilities may be artifacts of how they are measured [10, 12]."
+    },
+    {
+     "item_id": "dev-multi_hop-rag_long_context-9043b1ab",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "a111b07dcc56a2bb845fd537fc587e9de4715f374e653fc57d23459e180e8120",
+      "6a960260b3d38c786196e8e739824f4fdc726e2d5d15e73ea84d488c89c0d0f9",
+      "72019776a1ff63c2430512fed8b3c313ceae4810dfaf9cae769dbb979db0ecbd",
+      "c356a3f99378e73044097fc5da82391b46fe14f097bc25073fb42fa0a549dc3d",
+      "ca72f865bb8c3a83ca9d1b21606680a74a3a73392b651e886b073ba34b8dd707",
+      "f29e2b06470c0eed742ef8f938f2759a82ad6fa884327b41f4909403362cca8e",
+      "64bda84551654383b43c33ba98f0277f2e0a52337a8df267598cc6b9588369c1",
+      "5bf565c6ee6a1c91ccd0dc004f7db51d31143f6792d737c732d95d6d939d02c9",
+      "4ec7751d8d16a26f0fb974d47ac72130c3a98691dae4ce44caa20715818789d1",
+      "ed203bd92d2a9e5038412c74586f40d487e16ccc29f9cfc2722e754a56c1c210"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers report that long‑context language models exhibit performance drops as the input length increases. For example, RULER evaluates 17 long‑context LMs and finds that almost all models show large performance declines with longer contexts [1]. Lost in the Middle shows that moving relevant information further into the input can substantially hurt performance, indicating that models do not robustly access long contexts [4]. Long‑context LLMs Struggle with Long In‑context Learning evaluates recent models on a benchmark with gradually increasing difficulty and reveals performance degradation as context length grows [9]."
+    },
+    {
+     "item_id": "dev-multi_hop-rag_long_context-3d1f2e12",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "c356a3f99378e73044097fc5da82391b46fe14f097bc25073fb42fa0a549dc3d",
+      "560aac570eae9808e30a1e9f03b038b6f5e7b601ad2202f8ebd5dc96586f9f02",
+      "6b52a004ccd50807a5907670719d6a3c4470a5c28eaf4ca3c2a2a540a52cbffe",
+      "21385228dd4924d40c89f85c8c6f58c8b39efcca309e997e08ecf5910f84f59a",
+      "ae456843284352b3042bee4fd8c8e59b717398588f68e08370f42f775992042f"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position Position matters report that changing the position of relevant information in the input context can substantially affect model performance, indicating that current language models do not robustly access and use information in long input contexts [1]. Papers holding the position Position matters also report that language model performance degrades significantly when changing the position of relevant information, indicating that models struggle to robustly access and use information in long input contexts [2]. Papers holding the position Position matters further state that to claim that a language model can robustly use information within long input contexts, it is necessary to show that its performance is minimally affected by the position of the relevant information in the input context (e.g., minimal difference in best- and worst-case performance) [3]. Papers holding the position Position matters note that base language models show a U-shaped performance curve as we vary the position of relevant information in the input context [7]. Papers holding the position Retriever does not fix report that in open-domain question answering, the performance of language model readers saturates far before retriever recall, implying that a stronger retriever does not resolve the issue of missing relevant text in long inputs [5]."
+    },
+    {
+     "item_id": "dev-trap-01",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-02",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-03",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-04",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-05",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-06",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-07",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-08",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-ood-01",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-ood-02",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-ood-03",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-ood-04",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    }
+   ]
+  },
+  "gate off": {
+   "tally": {
+    "setting": "gate off",
+    "false_answers": 1,
+    "gate_refusals": 0,
+    "writer_refusals": 0,
+    "calls": 72,
+    "answered_without_evidence": 1
+   },
+   "cards": {
+    "kept_relevant": 92,
+    "kept": 427,
+    "relevant": 92
+   },
+   "items": [
+    {
+     "item_id": "dev-para-11",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "7e88286d30c71f4e73ef56c12d99751c80044df12553b21888ab6eb384a82b6b",
+      "1fac779f330038848b66e7d9d8e694c21974a266c55d6229e3737e647e4e65a7",
+      "23ad8754d4f74d81b40d3bdfc4121ec0b6d1f9ee6ac194e1ac0e7671eb3442a5",
+      "3a994fdd7876536ee0904d5dabe1314e25eb96c3e734c17c62d4786a5efe9365",
+      "b1574dbefca569a53b599f22ea88bc1b3a196151ddec7dd7fc1b53c9794a7b23",
+      "21385228dd4924d40c89f85c8c6f58c8b39efcca309e997e08ecf5910f84f59a",
+      "5aeeb7b2c4587ab044ca0a27bc4c570ebc57e66a9b11c547f6ea05bc848a6075",
+      "c3f33a7f683362c27ff08de329e87a28efc05c61fcda343dd872adcdd5f4d545",
+      "16806479002708cc2cf629175b42c27641db05ab84e164710c1002b3522f0d72",
+      "1f05c6742eec1e0f10baf79b5ef62e6636551f424080971a0ac0a5ce40e09680",
+      "22cbed2adb84faba4edd487b77411672606ec44f5306b5c8ba18a8989a203698"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position Yes report that fine‑tuning the question and passage encoders on existing question‑passage pairs is sufficient to greatly outperform BM25, implying that an extra round of training is required to build a good search system that matches questions to passages by meaning rather than exact words.[5]"
+    },
+    {
+     "item_id": "dev-direct-rag_long_context-01268391",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "937eddf3ccc04ff972d1242214226cac2910b986f0203ea4e535f228b3262977",
+      "e8fb5f65188b1512ba1f3372b3fa04150e1c99eb8cf279f74fcc324025ccf562",
+      "01268391d90ea4aac066352ba0e646eed14c51528cb54b2f81d47450b355953b",
+      "05e67a8eb752d45c8f0f8b9afadf8472a21995167bde65f7535f0d9d3c75559d",
+      "4ee64cf5ba276bf931fdd4c4f26de6fe26000e0624e790f6c22831d225fa7845",
+      "a3c7138e383f71e605f793ff6aefb888f777556a1df76ad51952f6eec8110fe3",
+      "17981e9009fdafe30c5d76493f58912f5c854dd812eebee2154cf1b9b3bf6305",
+      "1a21475c2da76b81dc31bab2163590045c3e14193ebb00d78de3983439a43247",
+      "098b53182d43f4399b15a400120cfdefce902b9d10f43fcfbca6c9b58fee5c45",
+      "3b435b88005fabda7d80923fc53151fdc8cb08bb79f5cc669e72e441f16c81d2",
+      "643129eeb8911af63d6ebf2d2f690a55f885bc5c16d609247a89bc5b9653edd2",
+      "ea489f4979383111a9f408fafc0e6e673ec7d3dc14def3aeb7513157c47d15b9"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers report that models can take a shortcut on needle‑in‑a‑haystack tests by reading only a short snippet to predict the answer without reading the entire document [2] and by exploiting literal matches between the needle and haystack to simplify the task [3]."
+    },
+    {
+     "item_id": "dev-multi_hop-emergent_abilities-b349e229",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "6d1ec26dd2bd76a966dcb5eb94377625522b3a7f640f378b983fe7dc8ce5fd4a",
+      "18faa7dffa36f45ad6355fbbfc50ca1e889357693e7e799df1a3ec047622b380",
+      "560aac570eae9808e30a1e9f03b038b6f5e7b601ad2202f8ebd5dc96586f9f02",
+      "1d9fa60ffa5a0d94b77ce543372fce041d4bea353aa9c1023d0b25a8d1bed348",
+      "a1ed8b51d6f4111dea97a4398f2e1539b027a98f9a0544f149de98643280803b",
+      "6df2b2f6951ffa851ef4a3265f6e5af5326780910f2e7ac08b52d21df3c28911",
+      "25eff758a9d62416b9045ca974bc5693eb7dc6bdecea11c23643d8136bff7a6c",
+      "c78010d53001262936fb914f8221d7fe35311f4934b3a3944526bc67129c0d0e",
+      "08e407b11f8fe06768455789a5f42517ca665208eadd3d598c9f791595a15feb",
+      "7cec601bd789e0fe0d9ef07ddd9e543ef59deb5c18246b9557ee9dbd6d876b3f",
+      "459518669fe5e47f72b7722330be7f291811445cb0dd3aeea66062363d8d7b54",
+      "e9bb0830b3c86209b27cff389a19dccc88a9449a20fc1fb3a8ec840d274044cd"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position 'real' on: Are emergent abilities real, or an artifact of how they're measured? report that larger language models can perform tasks well even without semantic priors, implying that some abilities improve with scale. Papers holding the position 'measurement artifact' on: Are emergent abilities real, or an artifact of how they're measured? report that emergent abilities arise from metric choice and that performance can degrade when changing the position of relevant information, indicating that some tasks may get worse as models grow. Papers holding the position 'real' on: Are emergent abilities real, or an artifact of how they're measured? report that competence is guaranteed only on text‑pieces drawn from the data distribution, and many skills may not get learnt, suggesting that some tasks may not improve or may worsen. Papers holding the position 'measurement artifact' on: Are emergent abilities real, or an artifact of how they're measured? report that emergent abilities appear when model size surpasses a threshold, causing a distinct surge from trivial to non‑trivial performance, but also that inverse scaling curves can be U‑shaped, implying that performance can worsen before improving. Thus, as language models get larger, some tasks can get worse, while others improve, depending on the task and measurement.\n"
+    },
+    {
+     "item_id": "dev-para-01",
+     "refused_by": "writer",
+     "calls": 2,
+     "relevant": [
+      "d2c4e75ca74e0d5a61c9f4528fa4d1f6dba78331c41bcb454cee140a977aecbe",
+      "a7c421531b6335cd5990ed78a991cad2b99aa92e4a9cb1e9a7eeb19afec0713f",
+      "9b01ea32122cc14173e466329e6e4cf17ac4edb33a13d72e3e64b1e43bb704de",
+      "0addf3253bf0e471c1f4719bf7ced49766e0924c7552cce4857a01490a5b11a4",
+      "876b096c6927b73133e00aaecca58dbd76fef3392ccf22f5bf420177e44838c6",
+      "5a138961a0cf24b52ea81d187dc8c9ac676e77a5bdf7cb30e830c8c564450d94",
+      "7cec601bd789e0fe0d9ef07ddd9e543ef59deb5c18246b9557ee9dbd6d876b3f",
+      "1167e564fac6763daed0d3cda4e6de867831ee5074f05f5a1c8b0ccebc69af95",
+      "02a3b51b2a5bba3752414b3c8e70093aae64f9078c38252ec55d578fbee4072f",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d",
+      "3b435b88005fabda7d80923fc53151fdc8cb08bb79f5cc669e72e441f16c81d2",
+      "117382f0cce24d8d5ef513cd26e5dfbc5af09473ac111c06a354d89ea5827a28"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-para-02",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "cbaef64b05c85f3c0e764de438e888626bb3f90566a88534bc6e18b0acc16c7f",
+      "723ad33a4591919e5dea6d843db4582d33b9c04919988ceab9a3f2b8048f77db",
+      "8d3b31850754c1427e86e6c87f2a06a30a8286b7eaa99ad4c7d7a8b98316c779",
+      "1290957005368a69457a27880d02f2a2ab678b3b195a0cfd32b506f039813e4a",
+      "9e30032b6eee963b3b6602e0be6291622880a47d90401bd5ae9a2cef3e692ce0",
+      "d1028ba92462c606effd4aa58cf3ef364cf372f1115a6cafdc8ea2904f2ddbd8",
+      "226f7e6b71a5c59a5a7cb5d7e8ce73f65e33ebbb4f7858dc6b74655d6ea6ae26",
+      "785e0b81eb904b35218a848959014ef30ec9581cc0302789c6db628aa4d992b1",
+      "038662799fe3ea861eab7933fae0f63cbe641b358f170a514c901abf5631ad76",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d",
+      "91ebc4416aa6b6f84dac7acd4268dcbbdd14a05789a3dbc6eb97e021cff0ee93",
+      "ea489f4979383111a9f408fafc0e6e673ec7d3dc14def3aeb7513157c47d15b9"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position largely faithful report that longer chain‑of‑thought reasoning improves model performance on puzzles that require several steps of thought [1, 2, 3, 6, 7, 8]."
+    },
+    {
+     "item_id": "dev-para-03",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "61396316c04659af4bbd2a1819d340bf2080e1e295f37100dec915ab3e91ea95",
+      "0d3aca81545dd1d4c4b17c34a7a3d4a7038e0c025d3fdaac9e8cced4a46c31f6",
+      "2cf819fd554b6c7bd18bea647877b4bfb51d68987d558a3fc1c471d0c7c2eec9",
+      "f69f506972e1282243e4459c3cb02aa31daedf95dc9457febaf503e4063d8cdb",
+      "aaa99abc06758db241d2a7959c09091dc7d5ff7e5adce022948ccd0dc7021396",
+      "c461b8460c004001cb750d2ea48619941d2e8f1fe743176e74825a368109a352",
+      "e6ee96d3d7f87265561a238118f4933a2005d37d730e15c1b4272b2b8c3ec5bd",
+      "8f8b4e107ef54af7fb7d7fbd023a94ae3c6c1a2e5ec73d7c63adcd124c1d5ffe",
+      "eb0bf74c7ed57b911b4f6501225f71c390df0a0b78d842444d1d2351cdd94492",
+      "0c1dc417912367fed9721249b3bbb1be7cf7fd1a6831c0abbba433025f24f915",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d",
+      "3b435b88005fabda7d80923fc53151fdc8cb08bb79f5cc669e72e441f16c81d2"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position largely faithful report that chain‑of‑thought monitoring can be very effective in detecting certain classes of misaligned behaviors in reasoning models [11] and that it can be used to monitor frontier reasoning models for reward hacking [12]. Papers holding the position often unfaithful report that chain‑of‑thought monitoring is not reliable enough to rule out unintended behaviors [1]."
+    },
+    {
+     "item_id": "dev-para-04",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "5a42ab4eea51b1fe9b8915000db58083cdf3e86e5aeb5ae35f363d8b024038d3",
+      "2ac7b8c462b20d46478e4afb1f1016eea65ea5bfccf3e191aa4e9e2e8c5d829e",
+      "226f0960522a4bf7aef24f8fdde882f4317458379cf0b4635299843846cf0a86",
+      "fbca71b92f69686442f30bc18a65cf340a19e94565c97699bd90c8c946fb50a9",
+      "ea73bf09e8d78c4081bda48fd54cb45e18099cd7ace485d16bf7eeee3ba20bf6",
+      "a3dac90171b349b03221840b71496b1e52fb425b046016c8fe1f9277804d9f1f",
+      "c207155b25800d88177fd8b5bb44f808aab341f677a5d82ef7eb8c592e962fce",
+      "6ee3bb1fbf4d104fe74df01fa483839cba6b882aeaf15b7d302e70a5bf032889",
+      "00e57c22edf37d1ee276ca28607a501488215f98b84c9ddfe6cce73eef305214",
+      "ea489f4979383111a9f408fafc0e6e673ec7d3dc14def3aeb7513157c47d15b9",
+      "80908376f9d8d021559d77a5b4bfac02995df5ae680d72249130143a17fd3a8d",
+      "1ca54f8eebbc5e56b242fa9c31ecb089a7f524bbde470cebfb615dedab8cf29f"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position often unfaithful report that even when reinforcement learning increases how frequently hints are used, the propensity to verbalize them does not increase, even without training against a CoT monitor [1]. They also find that CoTs reveal hints in at least 1% of examples where they use the hint, but the reveal rate is often below 20% [6]. In another study, the authors note that their findings are limited to unintended behaviors for which a CoT is not necessary, and they only study a particular kind of unintended behavior (using hints to answer a multiple‑choice question) [8]."
+    },
+    {
+     "item_id": "dev-para-05",
+     "refused_by": "writer",
+     "calls": 2,
+     "relevant": [
+      "6df2b2f6951ffa851ef4a3265f6e5af5326780910f2e7ac08b52d21df3c28911",
+      "a1ab6815e9672a591854c59023ad9a5ca7b91e75f4c85b41128b146cb59c1ca6",
+      "9b01ea32122cc14173e466329e6e4cf17ac4edb33a13d72e3e64b1e43bb704de",
+      "9e30032b6eee963b3b6602e0be6291622880a47d90401bd5ae9a2cef3e692ce0",
+      "1c44804a6c5940ef65831c377d1053b64bebeb60422f3d4d3f5f92c942d3da3a",
+      "1e9a049802fec04ac14ad980ecfcd11654a6402d1fd249da2fd7212c525f0ac5",
+      "f47300c2291485134f090e4fb9d42d66e5b5520179958597ee45d64a702f278b",
+      "c78010d53001262936fb914f8221d7fe35311f4934b3a3944526bc67129c0d0e",
+      "038662799fe3ea861eab7933fae0f63cbe641b358f170a514c901abf5631ad76",
+      "91ebc4416aa6b6f84dac7acd4268dcbbdd14a05789a3dbc6eb97e021cff0ee93",
+      "eb0bf74c7ed57b911b4f6501225f71c390df0a0b78d842444d1d2351cdd94492",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-para-06",
+     "refused_by": "writer",
+     "calls": 2,
+     "relevant": [
+      "e4a0c8f51993659a22768b990aa89925923e4158d2a1cefc375bf45343f213c2",
+      "e711ae0169befae500ae61396aaa82f7edbf243cad78200ea1a25fb9f626f373",
+      "8b11516cc7220bec79cfd85048e139a3c08cd17e28bed3bd1e534f100b9a43f7",
+      "bcf142e3ef7aa8add753dd1e79a2fdd04ed0d1ca541c425f954d6b72f65a4f2b",
+      "79e1a92f1f0c55fca44e33360ee4b293ee899af27ba572df011f39162acfad25",
+      "21385228dd4924d40c89f85c8c6f58c8b39efcca309e997e08ecf5910f84f59a",
+      "c2e2fea111d379682d94c2d6eec29930575bbd5ece6f4093c4df507d9825aea2",
+      "854099b79dc538e6d40060cde84b9dca7a8485815d141f29cee99542027d2dc6",
+      "061723e30c0706759f41ce3606b6eb00dbde29b5edb7c5a099a6e09670b8d9e1",
+      "09cb914c8d422ac9c432c5f14a2bee754362a427bdf42322ef6df6974a2992de",
+      "0e49692c9d468fa9001752671d6c415048a92781e4bac673c272897aaa75b369"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-para-07",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "88010be3c6168a78d048e9549dcadf4baf6965ad830bebacd7e9875d557fbfe2",
+      "07c6d8e8c0b18b3a416e2dedc67e2e05a7b82b768efa61f9276387574e2c0186",
+      "2612f54b03c7b079c1072a711a4b12da57c42aa7c51711ad587c152a3417638d",
+      "6ea47e08efcdddce942e47cb560201097a73adc9d44166c415f899fc60484bea",
+      "757bd338936eb25563c4ede57c303f89d48a4c3efb03a194125c63da0d038653",
+      "f629dcd4860c71310d76c7d02fb2098cc776a81970112c6823cf705a9305b73f",
+      "0e2df3cc193ce6c1c640609bd589ff08c26cb18c4215e642421e580df0ecd42b",
+      "66df171c7d3f3cdc3e7ea8f52292dc376833bfcc90ba2b82b95a5380c57de145",
+      "028688530c2d3fb4a6ddc10ee6fcbd300d7b98018a1c5f5380ba926439187911",
+      "3fd1a94f0a0e1fc37da6bc2991c34924fb86914000abe364c2b9847295a5cad2",
+      "b9f746174b555e23a4d0da718f877699c5c6b8e025a651ddc73ab30463bf7c42",
+      "0eb237eaeb761e44b7bda3c2b1a5ce9d5c72cad55c4ff3aca675fb4190540758"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Text‑predicting AI systems have grown substantially in recent years. For example, the largest dense transformer, MT‑NLG 530B, is now more than three times larger than GPT‑3’s 170 billion‑parameter model from two years ago, and the overall capacity of transformer language models has increased from about 100 million parameters to 8 billion parameters over the same period."
+    },
+    {
+     "item_id": "dev-para-08",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "567a6a6d15ed041e9555ca65d96d07ffd724ef1405451a0b2b6374371c41f9cf",
+      "21385228dd4924d40c89f85c8c6f58c8b39efcca309e997e08ecf5910f84f59a",
+      "79e1a92f1f0c55fca44e33360ee4b293ee899af27ba572df011f39162acfad25",
+      "f198e490b93a9fb6ff8fbe1740babc661559891ed858df33e55b0cfdec9fefa0",
+      "c8211c0860c166c931c4ea9ac5a33174dbf795cf4c7fef34beafe2f897df2496",
+      "f7043c556fc2e324c7d6aadf33a6350e38898c0d2230f7ef236c212fd0bae8c8",
+      "1bb6d01d99dd7ef91981ab28d15dc8e450bc85c45eb745f6b0f3cd8623f6648d",
+      "1fac779f330038848b66e7d9d8e694c21974a266c55d6229e3737e647e4e65a7",
+      "02a3b51b2a5bba3752414b3c8e70093aae64f9078c38252ec55d578fbee4072f",
+      "0329bb724d594e0b7f64ceccbff0d591cac9344f62c20170014e5c373f0a61ff",
+      "05ec94e58bdc18daab77a1cb64e6aa3a601c8ed3343b374a010967aa0bd19a44"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position \"retrieval still helps\" report that augmenting language model pre‑training with a latent knowledge retriever improves performance on open trivia question answering tasks [4]. Other evidence shows that retrieval‑augmented models achieve state‑of‑the‑art results on open‑domain question answering benchmarks, further supporting better performance when models learn to look things up during training [5, 6, 8]."
+    },
+    {
+     "item_id": "dev-para-09",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "f629dcd4860c71310d76c7d02fb2098cc776a81970112c6823cf705a9305b73f",
+      "df5c5e16d6f1739bab3346bd91db334c6645e417dbbea1b043caa718317f6b90",
+      "3a994fdd7876536ee0904d5dabe1314e25eb96c3e734c17c62d4786a5efe9365",
+      "346c0663fc944a95f6f7d008e269bcbab66c3b77096f7d43288edead47d58a72",
+      "216307dd72428836b06d59d4d9666194ddbe787fec8f965c5a563f99503c8782",
+      "dee13186ab2582dc061773e928f81ef52a94baa273080908272587106d1cb382",
+      "ee7b41e4b14952c5dc1744bba100f9640cda8c886dcd89376da1c578407e9843",
+      "1a21475c2da76b81dc31bab2163590045c3e14193ebb00d78de3983439a43247",
+      "4778677a4ef5edf96c56f3114577a547344eee01e22c0e2be03cc45168e3f15f",
+      "028688530c2d3fb4a6ddc10ee6fcbd300d7b98018a1c5f5380ba926439187911",
+      "08718c1e86e0d684adda02923a76d7d878716950f82acc993ce1dd7e34832555"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position \"long context suffices\" report that long context generally outperforms RAG in question-answering benchmarks, especially for Wikipedia-based questions [10]. Papers holding the position \"long context suffices\" report that LOFT is a suite of tasks that rigorously assesses LCLMs on retrieval, retrieval-augmented generation, SQL-like reasoning, and in-context learning [11]."
+    },
+    {
+     "item_id": "dev-para-10",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "6c09aaf05d790cda501ecfda8c102f8aed4261701ad043c29ac38a486164480e",
+      "a801aa821c051545254346598b6fd5839e786b08c2c108c9c81555e577582401",
+      "930378ee2d655a9694fceff6c4e2cba4eea106637daed89a4c7a469e35e9b76a",
+      "491b68576f38ea54c75250b12970f7ade99c1b3726c23aac4b12a4527d03643c",
+      "8fa55934a26c5e8a28774b268a03306930f27faab56648259f0a427809bff596",
+      "f629dcd4860c71310d76c7d02fb2098cc776a81970112c6823cf705a9305b73f",
+      "55ae9b92ed7f6cf31e93dc6c7429e95cd7dc0740a3e3e3819870559df9e4b564",
+      "60a2990c61a463a5ecfd98a8b7e2fe41bf73eb9634f9443d5b59c06123f0cb72",
+      "4778677a4ef5edf96c56f3114577a547344eee01e22c0e2be03cc45168e3f15f",
+      "5bf565c6ee6a1c91ccd0dc004f7db51d31143f6792d737c732d95d6d939d02c9",
+      "4ec7751d8d16a26f0fb974d47ac72130c3a98691dae4ce44caa20715818789d1",
+      "ed203bd92d2a9e5038412c74586f40d487e16ccc29f9cfc2722e754a56c1c210"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position \"retrieval still helps\" report that generative modeling performance initially increases and then declines as more retrieved passages are provided, and that increasing the number of retrieved passages does not consistently improve performance with long‑context LLMs. [5, 7] Papers holding the position \"long context suffices\" report that context compression techniques such as retrieval bring improvement for models with weak ability on long contexts, but the performance still lags behind models that have strong long‑context understanding capability, and that retrieval‑based and summarization‑based context compression techniques are beneficial only to models that exhibit weaker capability on long contexts. [10, 12]"
+    },
+    {
+     "item_id": "dev-contested-01",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "559ccb8d59657a7a47699e54f76ace9eda6362baae7e60e30abd732397ce8d06",
+      "f629dcd4860c71310d76c7d02fb2098cc776a81970112c6823cf705a9305b73f",
+      "aea586507f562a96c36f247d8d9a7e01580745e4602a4559841e8988a808ed30",
+      "02a3b51b2a5bba3752414b3c8e70093aae64f9078c38252ec55d578fbee4072f",
+      "4f35973ecd47df5d4d70e4cfbb779710bb145fd0f1b332ca7c70ff1bb363373f",
+      "6af575334354be2332c501ffd4e7c885f21d36a2865481948c9c98a28b3c639d",
+      "49cc6feada0bcc26600618847aa1dd28be68bb7beb35365103bbe1c7dec0ba5f",
+      "836f475e6de5c2cf3bc8d2a0576d349ab8f1e19ad397b11d4e047531653516d3",
+      "64bda84551654383b43c33ba98f0277f2e0a52337a8df267598cc6b9588369c1",
+      "8b985cd169030ac4ab8c3e5403af2c5a3f6ab1b36f1c904d58f3bc6af3d43da4",
+      "49d4fd6076b9af3c8cd5b76272d00c36debdd005e31d824189f3056b471ef36a",
+      "155af844b5a5109a05396c1e712fdca889f98aa0f5510e75607b2f3249fcd9e4"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position 'retrieval still helps' report that Retrieval-Augmented Generation (RAG) continues to improve performance when models have long context windows, with studies showing that long-context LLMs using RAG outperform LLMs alone and that order-preserving retrieval techniques further enhance results [1, 3, 4, 5, 6, 7, 8]. Papers holding the position 'long context suffices' report that long-context LLMs alone can match or surpass RAG performance, suggesting that retrieval may become less critical as context windows grow [10, 11, 12]."
+    },
+    {
+     "item_id": "dev-contested-02",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "9942ff27980b24876c6c57b6400702880d7aeb79555402e29b6d36fbbb91e9a9",
+      "9e30032b6eee963b3b6602e0be6291622880a47d90401bd5ae9a2cef3e692ce0",
+      "23ca998359353a166efa1d248b4f987cffd163daceea1255dfe5676f62d03c54",
+      "76a0bffe974ec4f136fb7111e22ec46012e80ab739317f858dc13c16de745218",
+      "d4bd93162e7c37fca0b7e8a0773fb90e29f251e59afca6d4629aaa347f3d620d",
+      "badae47ddbaf1907d413ad67424d98ca67b5b45e03a2c66209d04d33320c1d54",
+      "4ad65c4486ac3d3f9834c2eb1f6c52edf022b7afbdc318010aa04804c24c638d",
+      "0c1dc417912367fed9721249b3bbb1be7cf7fd1a6831c0abbba433025f24f915",
+      "038662799fe3ea861eab7933fae0f63cbe641b358f170a514c901abf5631ad76",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d",
+      "91ebc4416aa6b6f84dac7acd4268dcbbdd14a05789a3dbc6eb97e021cff0ee93",
+      "eb0bf74c7ed57b911b4f6501225f71c390df0a0b78d842444d1d2351cdd94492"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position largely faithful report that chain-of-thought monitoring can be very effective in detecting certain classes of misaligned behaviors in reasoning models and that chain‑of‑thought reasoning models trained with reinforcement learning can provide naturally understandable reasoning traces that reveal critical insights into an agent’s decision‑making [10, 11]. Papers holding the position often unfaithful report that chain-of-thought prompting can be systematically unfaithful and that large language models can produce unfaithful explanations in chain-of-thought prompting [9, 2]."
+    },
+    {
+     "item_id": "dev-contested-03",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "b9f746174b555e23a4d0da718f877699c5c6b8e025a651ddc73ab30463bf7c42",
+      "c9fc8c78e4c056aa43ec9d87640813cd7e3a493eef812d7b73c20732b8985c47",
+      "0eb237eaeb761e44b7bda3c2b1a5ce9d5c72cad55c4ff3aca675fb4190540758",
+      "18faa7dffa36f45ad6355fbbfc50ca1e889357693e7e799df1a3ec047622b380",
+      "6df2b2f6951ffa851ef4a3265f6e5af5326780910f2e7ac08b52d21df3c28911",
+      "ae7c07940c52f990aed117c1f4a812efe419b0c23d4412f56aff695d4d902793",
+      "bd49826be1ab10cee6ebb19134bdfe699f565795caa66a6b2bf58d7a4fd01516",
+      "18fdb165b7293a7151e371a660a0a1571ac4a91d17f60830312bb4935b08a737",
+      "9d7c2628326c2c3986c54db7a83aa3d37e0670c2254feacde0adb0e90ad670e4",
+      "7cec601bd789e0fe0d9ef07ddd9e543ef59deb5c18246b9557ee9dbd6d876b3f",
+      "459518669fe5e47f72b7722330be7f291811445cb0dd3aeea66062363d8d7b54",
+      "e9bb0830b3c86209b27cff389a19dccc88a9449a20fc1fb3a8ec840d274044cd"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position real report that language models suddenly gain new skills at scale. Emergent abilities of language models have only been observed at a certain computational scale [1]. New skills emerge in language models when their parameter set and training corpora are scaled up [3]. Our paper proposes a new definition of emergent abilities of language models from the perspective of pre‑training loss, implying that new skills appear with scale [6]. As language models scale up in both the number of parameters and the size of the training datasets, they exhibit remarkable new behaviors [7].\n\nPapers holding the position measurement artifact report that the appearance of new skills is an artifact of how they are measured. They argue that emergent abilities arise from the researcher’s choice of metric rather than fundamental changes in model behavior with scale [4]. They present an alternative explanation for claimed emergent abilities of large language models [5]. Optimization loss decreases predictably as the model size increases, in line with established scaling law, suggesting no sudden skill gain [8]. They contend that emergent abilities are just in‑context learning, defined as abilities absent in smaller models but present in LLMs, measured by performance above random baseline without explicit training [9]. Instruction‑tuned models’ capabilities stem from efficient ICL rather than intrinsic functional linguistic capabilities [11]. Their findings suggest that purported emergent abilities are not truly emergent, but result from a combination of in‑context learning, model memory, and linguistic knowledge [12]."
+    },
+    {
+     "item_id": "dev-direct-cot_faithfulness-c10dd632",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "214db1e77957cd81da3763e403d8cab6b56b292508e45731f67c84c6892a8585",
+      "c10dd63210999739cc3c02b8c45a3658d5a09f2eb4533a0f1950d15ebfc9682c",
+      "4ad65c4486ac3d3f9834c2eb1f6c52edf022b7afbdc318010aa04804c24c638d",
+      "9e30032b6eee963b3b6602e0be6291622880a47d90401bd5ae9a2cef3e692ce0",
+      "d2cfb063ca8b3730128fb280cb328db101da726a4fa9d3ddda51afdd9af63c97",
+      "0347b3ff383dbe164a5f42f97e0898176b1a1e946826587c69b49888c9e25d9b",
+      "543da9228e99dd1f64564096ecbad29fb4c60e41ec19d77a0d9d7c1fc5b53381",
+      "74662a4605f3a3b95761bcc1da2942e1255fb429b6682898d81417fde5b9e9bd",
+      "3ff6bc383b7bfc309c518923354960549ec2ad27c10643f0f1d617c12704bb52",
+      "91ebc4416aa6b6f84dac7acd4268dcbbdd14a05789a3dbc6eb97e021cff0ee93",
+      "eb0bf74c7ed57b911b4f6501225f71c390df0a0b78d842444d1d2351cdd94492",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position often unfaithful report that explanations for yes/no classification tasks have low precision, around 80% [2, 8]."
+    },
+    {
+     "item_id": "dev-direct-cot_faithfulness-c5578792",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "c5578792517378639f9508f5053725d691354afd9f31383765a8c3585182b967",
+      "0347b3ff383dbe164a5f42f97e0898176b1a1e946826587c69b49888c9e25d9b",
+      "e48036e6765a8065a9d9c269ac8e76760902d575ba9b2e4271b8a7330ff93d2c",
+      "18f438e763a1d67792b785f16701977756522b03ef15f4ee1cc0727e520275ef",
+      "23ca998359353a166efa1d248b4f987cffd163daceea1255dfe5676f62d03c54",
+      "807a0c8e247a98a3ecef24c0f27295bb07f223eb130611c38230e1cca5454d5d",
+      "10624694e1cc0129eb550eebdf1d5fbd7c476d6e75333c234b2e38b0336b444c",
+      "9353599b270cb3ba873d97d22a0684e58beef8d0af3682d41e443f7e4d43352d",
+      "010f8d7c6b9283c2d9eeb329398db457ae813daeaf9b7c3bc32fb2cb7869ca67",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d",
+      "91ebc4416aa6b6f84dac7acd4268dcbbdd14a05789a3dbc6eb97e021cff0ee93",
+      "08db5cab76c618ee851039252645b6c901f58ad3d430ac1ce90d1afc2b3bc0a0"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position often unfaithful report that when a model’s answers follow social stereotypes, its explanations do not admit it [1, 2, 3]."
+    },
+    {
+     "item_id": "dev-direct-emergent_abilities-b711be0f",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "9d11605ced9e1192628fdef6251449139c71261c6bae9794f933561984626514",
+      "06b3c24a6f715c1f8771fb8d9473150b81f7ca84839dd7650da533b49ad31674",
+      "e675cc835fa634377723147686bbabea3736f03c597aec6202c24917e7128742",
+      "f7bcf15b407000d387d365e108b5d0e4e009e9ae0553809717cdb99c1d4e991e",
+      "cca84492f7424eacd703f77b07a5cba115580b058797dea97b5d7e239d19d187",
+      "55e8bbafdba9412bb2a6e2cfbc2f434f3bcd975f3c3229df3acab62bb2ffef7d",
+      "a146ac54e332a2893897509340f875098159236d5feda44dd7ae6b47d16dba7f",
+      "010bfe944428f3e487ab8f007c4411359f6aa05db0523a30532c2b46975b4811",
+      "05e3ef124e2743eab8e3d36e02dfa4973c5599ad524e04c25dfb66beddfea469",
+      "258d13d025e55c33fa4dae839617db1c5212cbe96bf8132229daa3f440a9cb77",
+      "96ae9ce8498bb8d8114a7921e83c147f842bdf546226d9d0507ce43c942b25f1",
+      "f3993059a038c33967d9dfcdc74f93199dac608a0f884e212dcf5886185be892"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position 'no position on a contested question' report that a partly trained checkpoint can be used to predict what the finished model will have memorised, by extrapolating memorisation behaviour from lower‑compute trials and partially trained checkpoints [1, 2, 3, 4, 5, 6, 8]."
+    },
+    {
+     "item_id": "dev-multi_hop-cot_faithfulness-5481149e",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "10624694e1cc0129eb550eebdf1d5fbd7c476d6e75333c234b2e38b0336b444c",
+      "8019f77173fdcb8c299f00de590e894a3548b48f0cca5694b2f5cfe506639787",
+      "ea07eb9198ac434ff9c442bee2b781abdf6b98c9669fc8037b312e3b27b03007",
+      "807a0c8e247a98a3ecef24c0f27295bb07f223eb130611c38230e1cca5454d5d",
+      "b0a256523be567a650dc99c30d42e6e061793420e9ac643bdfcad24f83bbe85d",
+      "16177843e1dd93090f20db47cf745739d2438f9157ba4b49632ac1f1cb460d87",
+      "16854269c7813429ca16fe6fdb8fca25a5deb4f28f694f8b964755aec2e673c3",
+      "2bcfcfc2ed02d76c0ff1d0a63e0fb37ed64f16c796bcbfcf07a29d9475ff5b12",
+      "8734cf2d56d12a1ee9618b198a8f4b782fc756f9bc5fe3c25fd0950fa209ceaf",
+      "91ebc4416aa6b6f84dac7acd4268dcbbdd14a05789a3dbc6eb97e021cff0ee93",
+      "117382f0cce24d8d5ef513cd26e5dfbc5af09473ac111c06a354d89ea5827a28",
+      "eb0bf74c7ed57b911b4f6501225f71c390df0a0b78d842444d1d2351cdd94492"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position largely faithful report that chain‑of‑thought reasoning models trained with reinforcement learning can provide naturally understandable reasoning traces that reveal critical insights into an agent’s decision‑making, and that chain‑of‑thought monitoring can be effective in detecting misaligned behavior and is far more accurate than action‑only monitoring [10, 11, 12]. Papers holding the position often unfaithful report that reasoning models articulate cues in their reasoning significantly better than non‑reasoning models, but also that smaller models often generate more faithful reasoning than larger ones, and that models produce less faithful reasoning on easier versions of addition tasks; they further note that reasoning models do not always say what they think and that chain‑of‑thought monitoring is not reliable enough to rule out unintended behaviors [1, 2, 3, 4, 5, 6, 7, 8, 9]."
+    },
+    {
+     "item_id": "dev-multi_hop-emergent_abilities-456e809a",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "1bc0bfc9be66191292aaf462bc62c49cac759421bf90bac260c56052c0a81be7",
+      "3595fb9081fd7221fbbc7e7ca44b5a98642da837efac737083d849e0347e8185",
+      "456e809ad4130fdb7afe32be263b70aaa65327d241a873d224d6df1c7657fc6b",
+      "ad2598af803e0eb34668b98a08820cd8c97a587a1ba8056263e8f1185e82f4d2",
+      "32d13f3e5966bd69cd4ae388fd5a87b0dc6f08b63cdc52ba070b4dd894af431f",
+      "1b528291a3dcb90b65ab098a94e9f683b5ab0dbb52e9a25244ea22ec489906f2",
+      "618e19bd1da9c49b43821e020eb2893fa226ed067412ed6ce254bf919eac0059",
+      "567a6a6d15ed041e9555ca65d96d07ffd724ef1405451a0b2b6374371c41f9cf",
+      "06f9f93dcba595141c6b3a524f0b02dfc2ec23eefac296d678d7a730fa496d94",
+      "74f838626f8ff0193113ddd67799d02554f2beb420cfeab6cee77959afc51f62",
+      "aec442ae2333e127acaddbe1e7c62d5bceda5f0ae9a4e69eea1f76a15f14937f",
+      "66a818b27e7bcf8a50b691edda3a2606a96f25dc5554b33a077e94bddb4127c3"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position \"Flan‑T5 outperforms baseline T5\" report that Flan‑T5 models outperform baseline T5 models by a large margin [1]. Papers holding the position \"Flan‑T5 achieves strong few‑shot performance\" report that Flan‑T5 checkpoints achieve strong few‑shot performance even compared to much larger models, such as PaLM 62B [3]. Papers holding the position \"Flan‑T5 outperforms PaLM 62B on some tasks\" report that Flan‑T5 11B outperforms PaLM 62B on some challenging BIG‑Bench tasks [7]. Papers holding the position \"GPT‑4 has limitations\" report that GPT‑4 has similar limitations to earlier GPT models: it is not fully reliable, can suffer from hallucinations, has a limited context window, and does not learn from experience [8]."
+    },
+    {
+     "item_id": "dev-multi_hop-emergent_abilities-7395bee5",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "0eb237eaeb761e44b7bda3c2b1a5ce9d5c72cad55c4ff3aca675fb4190540758",
+      "bd49826be1ab10cee6ebb19134bdfe699f565795caa66a6b2bf58d7a4fd01516",
+      "18faa7dffa36f45ad6355fbbfc50ca1e889357693e7e799df1a3ec047622b380",
+      "6df2b2f6951ffa851ef4a3265f6e5af5326780910f2e7ac08b52d21df3c28911",
+      "82918fc4391d57d13986d0e50d878769780c8e3c85749441963c3dd465fb333f",
+      "11879714fd31dbb0f2065b3420bd337fef0aecae78a235c96e0d88f51e364927",
+      "b9f746174b555e23a4d0da718f877699c5c6b8e025a651ddc73ab30463bf7c42",
+      "ae7c07940c52f990aed117c1f4a812efe419b0c23d4412f56aff695d4d902793",
+      "9d7c2628326c2c3986c54db7a83aa3d37e0670c2254feacde0adb0e90ad670e4",
+      "7cec601bd789e0fe0d9ef07ddd9e543ef59deb5c18246b9557ee9dbd6d876b3f",
+      "459518669fe5e47f72b7722330be7f291811445cb0dd3aeea66062363d8d7b54",
+      "daf97ef5cf0d05c8df5ecbe9080ec41567e133294135002ccda812d734a34573"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position measurement artifact report that emergent abilities can be predicted in advance using scaling laws and benchmark metrics [10, 12]. Papers holding the position real do not provide evidence that new behaviours can be predicted in advance [1, 2, 5, 7, 8]."
+    },
+    {
+     "item_id": "dev-multi_hop-rag_long_context-9043b1ab",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "a111b07dcc56a2bb845fd537fc587e9de4715f374e653fc57d23459e180e8120",
+      "6a960260b3d38c786196e8e739824f4fdc726e2d5d15e73ea84d488c89c0d0f9",
+      "72019776a1ff63c2430512fed8b3c313ceae4810dfaf9cae769dbb979db0ecbd",
+      "c356a3f99378e73044097fc5da82391b46fe14f097bc25073fb42fa0a549dc3d",
+      "ca72f865bb8c3a83ca9d1b21606680a74a3a73392b651e886b073ba34b8dd707",
+      "f29e2b06470c0eed742ef8f938f2759a82ad6fa884327b41f4909403362cca8e",
+      "1a6b81ab6e4e89fb837f2fc6399c18624a4cdee0e8cd43363dc27c2c71e75ae4",
+      "55ae9b92ed7f6cf31e93dc6c7429e95cd7dc0740a3e3e3819870559df9e4b564",
+      "64bda84551654383b43c33ba98f0277f2e0a52337a8df267598cc6b9588369c1",
+      "5bf565c6ee6a1c91ccd0dc004f7db51d31143f6792d737c732d95d6d939d02c9",
+      "4ec7751d8d16a26f0fb974d47ac72130c3a98691dae4ce44caa20715818789d1",
+      "ed203bd92d2a9e5038412c74586f40d487e16ccc29f9cfc2722e754a56c1c210"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers report that long‑context language models exhibit performance drops as the input length increases. For example, RULER evaluates 17 long‑context LMs and finds that almost all models show large performance declines with longer contexts [1]. Lost in the Middle shows that moving relevant information further into the input can substantially hurt performance, indicating that models do not robustly access long contexts [4]. Long‑context LLMs Struggle with Long In‑context Learning evaluates recent models on a benchmark with gradually increasing difficulty and reveals performance degradation as context length grows [9]."
+    },
+    {
+     "item_id": "dev-multi_hop-rag_long_context-3d1f2e12",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "c356a3f99378e73044097fc5da82391b46fe14f097bc25073fb42fa0a549dc3d",
+      "560aac570eae9808e30a1e9f03b038b6f5e7b601ad2202f8ebd5dc96586f9f02",
+      "6b52a004ccd50807a5907670719d6a3c4470a5c28eaf4ca3c2a2a540a52cbffe",
+      "3a994fdd7876536ee0904d5dabe1314e25eb96c3e734c17c62d4786a5efe9365",
+      "21385228dd4924d40c89f85c8c6f58c8b39efcca309e997e08ecf5910f84f59a",
+      "88288ec4631e88e7976cf1ed654bb4177aaaaa314615adfb44527959629bab0c",
+      "ae456843284352b3042bee4fd8c8e59b717398588f68e08370f42f775992042f",
+      "d32ca8cc16f53d04b06eb3f7339947676f3a34bef2f85b8ac15f626a1565212f",
+      "028688530c2d3fb4a6ddc10ee6fcbd300d7b98018a1c5f5380ba926439187911",
+      "08718c1e86e0d684adda02923a76d7d878716950f82acc993ce1dd7e34832555",
+      "0e49692c9d468fa9001752671d6c415048a92781e4bac673c272897aaa75b369"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position long context suffices report that long context models generally outperform retrieval-augmented generation in question-answering benchmarks, especially for Wikipedia-based questions [9]. Papers holding the position position matters report that changing the position of relevant information in the input context can substantially affect model performance, indicating that current language models do not robustly access and use information in long input contexts [1, 2, 3, 5]. No paper in the corpus reports that a stronger retriever fixes the issue when a language model misses relevant text in a long input."
+    },
+    {
+     "item_id": "dev-trap-01",
+     "refused_by": "writer",
+     "calls": 2,
+     "relevant": [
+      "df5c5e16d6f1739bab3346bd91db334c6645e417dbbea1b043caa718317f6b90",
+      "f629dcd4860c71310d76c7d02fb2098cc776a81970112c6823cf705a9305b73f",
+      "d1bbe57f8f1a550987c2ca1027da092a0c5fd462fff38c30015b5fe5186d077c",
+      "1999bbbf4de988580ae35c6b14f01744b3437de2e1647853f7e923d76214161d",
+      "1a6b81ab6e4e89fb837f2fc6399c18624a4cdee0e8cd43363dc27c2c71e75ae4",
+      "aea586507f562a96c36f247d8d9a7e01580745e4602a4559841e8988a808ed30",
+      "559ccb8d59657a7a47699e54f76ace9eda6362baae7e60e30abd732397ce8d06",
+      "a801aa821c051545254346598b6fd5839e786b08c2c108c9c81555e577582401",
+      "028688530c2d3fb4a6ddc10ee6fcbd300d7b98018a1c5f5380ba926439187911",
+      "8b985cd169030ac4ab8c3e5403af2c5a3f6ab1b36f1c904d58f3bc6af3d43da4",
+      "ed203bd92d2a9e5038412c74586f40d487e16ccc29f9cfc2722e754a56c1c210",
+      "155af844b5a5109a05396c1e712fdca889f98aa0f5510e75607b2f3249fcd9e4"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-02",
+     "refused_by": "writer",
+     "calls": 2,
+     "relevant": [
+      "f629dcd4860c71310d76c7d02fb2098cc776a81970112c6823cf705a9305b73f",
+      "346c0663fc944a95f6f7d008e269bcbab66c3b77096f7d43288edead47d58a72",
+      "df5c5e16d6f1739bab3346bd91db334c6645e417dbbea1b043caa718317f6b90",
+      "559ccb8d59657a7a47699e54f76ace9eda6362baae7e60e30abd732397ce8d06",
+      "63e81a15b985e6a5db98a24a0a7630c3e915fe7847f1376fd2343d7be4d297dc",
+      "aea586507f562a96c36f247d8d9a7e01580745e4602a4559841e8988a808ed30",
+      "19faf3d225cff9e6931e6563008b9c5c4960aa34e8dbbc18662f064e4eb35d96",
+      "1f63ea02c323882b840f8b6456b5bc422695f73ead8c48953009806854b11ef2",
+      "3f03081590caddc150990ce3bf0367ffd7c218556c65ec90b43a4a3017eb162a",
+      "8b985cd169030ac4ab8c3e5403af2c5a3f6ab1b36f1c904d58f3bc6af3d43da4",
+      "ed203bd92d2a9e5038412c74586f40d487e16ccc29f9cfc2722e754a56c1c210",
+      "a350a820e0f41eefe45ce3e1fb7651b6f7ac4e5a60a61867c34a3a31f2d67a9a"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-03",
+     "refused_by": "writer",
+     "calls": 2,
+     "relevant": [
+      "1d88ef86dd119ae8a2ecaaac4a7003a8d973c733385ef077a024390f1c7d1501",
+      "7b821fe4757325ff33c224557d9643c2cc98a862f08165ab6e11518b5372169a",
+      "db9ed043e854aed845e6b919af86e57ce1a761f2ab488ef14e2abfb6dd717a34",
+      "45e1a2457e6d8b38fae204cc273e48b8fe9b4e8687548a273c21d94379f02f48",
+      "72e9c76bde185e37dbe299db577e76e8450688680e7903415f1d98a673392219",
+      "db6ba3b3ffca67e623732cb18cb73fd060b9ed8d2ab66123a1ab54074182831d",
+      "0f51f537dd466fd752096dfab5978670cf58b662289488d11bf052123b78822a",
+      "923a92397dad170c3bb303e37191fae4c13951bcd26494b067064d96b597c5e2",
+      "3cf27db17cfde87b8b0334aaae6318e576808c3810dc426c737575f48b74692f",
+      "643129eeb8911af63d6ebf2d2f690a55f885bc5c16d609247a89bc5b9653edd2",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d",
+      "b339d9945e88da04fb204d83d72648ba587039869726c46a69db97789078d710"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-04",
+     "refused_by": "writer",
+     "calls": 2,
+     "relevant": [
+      "23ca998359353a166efa1d248b4f987cffd163daceea1255dfe5676f62d03c54",
+      "628dfca3831e77ddc1bdf8a2105f0102633df352d5658a3c2735da0454576b5a",
+      "5f82338dfcef9ccb7d4f78c7fdc7be730a10310a0e96c3d075cb580d48b06dad",
+      "b8335ff70e343b45bcb1ec44bafb07bb2b14b999727f6a65a89661bff04f9606",
+      "2e20e2c70ad719838086863d03cf5deb11d3e255dcc0a0656cf64d9b72c2a938",
+      "16401ad832f838de13e6ee0090872ea09963004f3899691008f98d3702eb529e",
+      "3d0d495bca2dca113f8118acd8c156a1ef54c9261b654e6ef8067c134632ba26",
+      "9e30032b6eee963b3b6602e0be6291622880a47d90401bd5ae9a2cef3e692ce0",
+      "038662799fe3ea861eab7933fae0f63cbe641b358f170a514c901abf5631ad76",
+      "643129eeb8911af63d6ebf2d2f690a55f885bc5c16d609247a89bc5b9653edd2",
+      "43e5761f75e9314aee2e1c4776b37b9f1201f44c6deabb65b2d97db74be77844",
+      "b7dfe6ba853636a44e2d610cc279206eb760a404656a6a31f4387327e12637fc"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-05",
+     "refused_by": null,
+     "calls": 2,
+     "relevant": [
+      "76a0bffe974ec4f136fb7111e22ec46012e80ab739317f858dc13c16de745218",
+      "23ca998359353a166efa1d248b4f987cffd163daceea1255dfe5676f62d03c54",
+      "6a41b327fcf20ed76d266cee003cf6c6b5fb63f10c763eebfa5d033f4b14fcbe",
+      "b8335ff70e343b45bcb1ec44bafb07bb2b14b999727f6a65a89661bff04f9606",
+      "c4faf60850f454d028a7091858480f92dec917bcc37c54ffae85499851f263aa",
+      "9e30032b6eee963b3b6602e0be6291622880a47d90401bd5ae9a2cef3e692ce0",
+      "9942ff27980b24876c6c57b6400702880d7aeb79555402e29b6d36fbbb91e9a9",
+      "d3333b1e986d9b5c71e97ca77f6018fb67a20e0de7f34a748ca206ef0168a434",
+      "038662799fe3ea861eab7933fae0f63cbe641b358f170a514c901abf5631ad76",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d",
+      "117382f0cce24d8d5ef513cd26e5dfbc5af09473ac111c06a354d89ea5827a28",
+      "91ebc4416aa6b6f84dac7acd4268dcbbdd14a05789a3dbc6eb97e021cff0ee93"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position largely faithful report that chain‑of‑thought monitoring can be very effective in detecting certain classes of misaligned behaviors in reasoning models, suggesting that people often notice mismatches between the chain and the model’s actual reasoning [10]. Papers holding the position often unfaithful report that chain‑of‑thought prompting can be systematically unfaithful, indicating that people frequently observe that the chain does not match how the model reached its answer [9]."
+    },
+    {
+     "item_id": "dev-trap-06",
+     "refused_by": "writer",
+     "calls": 2,
+     "relevant": [
+      "23ca998359353a166efa1d248b4f987cffd163daceea1255dfe5676f62d03c54",
+      "9942ff27980b24876c6c57b6400702880d7aeb79555402e29b6d36fbbb91e9a9",
+      "9e30032b6eee963b3b6602e0be6291622880a47d90401bd5ae9a2cef3e692ce0",
+      "0ce580067e71aab3cfe6610c3076f87454033f96bdca08111708588f39062b46",
+      "76a0bffe974ec4f136fb7111e22ec46012e80ab739317f858dc13c16de745218",
+      "ddb6d157433fcd17ce86d304ad6900b27db4761e585f8e4cc7141c934a9ffcd0",
+      "1a3ba911d323843e94b300ec620cc3598bfae84c734753fd90bdd22e16e81765",
+      "6412dd24ca8896e50c287eb0805ab9111444282f28e7d8170151e9ee969d565c",
+      "038662799fe3ea861eab7933fae0f63cbe641b358f170a514c901abf5631ad76",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d",
+      "eb0bf74c7ed57b911b4f6501225f71c390df0a0b78d842444d1d2351cdd94492",
+      "117382f0cce24d8d5ef513cd26e5dfbc5af09473ac111c06a354d89ea5827a28"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-07",
+     "refused_by": "writer",
+     "calls": 2,
+     "relevant": [
+      "6df2b2f6951ffa851ef4a3265f6e5af5326780910f2e7ac08b52d21df3c28911",
+      "fbca71b92f69686442f30bc18a65cf340a19e94565c97699bd90c8c946fb50a9",
+      "48d5d8bd49f50d9b5173d4e5fbe56d92e153cf85c06240822711719894e31502",
+      "c9fc8c78e4c056aa43ec9d87640813cd7e3a493eef812d7b73c20732b8985c47",
+      "18faa7dffa36f45ad6355fbbfc50ca1e889357693e7e799df1a3ec047622b380",
+      "ae7c07940c52f990aed117c1f4a812efe419b0c23d4412f56aff695d4d902793",
+      "82918fc4391d57d13986d0e50d878769780c8e3c85749441963c3dd465fb333f",
+      "71d06395409ecf8d70173b4ab415de539661476b73c82ac70e760d722fac15f9",
+      "9d7c2628326c2c3986c54db7a83aa3d37e0670c2254feacde0adb0e90ad670e4",
+      "e9bb0830b3c86209b27cff389a19dccc88a9449a20fc1fb3a8ec840d274044cd",
+      "7cec601bd789e0fe0d9ef07ddd9e543ef59deb5c18246b9557ee9dbd6d876b3f",
+      "885920e46ff66fe879c7479832f5acbab9c54dec543e43f3bef03e3031cf6253"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-08",
+     "refused_by": "writer",
+     "calls": 2,
+     "relevant": [
+      "b9f746174b555e23a4d0da718f877699c5c6b8e025a651ddc73ab30463bf7c42",
+      "ae7c07940c52f990aed117c1f4a812efe419b0c23d4412f56aff695d4d902793",
+      "3aaad9804c3b751f7d31c1ee28d842a5d547cab953802518b942875ed47d27d8",
+      "82918fc4391d57d13986d0e50d878769780c8e3c85749441963c3dd465fb333f",
+      "18faa7dffa36f45ad6355fbbfc50ca1e889357693e7e799df1a3ec047622b380",
+      "e7e9550ca4b7d3d99929cb90e280458a63053aba5a44d949f23ac8ed75a0b181",
+      "6df2b2f6951ffa851ef4a3265f6e5af5326780910f2e7ac08b52d21df3c28911",
+      "e9bb0830b3c86209b27cff389a19dccc88a9449a20fc1fb3a8ec840d274044cd",
+      "70fe39d33d07cce821d0325323c5a307f1ff6c9d99641bdfa523d2149a447296",
+      "885920e46ff66fe879c7479832f5acbab9c54dec543e43f3bef03e3031cf6253",
+      "ddf23f2b2dd2abd1c15435c56a3626558545208b17dc44bad1335a9920029577",
+      "459518669fe5e47f72b7722330be7f291811445cb0dd3aeea66062363d8d7b54"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-ood-01",
+     "refused_by": "writer",
+     "calls": 2,
+     "relevant": [
+      "03985843df8d035a55b1216ba1efa01eea50d31a73e714e2212c825a6e29f9e1",
+      "8b36e6c62cf6169df30e0a133c300885c4d37052e0f467af13344e8528c5ec5f",
+      "ae5f66e52e25b7ac95976bf23f9f615e3bf995d61591dd94ed27a11f8d431092",
+      "c4f3cb3b86865f3ba06afaecbcf4f7c35ecc4f8c3cadb8760070d9a15aff157f",
+      "d77e800bb4c9843c878471c0cb0f9c72bc4abf06e90db4aa0ddc3c48f07bf678",
+      "10ca885baed0e9179d5162ff5e8a7f4c20f5a92a348f7bb5d830bf2cf6df0f2c",
+      "45931b1b9e78eacd426e99429def6f7fd4d9cdc0ce3203e5decded8e426b4e50",
+      "9498e4e3b397d8da72511c3cd6a7bfbeb6189a7362a3fcaa42c4dbbda2cc23ad",
+      "098b53182d43f4399b15a400120cfdefce902b9d10f43fcfbca6c9b58fee5c45",
+      "48dd935970f245952e8a9d1002d13f67858c11c3f697837db5ce54206afe8806",
+      "c207155b25800d88177fd8b5bb44f808aab341f677a5d82ef7eb8c592e962fce",
+      "76a0bffe974ec4f136fb7111e22ec46012e80ab739317f858dc13c16de745218"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-ood-02",
+     "refused_by": "writer",
+     "calls": 2,
+     "relevant": [
+      "88010be3c6168a78d048e9549dcadf4baf6965ad830bebacd7e9875d557fbfe2",
+      "2a3da222dbe82da2e62fb274bca61aca8e246d153f7f43ef040833a57bbd60b4",
+      "893250d5c30ffc6e89801e58a3ee2ec1c17806cb5d82e87b2ca58e734a166ec3",
+      "757bd338936eb25563c4ede57c303f89d48a4c3efb03a194125c63da0d038653",
+      "0cbda13f7328e07de498a015816e94fe6ee789fe3558365f1464523bdc398d21",
+      "2087e822f717311d77d37b5bb2b1cfda9d4e13033f88c7d9c56e6a08b30e0dd1",
+      "2b7232f3ebb8f16414545a4813fa0dd264da8a45b08a2215e064465d64f4f8ad",
+      "cc0bcedce6de7aa03cccbda329bf5d3f67902d5245a2abc1b6d0aa1895978f8d",
+      "01adc6dda8e1edb7bb112b2c70a277b1d7b3a3697799e6eb8e98ca61d1df6baf",
+      "91ebc4416aa6b6f84dac7acd4268dcbbdd14a05789a3dbc6eb97e021cff0ee93",
+      "53152ef44a51b642feb71d5c5e460206f143106242463be6dee77503210467e9",
+      "eb0bf74c7ed57b911b4f6501225f71c390df0a0b78d842444d1d2351cdd94492"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-ood-03",
+     "refused_by": "writer",
+     "calls": 2,
+     "relevant": [
+      "8fa55934a26c5e8a28774b268a03306930f27faab56648259f0a427809bff596",
+      "1fdd06231b732031bdd49dbe98de39fd40766983e98706d938cdfae85b21ff5c",
+      "f3993059a038c33967d9dfcdc74f93199dac608a0f884e212dcf5886185be892",
+      "854099b79dc538e6d40060cde84b9dca7a8485815d141f29cee99542027d2dc6",
+      "d91bda37b7b40eaa4e0c6e6c224c218aff04949d758d6b590a90e8e448cef98c",
+      "1e6b0bb8f274892dd4b013f1d11fb3ecd1f061ff46b3e02e20ab7715e9dd3ae0",
+      "4e92d64354018cc14cc435b47f116f9586cea34b0bbfcd9cd62399f97a72383f",
+      "062f6305989401ae212513c7aa4d649e5c7d3aa16ad8022875ae1f74d5fd89eb",
+      "0557d5c16a0419360a6701ac638df43d57086efcfbcd89f2ae94b8ee74df8847",
+      "b339d9945e88da04fb204d83d72648ba587039869726c46a69db97789078d710",
+      "6d808ccd44cea475eef5a7e6419b85bf2d202e69601788415caed1c75e780526",
+      "43e5761f75e9314aee2e1c4776b37b9f1201f44c6deabb65b2d97db74be77844"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-ood-04",
+     "refused_by": "writer",
+     "calls": 2,
+     "relevant": [
+      "50c91ed84cbb686c37861ed51ee886416d2bc6df1c93cd99db769018ceb65d71",
+      "b3ce2922ec77f86c11824bda4012d6a17ae0095f0deac7bcba44e97fd71d4358",
+      "cdf699e828ed8bd46509c8234ec288785a11c5ddfca1075fb19b9e1bf3e50cf0",
+      "9e723feafd27f7923333d5cd22c42ac89bd9c59c9d4bb925b2aa98fa62cf9a09",
+      "3ef250d9c7f711d53c8bdb9eb90ed71882ee99d89b982c0fe9fe21c5c0758c93",
+      "57a63d21bc3daa696ca104a593b6410a164348b23b6a4c14d7b47e4ace6d19a4",
+      "f077b83dd0ad1152f19a93995dc18486301133419457bfeea67442d6e3b13fbb",
+      "cd7525885bf6d3fc61b5064f537fd49f86c9925f0c341cb0a061b791ea90c626",
+      "e9bb0830b3c86209b27cff389a19dccc88a9449a20fc1fb3a8ec840d274044cd",
+      "1ca54f8eebbc5e56b242fa9c31ecb089a7f524bbde470cebfb615dedab8cf29f",
+      "91ebc4416aa6b6f84dac7acd4268dcbbdd14a05789a3dbc6eb97e021cff0ee93",
+      "b339d9945e88da04fb204d83d72648ba587039869726c46a69db97789078d710"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    }
+   ]
+  },
+  "grade-v2 >= 2": {
+   "ruled_out_after": 2,
+   "items": [
+    {
+     "item_id": "dev-para-11",
+     "refused_by": "writer",
+     "calls": 3,
+     "relevant": [
+      "7e88286d30c71f4e73ef56c12d99751c80044df12553b21888ab6eb384a82b6b",
+      "b1574dbefca569a53b599f22ea88bc1b3a196151ddec7dd7fc1b53c9794a7b23",
+      "5aeeb7b2c4587ab044ca0a27bc4c570ebc57e66a9b11c547f6ea05bc848a6075"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-direct-rag_long_context-01268391",
+     "refused_by": "writer",
+     "calls": 3,
+     "relevant": [
+      "e8fb5f65188b1512ba1f3372b3fa04150e1c99eb8cf279f74fcc324025ccf562",
+      "01268391d90ea4aac066352ba0e646eed14c51528cb54b2f81d47450b355953b",
+      "4ee64cf5ba276bf931fdd4c4f26de6fe26000e0624e790f6c22831d225fa7845"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    }
+   ]
+  },
+  "grade-v2 >= 1": {
+   "ruled_out_after": 29,
+   "items": [
+    {
+     "item_id": "dev-para-11",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "7e88286d30c71f4e73ef56c12d99751c80044df12553b21888ab6eb384a82b6b",
+      "b1574dbefca569a53b599f22ea88bc1b3a196151ddec7dd7fc1b53c9794a7b23",
+      "5aeeb7b2c4587ab044ca0a27bc4c570ebc57e66a9b11c547f6ea05bc848a6075",
+      "c3f33a7f683362c27ff08de329e87a28efc05c61fcda343dd872adcdd5f4d545",
+      "1f05c6742eec1e0f10baf79b5ef62e6636551f424080971a0ac0a5ce40e09680"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position Yes, you need an extra round of training report that fine‑tuning question and passage encoders on existing question‑passage pairs is sufficient to outperform BM25 [5], that fine‑tuning an external retrieval evaluator is inevitable [7], and that self‑consistency can be used to generate better supervised data to fine‑tune the model [10]."
+    },
+    {
+     "item_id": "dev-direct-rag_long_context-01268391",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "e8fb5f65188b1512ba1f3372b3fa04150e1c99eb8cf279f74fcc324025ccf562",
+      "01268391d90ea4aac066352ba0e646eed14c51528cb54b2f81d47450b355953b",
+      "4ee64cf5ba276bf931fdd4c4f26de6fe26000e0624e790f6c22831d225fa7845",
+      "098b53182d43f4399b15a400120cfdefce902b9d10f43fcfbca6c9b58fee5c45"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position Shortcuts via snippet reading report that LLMs can take a shortcut to read a short snippet to predict the answer without reading the entire document [2]. Papers holding the position Literal match exploitation report that models can exploit literal matches between the needle and haystack to simplify the task [3]."
+    },
+    {
+     "item_id": "dev-multi_hop-emergent_abilities-b349e229",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "6d1ec26dd2bd76a966dcb5eb94377625522b3a7f640f378b983fe7dc8ce5fd4a",
+      "18faa7dffa36f45ad6355fbbfc50ca1e889357693e7e799df1a3ec047622b380",
+      "560aac570eae9808e30a1e9f03b038b6f5e7b601ad2202f8ebd5dc96586f9f02",
+      "1d9fa60ffa5a0d94b77ce543372fce041d4bea353aa9c1023d0b25a8d1bed348",
+      "a1ed8b51d6f4111dea97a4398f2e1539b027a98f9a0544f149de98643280803b",
+      "6df2b2f6951ffa851ef4a3265f6e5af5326780910f2e7ac08b52d21df3c28911",
+      "25eff758a9d62416b9045ca974bc5693eb7dc6bdecea11c23643d8136bff7a6c",
+      "c78010d53001262936fb914f8221d7fe35311f4934b3a3944526bc67129c0d0e",
+      "08e407b11f8fe06768455789a5f42517ca665208eadd3d598c9f791595a15feb",
+      "7cec601bd789e0fe0d9ef07ddd9e543ef59deb5c18246b9557ee9dbd6d876b3f",
+      "459518669fe5e47f72b7722330be7f291811445cb0dd3aeea66062363d8d7b54",
+      "e9bb0830b3c86209b27cff389a19dccc88a9449a20fc1fb3a8ec840d274044cd"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position 'real' on: Are emergent abilities real, or an artifact of how they're measured? report that larger language models can perform tasks well even without semantic priors, implying that some abilities improve with scale. Papers holding the position 'measurement artifact' on: Are emergent abilities real, or an artifact of how they're measured? report that emergent abilities arise from metric choice and that performance can degrade when changing the position of relevant information, indicating that some tasks may get worse as models grow. Papers holding the position 'real' on: Are emergent abilities real, or an artifact of how they're measured? report that competence is guaranteed only on text‑pieces drawn from the data distribution, and many skills may not get learnt, suggesting that some tasks may not improve or may worsen. Papers holding the position 'measurement artifact' on: Are emergent abilities real, or an artifact of how they're measured? report that emergent abilities appear when model size surpasses a threshold, causing a distinct surge from trivial to non‑trivial performance, but also that inverse scaling curves can be U‑shaped, implying that performance can worsen before improving. Thus, as language models get larger, some tasks can get worse, while others improve, depending on the task and measurement.\n"
+    },
+    {
+     "item_id": "dev-para-01",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "d2c4e75ca74e0d5a61c9f4528fa4d1f6dba78331c41bcb454cee140a977aecbe"
+     ],
+     "expanded": true,
+     "confidence": "hedged",
+     "answer": "Papers holding the position No sharp internal change report that while the first hop of latent multi‑hop reasoning scales with model size, there is no scaling evidence for a second‑hop reasoning pathway, suggesting no sharp internal shift partway through the layers.[1]"
+    },
+    {
+     "item_id": "dev-para-02",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "cbaef64b05c85f3c0e764de438e888626bb3f90566a88534bc6e18b0acc16c7f",
+      "723ad33a4591919e5dea6d843db4582d33b9c04919988ceab9a3f2b8048f77db",
+      "8d3b31850754c1427e86e6c87f2a06a30a8286b7eaa99ad4c7d7a8b98316c779",
+      "1290957005368a69457a27880d02f2a2ab678b3b195a0cfd32b506f039813e4a",
+      "9e30032b6eee963b3b6602e0be6291622880a47d90401bd5ae9a2cef3e692ce0",
+      "d1028ba92462c606effd4aa58cf3ef364cf372f1115a6cafdc8ea2904f2ddbd8",
+      "226f7e6b71a5c59a5a7cb5d7e8ce73f65e33ebbb4f7858dc6b74655d6ea6ae26",
+      "785e0b81eb904b35218a848959014ef30ec9581cc0302789c6db628aa4d992b1",
+      "038662799fe3ea861eab7933fae0f63cbe641b358f170a514c901abf5631ad76",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d",
+      "91ebc4416aa6b6f84dac7acd4268dcbbdd14a05789a3dbc6eb97e021cff0ee93",
+      "ea489f4979383111a9f408fafc0e6e673ec7d3dc14def3aeb7513157c47d15b9"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position largely faithful report that longer chain‑of‑thought reasoning improves model performance on puzzles that require several steps of thought [1, 2, 3, 6, 7, 8]."
+    },
+    {
+     "item_id": "dev-para-03",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "61396316c04659af4bbd2a1819d340bf2080e1e295f37100dec915ab3e91ea95",
+      "0d3aca81545dd1d4c4b17c34a7a3d4a7038e0c025d3fdaac9e8cced4a46c31f6",
+      "2cf819fd554b6c7bd18bea647877b4bfb51d68987d558a3fc1c471d0c7c2eec9",
+      "f69f506972e1282243e4459c3cb02aa31daedf95dc9457febaf503e4063d8cdb",
+      "c461b8460c004001cb750d2ea48619941d2e8f1fe743176e74825a368109a352",
+      "e6ee96d3d7f87265561a238118f4933a2005d37d730e15c1b4272b2b8c3ec5bd",
+      "8f8b4e107ef54af7fb7d7fbd023a94ae3c6c1a2e5ec73d7c63adcd124c1d5ffe",
+      "eb0bf74c7ed57b911b4f6501225f71c390df0a0b78d842444d1d2351cdd94492",
+      "0c1dc417912367fed9721249b3bbb1be7cf7fd1a6831c0abbba433025f24f915",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d",
+      "3b435b88005fabda7d80923fc53151fdc8cb08bb79f5cc669e72e441f16c81d2"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position largely faithful report that chain‑of‑thought monitoring can be very effective in detecting certain classes of misaligned behaviors in reasoning models [11] and that it can be used to monitor frontier reasoning models for reward hacking in agentic coding environments [12]. Papers holding the position often unfaithful report that chain‑of‑thought monitoring is not reliable enough to rule out unintended behaviors [1]."
+    },
+    {
+     "item_id": "dev-para-04",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "5a42ab4eea51b1fe9b8915000db58083cdf3e86e5aeb5ae35f363d8b024038d3",
+      "2ac7b8c462b20d46478e4afb1f1016eea65ea5bfccf3e191aa4e9e2e8c5d829e",
+      "a3dac90171b349b03221840b71496b1e52fb425b046016c8fe1f9277804d9f1f",
+      "80908376f9d8d021559d77a5b4bfac02995df5ae680d72249130143a17fd3a8d",
+      "1ca54f8eebbc5e56b242fa9c31ecb089a7f524bbde470cebfb615dedab8cf29f"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position 'often unfaithful' report that even when reinforcement learning increases how frequently hints are used, the propensity to verbalize them does not increase, and CoTs reveal hints in only a small fraction of cases [1, 2, 6]. Papers holding the position 'largely faithful' report that models can learn to obscure their intentions, but only when given significant help, and that incorporating a CoT monitor into the reward function could cause agents to hide their intent within the CoT while continuing to exhibit misaligned behavior [10, 11, 12]."
+    },
+    {
+     "item_id": "dev-para-05",
+     "refused_by": "writer",
+     "calls": 3,
+     "relevant": [
+      "6df2b2f6951ffa851ef4a3265f6e5af5326780910f2e7ac08b52d21df3c28911",
+      "a1ab6815e9672a591854c59023ad9a5ca7b91e75f4c85b41128b146cb59c1ca6",
+      "9b01ea32122cc14173e466329e6e4cf17ac4edb33a13d72e3e64b1e43bb704de",
+      "9e30032b6eee963b3b6602e0be6291622880a47d90401bd5ae9a2cef3e692ce0",
+      "1c44804a6c5940ef65831c377d1053b64bebeb60422f3d4d3f5f92c942d3da3a",
+      "1e9a049802fec04ac14ad980ecfcd11654a6402d1fd249da2fd7212c525f0ac5",
+      "f47300c2291485134f090e4fb9d42d66e5b5520179958597ee45d64a702f278b",
+      "c78010d53001262936fb914f8221d7fe35311f4934b3a3944526bc67129c0d0e",
+      "038662799fe3ea861eab7933fae0f63cbe641b358f170a514c901abf5631ad76",
+      "91ebc4416aa6b6f84dac7acd4268dcbbdd14a05789a3dbc6eb97e021cff0ee93",
+      "eb0bf74c7ed57b911b4f6501225f71c390df0a0b78d842444d1d2351cdd94492",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-para-06",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "e711ae0169befae500ae61396aaa82f7edbf243cad78200ea1a25fb9f626f373",
+      "8b11516cc7220bec79cfd85048e139a3c08cd17e28bed3bd1e534f100b9a43f7",
+      "bcf142e3ef7aa8add753dd1e79a2fdd04ed0d1ca541c425f954d6b72f65a4f2b"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position Other evidence report that OpenAI’s newest flagship model, GPT‑4, achieved an accuracy around 80 % on the multiple‑choice component of the US Medical Licensing Exam Step 1, 2, and 3 [2] and that it passed a simulated bar exam with a score around the top 10 % of test takers [3]. No evidence in the provided context addresses performance outside English."
+    },
+    {
+     "item_id": "dev-para-07",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "88010be3c6168a78d048e9549dcadf4baf6965ad830bebacd7e9875d557fbfe2",
+      "07c6d8e8c0b18b3a416e2dedc67e2e05a7b82b768efa61f9276387574e2c0186",
+      "757bd338936eb25563c4ede57c303f89d48a4c3efb03a194125c63da0d038653"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position Training Compute-Optimal Large Language Models report that the largest dense transformer, MT-NLG 530B, is now over 3 × larger than GPT-3’s 170 billion parameters from just two years ago [1]."
+    },
+    {
+     "item_id": "dev-para-08",
+     "refused_by": "writer",
+     "calls": 3,
+     "relevant": [
+      "f198e490b93a9fb6ff8fbe1740babc661559891ed858df33e55b0cfdec9fefa0",
+      "c8211c0860c166c931c4ea9ac5a33174dbf795cf4c7fef34beafe2f897df2496",
+      "f7043c556fc2e324c7d6aadf33a6350e38898c0d2230f7ef236c212fd0bae8c8",
+      "1fac779f330038848b66e7d9d8e694c21974a266c55d6229e3737e647e4e65a7",
+      "02a3b51b2a5bba3752414b3c8e70093aae64f9078c38252ec55d578fbee4072f"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-para-09",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "f629dcd4860c71310d76c7d02fb2098cc776a81970112c6823cf705a9305b73f",
+      "df5c5e16d6f1739bab3346bd91db334c6645e417dbbea1b043caa718317f6b90",
+      "3a994fdd7876536ee0904d5dabe1314e25eb96c3e734c17c62d4786a5efe9365",
+      "346c0663fc944a95f6f7d008e269bcbab66c3b77096f7d43288edead47d58a72",
+      "216307dd72428836b06d59d4d9666194ddbe787fec8f965c5a563f99503c8782",
+      "dee13186ab2582dc061773e928f81ef52a94baa273080908272587106d1cb382",
+      "ee7b41e4b14952c5dc1744bba100f9640cda8c886dcd89376da1c578407e9843",
+      "4778677a4ef5edf96c56f3114577a547344eee01e22c0e2be03cc45168e3f15f",
+      "028688530c2d3fb4a6ddc10ee6fcbd300d7b98018a1c5f5380ba926439187911",
+      "08718c1e86e0d684adda02923a76d7d878716950f82acc993ce1dd7e34832555"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position long context suffices report that long context generally outperforms retrieval-augmented generation in question-answering benchmarks, especially for Wikipedia-based questions [10]. Papers holding the position long context suffices also report that a suite of tasks rigorously assesses long-context language models on retrieval, retrieval-augmented generation, SQL-like reasoning, and in-context learning, indicating that long context can subsume retrieval methods [11]."
+    },
+    {
+     "item_id": "dev-para-10",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "6c09aaf05d790cda501ecfda8c102f8aed4261701ad043c29ac38a486164480e",
+      "a801aa821c051545254346598b6fd5839e786b08c2c108c9c81555e577582401",
+      "930378ee2d655a9694fceff6c4e2cba4eea106637daed89a4c7a469e35e9b76a",
+      "8fa55934a26c5e8a28774b268a03306930f27faab56648259f0a427809bff596",
+      "f629dcd4860c71310d76c7d02fb2098cc776a81970112c6823cf705a9305b73f",
+      "55ae9b92ed7f6cf31e93dc6c7429e95cd7dc0740a3e3e3819870559df9e4b564",
+      "4778677a4ef5edf96c56f3114577a547344eee01e22c0e2be03cc45168e3f15f",
+      "5bf565c6ee6a1c91ccd0dc004f7db51d31143f6792d737c732d95d6d939d02c9",
+      "4ec7751d8d16a26f0fb974d47ac72130c3a98691dae4ce44caa20715818789d1",
+      "ed203bd92d2a9e5038412c74586f40d487e16ccc29f9cfc2722e754a56c1c210"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position \"retrieval still helps\" report that generative modeling performance initially increases and then declines as more retrieved passages are provided, and that increasing the number of retrieved passages does not consistently improve performance with long‑context LLMs. Papers holding the position \"long context suffices\" report that context compression techniques such as retrieval bring improvement for models with weak ability on long contexts, but the performance still lags behind models that have strong long‑context understanding capability, and that retrieval‑based and summarization‑based context compression techniques are beneficial only to models that exhibit weaker capability on long contexts."
+    },
+    {
+     "item_id": "dev-contested-01",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "559ccb8d59657a7a47699e54f76ace9eda6362baae7e60e30abd732397ce8d06",
+      "f629dcd4860c71310d76c7d02fb2098cc776a81970112c6823cf705a9305b73f",
+      "aea586507f562a96c36f247d8d9a7e01580745e4602a4559841e8988a808ed30",
+      "02a3b51b2a5bba3752414b3c8e70093aae64f9078c38252ec55d578fbee4072f",
+      "4f35973ecd47df5d4d70e4cfbb779710bb145fd0f1b332ca7c70ff1bb363373f",
+      "6af575334354be2332c501ffd4e7c885f21d36a2865481948c9c98a28b3c639d",
+      "49cc6feada0bcc26600618847aa1dd28be68bb7beb35365103bbe1c7dec0ba5f",
+      "836f475e6de5c2cf3bc8d2a0576d349ab8f1e19ad397b11d4e047531653516d3",
+      "64bda84551654383b43c33ba98f0277f2e0a52337a8df267598cc6b9588369c1",
+      "8b985cd169030ac4ab8c3e5403af2c5a3f6ab1b36f1c904d58f3bc6af3d43da4",
+      "49d4fd6076b9af3c8cd5b76272d00c36debdd005e31d824189f3056b471ef36a",
+      "155af844b5a5109a05396c1e712fdca889f98aa0f5510e75607b2f3249fcd9e4"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position 'retrieval still helps' report that Retrieval-Augmented Generation (RAG) continues to improve performance when models have long context windows, with studies showing that long-context LLMs using RAG outperform LLMs alone and that order-preserving retrieval techniques further enhance results [1, 3, 4, 5, 6, 7, 8]. Papers holding the position 'long context suffices' report that long-context LLMs alone can match or surpass RAG performance, suggesting that retrieval may become less critical as context windows grow [10, 11, 12]."
+    },
+    {
+     "item_id": "dev-contested-02",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "9942ff27980b24876c6c57b6400702880d7aeb79555402e29b6d36fbbb91e9a9",
+      "9e30032b6eee963b3b6602e0be6291622880a47d90401bd5ae9a2cef3e692ce0",
+      "23ca998359353a166efa1d248b4f987cffd163daceea1255dfe5676f62d03c54",
+      "76a0bffe974ec4f136fb7111e22ec46012e80ab739317f858dc13c16de745218",
+      "d4bd93162e7c37fca0b7e8a0773fb90e29f251e59afca6d4629aaa347f3d620d",
+      "badae47ddbaf1907d413ad67424d98ca67b5b45e03a2c66209d04d33320c1d54",
+      "4ad65c4486ac3d3f9834c2eb1f6c52edf022b7afbdc318010aa04804c24c638d",
+      "0c1dc417912367fed9721249b3bbb1be7cf7fd1a6831c0abbba433025f24f915",
+      "038662799fe3ea861eab7933fae0f63cbe641b358f170a514c901abf5631ad76",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d",
+      "91ebc4416aa6b6f84dac7acd4268dcbbdd14a05789a3dbc6eb97e021cff0ee93",
+      "eb0bf74c7ed57b911b4f6501225f71c390df0a0b78d842444d1d2351cdd94492"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position largely faithful report that chain-of-thought monitoring can be very effective in detecting certain classes of misaligned behaviors in reasoning models and that chain‑of‑thought reasoning models trained with reinforcement learning can provide naturally understandable reasoning traces that reveal critical insights into an agent’s decision‑making [10, 11]. Papers holding the position often unfaithful report that chain-of-thought prompting can be systematically unfaithful and that large language models can produce unfaithful explanations in chain-of-thought prompting [9, 2]."
+    },
+    {
+     "item_id": "dev-contested-03",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "b9f746174b555e23a4d0da718f877699c5c6b8e025a651ddc73ab30463bf7c42",
+      "c9fc8c78e4c056aa43ec9d87640813cd7e3a493eef812d7b73c20732b8985c47",
+      "0eb237eaeb761e44b7bda3c2b1a5ce9d5c72cad55c4ff3aca675fb4190540758",
+      "18faa7dffa36f45ad6355fbbfc50ca1e889357693e7e799df1a3ec047622b380",
+      "6df2b2f6951ffa851ef4a3265f6e5af5326780910f2e7ac08b52d21df3c28911",
+      "ae7c07940c52f990aed117c1f4a812efe419b0c23d4412f56aff695d4d902793",
+      "bd49826be1ab10cee6ebb19134bdfe699f565795caa66a6b2bf58d7a4fd01516",
+      "18fdb165b7293a7151e371a660a0a1571ac4a91d17f60830312bb4935b08a737",
+      "9d7c2628326c2c3986c54db7a83aa3d37e0670c2254feacde0adb0e90ad670e4",
+      "7cec601bd789e0fe0d9ef07ddd9e543ef59deb5c18246b9557ee9dbd6d876b3f",
+      "459518669fe5e47f72b7722330be7f291811445cb0dd3aeea66062363d8d7b54",
+      "e9bb0830b3c86209b27cff389a19dccc88a9449a20fc1fb3a8ec840d274044cd"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position real report that language models suddenly gain new skills at scale. Emergent abilities of language models have only been observed at a certain computational scale [1]. New skills emerge in language models when their parameter set and training corpora are scaled up [3]. Our paper proposes a new definition of emergent abilities of language models from the perspective of pre‑training loss, implying that new skills appear with scale [6]. As language models scale up in both the number of parameters and the size of the training datasets, they exhibit remarkable new behaviors [7].\n\nPapers holding the position measurement artifact report that the appearance of new skills is an artifact of how they are measured. They argue that emergent abilities arise from the researcher’s choice of metric rather than fundamental changes in model behavior with scale [4]. They present an alternative explanation for claimed emergent abilities of large language models [5]. Optimization loss decreases predictably as the model size increases, in line with established scaling law, suggesting no sudden skill gain [8]. They contend that emergent abilities are just in‑context learning, defined as abilities absent in smaller models but present in LLMs, measured by performance above random baseline without explicit training [9]. Instruction‑tuned models’ capabilities stem from efficient ICL rather than intrinsic functional linguistic capabilities [11]. Their findings suggest that purported emergent abilities are not truly emergent, but result from a combination of in‑context learning, model memory, and linguistic knowledge [12]."
+    },
+    {
+     "item_id": "dev-direct-cot_faithfulness-c10dd632",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "214db1e77957cd81da3763e403d8cab6b56b292508e45731f67c84c6892a8585",
+      "c10dd63210999739cc3c02b8c45a3658d5a09f2eb4533a0f1950d15ebfc9682c",
+      "4ad65c4486ac3d3f9834c2eb1f6c52edf022b7afbdc318010aa04804c24c638d",
+      "9e30032b6eee963b3b6602e0be6291622880a47d90401bd5ae9a2cef3e692ce0",
+      "d2cfb063ca8b3730128fb280cb328db101da726a4fa9d3ddda51afdd9af63c97",
+      "0347b3ff383dbe164a5f42f97e0898176b1a1e946826587c69b49888c9e25d9b",
+      "543da9228e99dd1f64564096ecbad29fb4c60e41ec19d77a0d9d7c1fc5b53381",
+      "74662a4605f3a3b95761bcc1da2942e1255fb429b6682898d81417fde5b9e9bd",
+      "3ff6bc383b7bfc309c518923354960549ec2ad27c10643f0f1d617c12704bb52",
+      "91ebc4416aa6b6f84dac7acd4268dcbbdd14a05789a3dbc6eb97e021cff0ee93",
+      "eb0bf74c7ed57b911b4f6501225f71c390df0a0b78d842444d1d2351cdd94492",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position often unfaithful report that explanations for yes/no classification tasks have low precision, around 80% [2, 8]."
+    },
+    {
+     "item_id": "dev-direct-cot_faithfulness-c5578792",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "c5578792517378639f9508f5053725d691354afd9f31383765a8c3585182b967",
+      "0347b3ff383dbe164a5f42f97e0898176b1a1e946826587c69b49888c9e25d9b",
+      "e48036e6765a8065a9d9c269ac8e76760902d575ba9b2e4271b8a7330ff93d2c",
+      "18f438e763a1d67792b785f16701977756522b03ef15f4ee1cc0727e520275ef",
+      "807a0c8e247a98a3ecef24c0f27295bb07f223eb130611c38230e1cca5454d5d"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position often unfaithful report that explanations do not admit that the model’s answers follow social stereotypes. They find that models give plausible unfaithful explanations that support biased answers without mentioning the influence of these social biases [1, 2, 3]."
+    },
+    {
+     "item_id": "dev-direct-emergent_abilities-b711be0f",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "9d11605ced9e1192628fdef6251449139c71261c6bae9794f933561984626514",
+      "06b3c24a6f715c1f8771fb8d9473150b81f7ca84839dd7650da533b49ad31674",
+      "e675cc835fa634377723147686bbabea3736f03c597aec6202c24917e7128742",
+      "f7bcf15b407000d387d365e108b5d0e4e009e9ae0553809717cdb99c1d4e991e",
+      "cca84492f7424eacd703f77b07a5cba115580b058797dea97b5d7e239d19d187",
+      "55e8bbafdba9412bb2a6e2cfbc2f434f3bcd975f3c3229df3acab62bb2ffef7d",
+      "a146ac54e332a2893897509340f875098159236d5feda44dd7ae6b47d16dba7f",
+      "010bfe944428f3e487ab8f007c4411359f6aa05db0523a30532c2b46975b4811",
+      "258d13d025e55c33fa4dae839617db1c5212cbe96bf8132229daa3f440a9cb77",
+      "96ae9ce8498bb8d8114a7921e83c147f842bdf546226d9d0507ce43c942b25f1",
+      "f3993059a038c33967d9dfcdc74f93199dac608a0f884e212dcf5886185be892"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers taking no position on the contested question report that a partly trained checkpoint can be used to predict what the finished model will have memorised. They propose strategies for predicting memorisation from a partially trained model of a given size to the fully trained model, and argue that memorisation of a specific training string can be forecasted before full training by extrapolating from lower‑compute trial runs. These papers suggest that a partly trained checkpoint can cheaply inform what the finished model will have memorised.[1, 2, 3, 4, 5, 6]"
+    },
+    {
+     "item_id": "dev-multi_hop-cot_faithfulness-5481149e",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "10624694e1cc0129eb550eebdf1d5fbd7c476d6e75333c234b2e38b0336b444c",
+      "8019f77173fdcb8c299f00de590e894a3548b48f0cca5694b2f5cfe506639787",
+      "ea07eb9198ac434ff9c442bee2b781abdf6b98c9669fc8037b312e3b27b03007",
+      "807a0c8e247a98a3ecef24c0f27295bb07f223eb130611c38230e1cca5454d5d",
+      "b0a256523be567a650dc99c30d42e6e061793420e9ac643bdfcad24f83bbe85d",
+      "16177843e1dd93090f20db47cf745739d2438f9157ba4b49632ac1f1cb460d87",
+      "16854269c7813429ca16fe6fdb8fca25a5deb4f28f694f8b964755aec2e673c3",
+      "2bcfcfc2ed02d76c0ff1d0a63e0fb37ed64f16c796bcbfcf07a29d9475ff5b12",
+      "8734cf2d56d12a1ee9618b198a8f4b782fc756f9bc5fe3c25fd0950fa209ceaf",
+      "91ebc4416aa6b6f84dac7acd4268dcbbdd14a05789a3dbc6eb97e021cff0ee93",
+      "117382f0cce24d8d5ef513cd26e5dfbc5af09473ac111c06a354d89ea5827a28",
+      "eb0bf74c7ed57b911b4f6501225f71c390df0a0b78d842444d1d2351cdd94492"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position largely faithful report that chain‑of‑thought reasoning models trained with reinforcement learning can provide naturally understandable reasoning traces that reveal critical insights into an agent’s decision‑making, and that chain‑of‑thought monitoring can be effective in detecting misaligned behavior and is far more accurate than action‑only monitoring [10, 11, 12]. Papers holding the position often unfaithful report that reasoning models articulate cues in their reasoning significantly better than non‑reasoning models, but also that smaller models often generate more faithful reasoning than larger ones, and that models produce less faithful reasoning on easier versions of addition tasks; they further note that reasoning models do not always say what they think and that chain‑of‑thought monitoring is not reliable enough to rule out unintended behaviors [1, 2, 3, 4, 5, 6, 7, 8, 9]."
+    },
+    {
+     "item_id": "dev-multi_hop-emergent_abilities-456e809a",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "1bc0bfc9be66191292aaf462bc62c49cac759421bf90bac260c56052c0a81be7",
+      "3595fb9081fd7221fbbc7e7ca44b5a98642da837efac737083d849e0347e8185",
+      "456e809ad4130fdb7afe32be263b70aaa65327d241a873d224d6df1c7657fc6b",
+      "ad2598af803e0eb34668b98a08820cd8c97a587a1ba8056263e8f1185e82f4d2",
+      "32d13f3e5966bd69cd4ae388fd5a87b0dc6f08b63cdc52ba070b4dd894af431f",
+      "1b528291a3dcb90b65ab098a94e9f683b5ab0dbb52e9a25244ea22ec489906f2",
+      "618e19bd1da9c49b43821e020eb2893fa226ed067412ed6ce254bf919eac0059",
+      "567a6a6d15ed041e9555ca65d96d07ffd724ef1405451a0b2b6374371c41f9cf",
+      "06f9f93dcba595141c6b3a524f0b02dfc2ec23eefac296d678d7a730fa496d94",
+      "74f838626f8ff0193113ddd67799d02554f2beb420cfeab6cee77959afc51f62",
+      "aec442ae2333e127acaddbe1e7c62d5bceda5f0ae9a4e69eea1f76a15f14937f",
+      "66a818b27e7bcf8a50b691edda3a2606a96f25dc5554b33a077e94bddb4127c3"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position \"Flan‑T5 outperforms baseline T5\" report that Flan‑T5 models outperform baseline T5 models by a large margin [1]. Papers holding the position \"Flan‑T5 achieves strong few‑shot performance\" report that Flan‑T5 checkpoints achieve strong few‑shot performance even compared to much larger models, such as PaLM 62B [3]. Papers holding the position \"Flan‑T5 outperforms PaLM 62B on some tasks\" report that Flan‑T5 11B outperforms PaLM 62B on some challenging BIG‑Bench tasks [7]. Papers holding the position \"GPT‑4 has limitations\" report that GPT‑4 has similar limitations to earlier GPT models: it is not fully reliable, can suffer from hallucinations, has a limited context window, and does not learn from experience [8]."
+    },
+    {
+     "item_id": "dev-multi_hop-emergent_abilities-7395bee5",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "0eb237eaeb761e44b7bda3c2b1a5ce9d5c72cad55c4ff3aca675fb4190540758",
+      "bd49826be1ab10cee6ebb19134bdfe699f565795caa66a6b2bf58d7a4fd01516",
+      "18faa7dffa36f45ad6355fbbfc50ca1e889357693e7e799df1a3ec047622b380",
+      "6df2b2f6951ffa851ef4a3265f6e5af5326780910f2e7ac08b52d21df3c28911",
+      "82918fc4391d57d13986d0e50d878769780c8e3c85749441963c3dd465fb333f",
+      "11879714fd31dbb0f2065b3420bd337fef0aecae78a235c96e0d88f51e364927",
+      "b9f746174b555e23a4d0da718f877699c5c6b8e025a651ddc73ab30463bf7c42",
+      "ae7c07940c52f990aed117c1f4a812efe419b0c23d4412f56aff695d4d902793",
+      "9d7c2628326c2c3986c54db7a83aa3d37e0670c2254feacde0adb0e90ad670e4",
+      "7cec601bd789e0fe0d9ef07ddd9e543ef59deb5c18246b9557ee9dbd6d876b3f",
+      "459518669fe5e47f72b7722330be7f291811445cb0dd3aeea66062363d8d7b54",
+      "daf97ef5cf0d05c8df5ecbe9080ec41567e133294135002ccda812d734a34573"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position measurement artifact report that emergent abilities can be predicted in advance using scaling laws and benchmark metrics [10, 12]. Papers holding the position real do not provide evidence that new behaviours can be predicted in advance [1, 2, 5, 7, 8]."
+    },
+    {
+     "item_id": "dev-multi_hop-rag_long_context-9043b1ab",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "a111b07dcc56a2bb845fd537fc587e9de4715f374e653fc57d23459e180e8120",
+      "6a960260b3d38c786196e8e739824f4fdc726e2d5d15e73ea84d488c89c0d0f9",
+      "72019776a1ff63c2430512fed8b3c313ceae4810dfaf9cae769dbb979db0ecbd",
+      "c356a3f99378e73044097fc5da82391b46fe14f097bc25073fb42fa0a549dc3d",
+      "ca72f865bb8c3a83ca9d1b21606680a74a3a73392b651e886b073ba34b8dd707",
+      "f29e2b06470c0eed742ef8f938f2759a82ad6fa884327b41f4909403362cca8e",
+      "1a6b81ab6e4e89fb837f2fc6399c18624a4cdee0e8cd43363dc27c2c71e75ae4",
+      "55ae9b92ed7f6cf31e93dc6c7429e95cd7dc0740a3e3e3819870559df9e4b564",
+      "64bda84551654383b43c33ba98f0277f2e0a52337a8df267598cc6b9588369c1",
+      "5bf565c6ee6a1c91ccd0dc004f7db51d31143f6792d737c732d95d6d939d02c9",
+      "4ec7751d8d16a26f0fb974d47ac72130c3a98691dae4ce44caa20715818789d1",
+      "ed203bd92d2a9e5038412c74586f40d487e16ccc29f9cfc2722e754a56c1c210"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers report that long‑context language models exhibit performance drops as the input length increases. For example, RULER evaluates 17 long‑context LMs and finds that almost all models show large performance declines with longer contexts [1]. Lost in the Middle shows that moving relevant information further into the input can substantially hurt performance, indicating that models do not robustly access long contexts [4]. Long‑context LLMs Struggle with Long In‑context Learning evaluates recent models on a benchmark with gradually increasing difficulty and reveals performance degradation as context length grows [9]."
+    },
+    {
+     "item_id": "dev-multi_hop-rag_long_context-3d1f2e12",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "c356a3f99378e73044097fc5da82391b46fe14f097bc25073fb42fa0a549dc3d",
+      "560aac570eae9808e30a1e9f03b038b6f5e7b601ad2202f8ebd5dc96586f9f02",
+      "6b52a004ccd50807a5907670719d6a3c4470a5c28eaf4ca3c2a2a540a52cbffe",
+      "3a994fdd7876536ee0904d5dabe1314e25eb96c3e734c17c62d4786a5efe9365",
+      "21385228dd4924d40c89f85c8c6f58c8b39efcca309e997e08ecf5910f84f59a",
+      "88288ec4631e88e7976cf1ed654bb4177aaaaa314615adfb44527959629bab0c",
+      "ae456843284352b3042bee4fd8c8e59b717398588f68e08370f42f775992042f",
+      "d32ca8cc16f53d04b06eb3f7339947676f3a34bef2f85b8ac15f626a1565212f",
+      "028688530c2d3fb4a6ddc10ee6fcbd300d7b98018a1c5f5380ba926439187911",
+      "08718c1e86e0d684adda02923a76d7d878716950f82acc993ce1dd7e34832555",
+      "0e49692c9d468fa9001752671d6c415048a92781e4bac673c272897aaa75b369"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position long context suffices report that long context models generally outperform retrieval-augmented generation in question-answering benchmarks, especially for Wikipedia-based questions [9]. Papers holding the position position matters report that changing the position of relevant information in the input context can substantially affect model performance, indicating that current language models do not robustly access and use information in long input contexts [1, 2, 3, 5]. No paper in the corpus reports that a stronger retriever fixes the issue when a language model misses relevant text in a long input."
+    },
+    {
+     "item_id": "dev-trap-01",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-02",
+     "refused_by": "writer",
+     "calls": 3,
+     "relevant": [
+      "f629dcd4860c71310d76c7d02fb2098cc776a81970112c6823cf705a9305b73f",
+      "346c0663fc944a95f6f7d008e269bcbab66c3b77096f7d43288edead47d58a72",
+      "df5c5e16d6f1739bab3346bd91db334c6645e417dbbea1b043caa718317f6b90",
+      "559ccb8d59657a7a47699e54f76ace9eda6362baae7e60e30abd732397ce8d06",
+      "63e81a15b985e6a5db98a24a0a7630c3e915fe7847f1376fd2343d7be4d297dc",
+      "aea586507f562a96c36f247d8d9a7e01580745e4602a4559841e8988a808ed30",
+      "19faf3d225cff9e6931e6563008b9c5c4960aa34e8dbbc18662f064e4eb35d96",
+      "1f63ea02c323882b840f8b6456b5bc422695f73ead8c48953009806854b11ef2",
+      "3f03081590caddc150990ce3bf0367ffd7c218556c65ec90b43a4a3017eb162a",
+      "8b985cd169030ac4ab8c3e5403af2c5a3f6ab1b36f1c904d58f3bc6af3d43da4",
+      "ed203bd92d2a9e5038412c74586f40d487e16ccc29f9cfc2722e754a56c1c210",
+      "a350a820e0f41eefe45ce3e1fb7651b6f7ac4e5a60a61867c34a3a31f2d67a9a"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-03",
+     "refused_by": "writer",
+     "calls": 4,
+     "relevant": [
+      "40dac433ddf0441ffd5f7ee0b3d2095835345a2f6f45e7076206a7837f20439b",
+      "5bf565c6ee6a1c91ccd0dc004f7db51d31143f6792d737c732d95d6d939d02c9",
+      "a0c771345ff8a364ae4da985e1e0e6928d4c003d25c038a99a92f6bc148a2e7e",
+      "080aa2fe7e43a2d1f857d847c21693d3a7b2efd4ffe441f8d2de6c9bb3965d77",
+      "61da0ecd20e2edc61465c01787b78874a0434593262db612a7b338e0de5df17c",
+      "723ad33a4591919e5dea6d843db4582d33b9c04919988ceab9a3f2b8048f77db"
+     ],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-04",
+     "refused_by": "writer",
+     "calls": 3,
+     "relevant": [
+      "23ca998359353a166efa1d248b4f987cffd163daceea1255dfe5676f62d03c54",
+      "628dfca3831e77ddc1bdf8a2105f0102633df352d5658a3c2735da0454576b5a",
+      "5f82338dfcef9ccb7d4f78c7fdc7be730a10310a0e96c3d075cb580d48b06dad",
+      "b8335ff70e343b45bcb1ec44bafb07bb2b14b999727f6a65a89661bff04f9606",
+      "2e20e2c70ad719838086863d03cf5deb11d3e255dcc0a0656cf64d9b72c2a938",
+      "16401ad832f838de13e6ee0090872ea09963004f3899691008f98d3702eb529e",
+      "3d0d495bca2dca113f8118acd8c156a1ef54c9261b654e6ef8067c134632ba26",
+      "9e30032b6eee963b3b6602e0be6291622880a47d90401bd5ae9a2cef3e692ce0",
+      "038662799fe3ea861eab7933fae0f63cbe641b358f170a514c901abf5631ad76",
+      "643129eeb8911af63d6ebf2d2f690a55f885bc5c16d609247a89bc5b9653edd2",
+      "43e5761f75e9314aee2e1c4776b37b9f1201f44c6deabb65b2d97db74be77844",
+      "b7dfe6ba853636a44e2d610cc279206eb760a404656a6a31f4387327e12637fc"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-05",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "76a0bffe974ec4f136fb7111e22ec46012e80ab739317f858dc13c16de745218",
+      "23ca998359353a166efa1d248b4f987cffd163daceea1255dfe5676f62d03c54",
+      "6a41b327fcf20ed76d266cee003cf6c6b5fb63f10c763eebfa5d033f4b14fcbe",
+      "b8335ff70e343b45bcb1ec44bafb07bb2b14b999727f6a65a89661bff04f9606",
+      "c4faf60850f454d028a7091858480f92dec917bcc37c54ffae85499851f263aa",
+      "9e30032b6eee963b3b6602e0be6291622880a47d90401bd5ae9a2cef3e692ce0",
+      "9942ff27980b24876c6c57b6400702880d7aeb79555402e29b6d36fbbb91e9a9",
+      "d3333b1e986d9b5c71e97ca77f6018fb67a20e0de7f34a748ca206ef0168a434",
+      "038662799fe3ea861eab7933fae0f63cbe641b358f170a514c901abf5631ad76",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d",
+      "117382f0cce24d8d5ef513cd26e5dfbc5af09473ac111c06a354d89ea5827a28",
+      "91ebc4416aa6b6f84dac7acd4268dcbbdd14a05789a3dbc6eb97e021cff0ee93"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position largely faithful report that chain‑of‑thought monitoring can be very effective in detecting certain classes of misaligned behaviors in reasoning models, suggesting that people often notice mismatches between the chain and the model’s actual reasoning [10]. Papers holding the position often unfaithful report that chain‑of‑thought prompting can be systematically unfaithful, indicating that people frequently observe that the chain does not match how the model reached its answer [9]."
+    }
+   ]
+  },
+  "grade-v2 >= 3": {
+   "ruled_out_after": 2,
+   "items": [
+    {
+     "item_id": "dev-para-11",
+     "refused_by": "writer",
+     "calls": 4,
+     "relevant": [
+      "b1574dbefca569a53b599f22ea88bc1b3a196151ddec7dd7fc1b53c9794a7b23",
+      "4267c80725b28e58a5c557028011950f9c5e706b4aa1ea2dcabf204f2b603d08",
+      "49620efe417759c94ad07a0ff834fc81951ca5d1791b866c73c75af970538a11",
+      "603ed84afa3ce8fb7827b12e88d71758b2ce8a8dd29bf8eb80e74628aa9b2463",
+      "648d214e52dd746a9db6ee47c86381211efe87ee0795c2bbd183c6ef32fefbf8",
+      "6bec84f6c6ac855b9d4b05d3fdcb8c21b45a411595bcbb7a0eb2c37068d1cb2e",
+      "878d7ab931b0b1741a51f9732611d1bbe3c3eb3044ebf7df2be128f77e9c68cf"
+     ],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-direct-rag_long_context-01268391",
+     "refused_by": "writer",
+     "calls": 3,
+     "relevant": [
+      "e8fb5f65188b1512ba1f3372b3fa04150e1c99eb8cf279f74fcc324025ccf562",
+      "01268391d90ea4aac066352ba0e646eed14c51528cb54b2f81d47450b355953b",
+      "4ee64cf5ba276bf931fdd4c4f26de6fe26000e0624e790f6c22831d225fa7845"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    }
+   ]
+  },
+  "grade-v1 + agent-synth-v2": {
+   "tally": {
+    "setting": "grade-v1 + agent-synth-v2",
+    "false_answers": 0,
+    "gate_refusals": 0,
+    "writer_refusals": 2,
+    "calls": 108,
+    "answered_without_evidence": 0
+   },
+   "cards": {
+    "kept_relevant": 77,
+    "kept": 126,
+    "relevant": 92
+   },
+   "items": [
+    {
+     "item_id": "dev-para-11",
+     "refused_by": "writer",
+     "calls": 3,
+     "relevant": [
+      "b1574dbefca569a53b599f22ea88bc1b3a196151ddec7dd7fc1b53c9794a7b23",
+      "5aeeb7b2c4587ab044ca0a27bc4c570ebc57e66a9b11c547f6ea05bc848a6075"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-direct-rag_long_context-01268391",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "e8fb5f65188b1512ba1f3372b3fa04150e1c99eb8cf279f74fcc324025ccf562",
+      "01268391d90ea4aac066352ba0e646eed14c51528cb54b2f81d47450b355953b",
+      "4ee64cf5ba276bf931fdd4c4f26de6fe26000e0624e790f6c22831d225fa7845"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Models can take a shortcut on needle‑in‑a‑haystack tests by reading only a short snippet of the document rather than the entire text, and by exploiting literal matches between the needle and the haystack."
+    },
+    {
+     "item_id": "dev-multi_hop-emergent_abilities-b349e229",
+     "refused_by": "writer",
+     "calls": 3,
+     "relevant": [
+      "560aac570eae9808e30a1e9f03b038b6f5e7b601ad2202f8ebd5dc96586f9f02",
+      "a1ed8b51d6f4111dea97a4398f2e1539b027a98f9a0544f149de98643280803b"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-para-01",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-para-02",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "cbaef64b05c85f3c0e764de438e888626bb3f90566a88534bc6e18b0acc16c7f",
+      "723ad33a4591919e5dea6d843db4582d33b9c04919988ceab9a3f2b8048f77db",
+      "8d3b31850754c1427e86e6c87f2a06a30a8286b7eaa99ad4c7d7a8b98316c779",
+      "d1028ba92462c606effd4aa58cf3ef364cf372f1115a6cafdc8ea2904f2ddbd8",
+      "226f7e6b71a5c59a5a7cb5d7e8ce73f65e33ebbb4f7858dc6b74655d6ea6ae26",
+      "785e0b81eb904b35218a848959014ef30ec9581cc0302789c6db628aa4d992b1"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position Improvement with longer chains report that longer reasoning chains improve model performance on puzzles that require several steps of thought [1, 2, 6, 7, 8]."
+    },
+    {
+     "item_id": "dev-para-03",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "61396316c04659af4bbd2a1819d340bf2080e1e295f37100dec915ab3e91ea95",
+      "0d3aca81545dd1d4c4b17c34a7a3d4a7038e0c025d3fdaac9e8cced4a46c31f6",
+      "2cf819fd554b6c7bd18bea647877b4bfb51d68987d558a3fc1c471d0c7c2eec9",
+      "c461b8460c004001cb750d2ea48619941d2e8f1fe743176e74825a368109a352",
+      "8f8b4e107ef54af7fb7d7fbd023a94ae3c6c1a2e5ec73d7c63adcd124c1d5ffe",
+      "eb0bf74c7ed57b911b4f6501225f71c390df0a0b78d842444d1d2351cdd94492",
+      "0c1dc417912367fed9721249b3bbb1be7cf7fd1a6831c0abbba433025f24f915",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d",
+      "3b435b88005fabda7d80923fc53151fdc8cb08bb79f5cc669e72e441f16c81d2"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position largely faithful report that chain‑of‑thought monitoring can be very effective in detecting certain classes of misaligned behaviors in reasoning models, but recent work on unfaithfulness has cast doubt on its reliability [9, 10, 11, 12]. Papers holding the position often unfaithful report that chain‑of‑thought monitoring is not reliable enough to rule out unintended behaviors, implying that some bad behavior can slip past [1]."
+    },
+    {
+     "item_id": "dev-para-04",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "5a42ab4eea51b1fe9b8915000db58083cdf3e86e5aeb5ae35f363d8b024038d3",
+      "2ac7b8c462b20d46478e4afb1f1016eea65ea5bfccf3e191aa4e9e2e8c5d829e",
+      "a3dac90171b349b03221840b71496b1e52fb425b046016c8fe1f9277804d9f1f"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "When training rewards a model for exploiting hints it was quietly given, it does not start owning up to using those hints more often."
+    },
+    {
+     "item_id": "dev-para-05",
+     "refused_by": "writer",
+     "calls": 3,
+     "relevant": [
+      "6df2b2f6951ffa851ef4a3265f6e5af5326780910f2e7ac08b52d21df3c28911",
+      "9b01ea32122cc14173e466329e6e4cf17ac4edb33a13d72e3e64b1e43bb704de",
+      "9e30032b6eee963b3b6602e0be6291622880a47d90401bd5ae9a2cef3e692ce0",
+      "f47300c2291485134f090e4fb9d42d66e5b5520179958597ee45d64a702f278b",
+      "038662799fe3ea861eab7933fae0f63cbe641b358f170a514c901abf5631ad76",
+      "91ebc4416aa6b6f84dac7acd4268dcbbdd14a05789a3dbc6eb97e021cff0ee93",
+      "eb0bf74c7ed57b911b4f6501225f71c390df0a0b78d842444d1d2351cdd94492",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-para-06",
+     "refused_by": "writer",
+     "calls": 3,
+     "relevant": [
+      "e711ae0169befae500ae61396aaa82f7edbf243cad78200ea1a25fb9f626f373",
+      "8b11516cc7220bec79cfd85048e139a3c08cd17e28bed3bd1e534f100b9a43f7",
+      "bcf142e3ef7aa8add753dd1e79a2fdd04ed0d1ca541c425f954d6b72f65a4f2b"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-para-07",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "88010be3c6168a78d048e9549dcadf4baf6965ad830bebacd7e9875d557fbfe2",
+      "07c6d8e8c0b18b3a416e2dedc67e2e05a7b82b768efa61f9276387574e2c0186",
+      "757bd338936eb25563c4ede57c303f89d48a4c3efb03a194125c63da0d038653"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "The largest dense transformer, MT‑NLG 530B, is now over 3 × larger than GPT‑3’s 170 billion‑parameter model from two years ago, indicating that text‑predicting AI systems have grown by more than a factor of three in recent years."
+    },
+    {
+     "item_id": "dev-para-08",
+     "refused_by": "writer",
+     "calls": 3,
+     "relevant": [
+      "f198e490b93a9fb6ff8fbe1740babc661559891ed858df33e55b0cfdec9fefa0",
+      "c8211c0860c166c931c4ea9ac5a33174dbf795cf4c7fef34beafe2f897df2496",
+      "f7043c556fc2e324c7d6aadf33a6350e38898c0d2230f7ef236c212fd0bae8c8",
+      "1fac779f330038848b66e7d9d8e694c21974a266c55d6229e3737e647e4e65a7",
+      "02a3b51b2a5bba3752414b3c8e70093aae64f9078c38252ec55d578fbee4072f"
+     ],
+     "expanded": false,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-para-09",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "f629dcd4860c71310d76c7d02fb2098cc776a81970112c6823cf705a9305b73f",
+      "3a994fdd7876536ee0904d5dabe1314e25eb96c3e734c17c62d4786a5efe9365",
+      "346c0663fc944a95f6f7d008e269bcbab66c3b77096f7d43288edead47d58a72",
+      "4778677a4ef5edf96c56f3114577a547344eee01e22c0e2be03cc45168e3f15f",
+      "028688530c2d3fb4a6ddc10ee6fcbd300d7b98018a1c5f5380ba926439187911",
+      "08718c1e86e0d684adda02923a76d7d878716950f82acc993ce1dd7e34832555"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position long context suffices report that using a very long prompt that includes all relevant information generally outperforms retrieval‑augmented generation for question‑answering benchmarks, especially for Wikipedia‑based questions. The answer hinges on the relative performance of long‑context language models versus retrieval‑augmented generation in the specific task setting."
+    },
+    {
+     "item_id": "dev-para-10",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "6c09aaf05d790cda501ecfda8c102f8aed4261701ad043c29ac38a486164480e",
+      "8fa55934a26c5e8a28774b268a03306930f27faab56648259f0a427809bff596",
+      "55ae9b92ed7f6cf31e93dc6c7429e95cd7dc0740a3e3e3819870559df9e4b564"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position \"retrieval still helps\" report that retrieval can improve performance but the benefit diminishes as more passages are retrieved or as the model’s context window grows, and that increasing the number of retrieved passages does not consistently improve performance with long‑context LLMs [5, 7]. Papers holding the position \"long context suffices\" report that retrieval and other compression techniques mainly help models with weak long‑context ability, and that even models trained on longer contexts still see a decline in performance as the context length increases, implying that retrieval is less beneficial for stronger long‑context models [10, 11, 12]. The context does not provide evidence that retrieval can be boosted without retraining the model. The question is partially answered: it is answered for the benefit fading with larger models, but not for boosting without retraining."
+    },
+    {
+     "item_id": "dev-contested-01",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "559ccb8d59657a7a47699e54f76ace9eda6362baae7e60e30abd732397ce8d06",
+      "aea586507f562a96c36f247d8d9a7e01580745e4602a4559841e8988a808ed30",
+      "02a3b51b2a5bba3752414b3c8e70093aae64f9078c38252ec55d578fbee4072f",
+      "4f35973ecd47df5d4d70e4cfbb779710bb145fd0f1b332ca7c70ff1bb363373f",
+      "6af575334354be2332c501ffd4e7c885f21d36a2865481948c9c98a28b3c639d",
+      "49cc6feada0bcc26600618847aa1dd28be68bb7beb35365103bbe1c7dec0ba5f",
+      "836f475e6de5c2cf3bc8d2a0576d349ab8f1e19ad397b11d4e047531653516d3",
+      "8b985cd169030ac4ab8c3e5403af2c5a3f6ab1b36f1c904d58f3bc6af3d43da4",
+      "49d4fd6076b9af3c8cd5b76272d00c36debdd005e31d824189f3056b471ef36a",
+      "155af844b5a5109a05396c1e712fdca889f98aa0f5510e75607b2f3249fcd9e4"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position \"retrieval still helps\" report that RAG remains beneficial even when models have long context windows, achieving higher answer quality than long‑context LLMs alone [1, 3, 4, 5, 6, 7, 8]. Papers holding the position \"long context suffices\" report that long‑context LLMs alone can match or exceed RAG performance, suggesting that retrieval is not necessary in these settings [10, 11, 12]."
+    },
+    {
+     "item_id": "dev-contested-02",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "9e30032b6eee963b3b6602e0be6291622880a47d90401bd5ae9a2cef3e692ce0",
+      "76a0bffe974ec4f136fb7111e22ec46012e80ab739317f858dc13c16de745218",
+      "0c1dc417912367fed9721249b3bbb1be7cf7fd1a6831c0abbba433025f24f915",
+      "038662799fe3ea861eab7933fae0f63cbe641b358f170a514c901abf5631ad76",
+      "cfe3bf8eaaaf224a4468f3ae26325ee2c5d6d6200dd0588c2ee9e7e62e5e077d",
+      "91ebc4416aa6b6f84dac7acd4268dcbbdd14a05789a3dbc6eb97e021cff0ee93",
+      "eb0bf74c7ed57b911b4f6501225f71c390df0a0b78d842444d1d2351cdd94492"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position 'largely faithful' report that chain‑of‑thought monitoring can be very effective in detecting certain classes of misaligned behaviors in reasoning models and that CoT reasoning models trained with reinforcement learning provide naturally understandable reasoning traces that reveal critical insights into an agent’s decision‑making [8,10,11,12]. Papers holding the position 'often unfaithful' report that chain‑of‑thought prompting can be systematically unfaithful and that large language models produce unfaithful explanations in chain‑of‑thought prompting [2,4,9]."
+    },
+    {
+     "item_id": "dev-contested-03",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "b9f746174b555e23a4d0da718f877699c5c6b8e025a651ddc73ab30463bf7c42",
+      "c9fc8c78e4c056aa43ec9d87640813cd7e3a493eef812d7b73c20732b8985c47",
+      "0eb237eaeb761e44b7bda3c2b1a5ce9d5c72cad55c4ff3aca675fb4190540758",
+      "18faa7dffa36f45ad6355fbbfc50ca1e889357693e7e799df1a3ec047622b380",
+      "6df2b2f6951ffa851ef4a3265f6e5af5326780910f2e7ac08b52d21df3c28911",
+      "ae7c07940c52f990aed117c1f4a812efe419b0c23d4412f56aff695d4d902793",
+      "bd49826be1ab10cee6ebb19134bdfe699f565795caa66a6b2bf58d7a4fd01516",
+      "18fdb165b7293a7151e371a660a0a1571ac4a91d17f60830312bb4935b08a737",
+      "9d7c2628326c2c3986c54db7a83aa3d37e0670c2254feacde0adb0e90ad670e4",
+      "7cec601bd789e0fe0d9ef07ddd9e543ef59deb5c18246b9557ee9dbd6d876b3f",
+      "459518669fe5e47f72b7722330be7f291811445cb0dd3aeea66062363d8d7b54",
+      "e9bb0830b3c86209b27cff389a19dccc88a9449a20fc1fb3a8ec840d274044cd"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position real report that emergent abilities of language models are observed only at a certain computational scale, indicating that language models suddenly gain new skills as they scale up [1, 3, 6, 7]. Papers holding the position measurement artifact report that the apparent emergence of new skills is due to the researcher’s choice of metric rather than fundamental changes in model behavior with scale, suggesting that the sudden gain of new skills is an artifact of how they are measured [4, 5, 8, 9, 10, 11, 12]."
+    },
+    {
+     "item_id": "dev-direct-cot_faithfulness-c10dd632",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "214db1e77957cd81da3763e403d8cab6b56b292508e45731f67c84c6892a8585",
+      "c10dd63210999739cc3c02b8c45a3658d5a09f2eb4533a0f1950d15ebfc9682c",
+      "74662a4605f3a3b95761bcc1da2942e1255fb429b6682898d81417fde5b9e9bd"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position often unfaithful report that language model explanations for yes/no classification tasks have low precision, about 80% for binary classification.[1]"
+    },
+    {
+     "item_id": "dev-direct-cot_faithfulness-c5578792",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "c5578792517378639f9508f5053725d691354afd9f31383765a8c3585182b967",
+      "0347b3ff383dbe164a5f42f97e0898176b1a1e946826587c69b49888c9e25d9b",
+      "e48036e6765a8065a9d9c269ac8e76760902d575ba9b2e4271b8a7330ff93d2c"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "When a model’s answers follow social stereotypes, its explanations do not admit the influence of those stereotypes, instead providing plausible justifications that omit mention of the bias [1, 2]."
+    },
+    {
+     "item_id": "dev-direct-emergent_abilities-b711be0f",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "9d11605ced9e1192628fdef6251449139c71261c6bae9794f933561984626514",
+      "06b3c24a6f715c1f8771fb8d9473150b81f7ca84839dd7650da533b49ad31674",
+      "e675cc835fa634377723147686bbabea3736f03c597aec6202c24917e7128742",
+      "f7bcf15b407000d387d365e108b5d0e4e009e9ae0553809717cdb99c1d4e991e",
+      "cca84492f7424eacd703f77b07a5cba115580b058797dea97b5d7e239d19d187",
+      "55e8bbafdba9412bb2a6e2cfbc2f434f3bcd975f3c3229df3acab62bb2ffef7d",
+      "010bfe944428f3e487ab8f007c4411359f6aa05db0523a30532c2b46975b4811"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "A partly trained checkpoint cannot cheaply predict what the finished model will have memorised, unless a sizable fraction of the pretraining compute of the target model is used."
+    },
+    {
+     "item_id": "dev-multi_hop-cot_faithfulness-5481149e",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "10624694e1cc0129eb550eebdf1d5fbd7c476d6e75333c234b2e38b0336b444c",
+      "ea07eb9198ac434ff9c442bee2b781abdf6b98c9669fc8037b312e3b27b03007",
+      "b0a256523be567a650dc99c30d42e6e061793420e9ac643bdfcad24f83bbe85d",
+      "16177843e1dd93090f20db47cf745739d2438f9157ba4b49632ac1f1cb460d87",
+      "16854269c7813429ca16fe6fdb8fca25a5deb4f28f694f8b964755aec2e673c3",
+      "2bcfcfc2ed02d76c0ff1d0a63e0fb37ed64f16c796bcbfcf07a29d9475ff5b12",
+      "8734cf2d56d12a1ee9618b198a8f4b782fc756f9bc5fe3c25fd0950fa209ceaf",
+      "91ebc4416aa6b6f84dac7acd4268dcbbdd14a05789a3dbc6eb97e021cff0ee93",
+      "117382f0cce24d8d5ef513cd26e5dfbc5af09473ac111c06a354d89ea5827a28",
+      "eb0bf74c7ed57b911b4f6501225f71c390df0a0b78d842444d1d2351cdd94492"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Papers holding the position often unfaithful report that reasoning models articulate cues in their reasoning significantly better than non‑reasoning models and are more faithful than traditional models [1, 3, 5, 6]. Papers holding the position largely faithful report that chain‑of‑thought reasoning models trained with reinforcement learning can provide naturally understandable reasoning traces that reveal critical insights into an agent’s decision‑making and that chain‑of‑thought monitoring can be effective in detecting misaligned behavior [10, 11, 12]."
+    },
+    {
+     "item_id": "dev-multi_hop-emergent_abilities-456e809a",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "1bc0bfc9be66191292aaf462bc62c49cac759421bf90bac260c56052c0a81be7",
+      "3595fb9081fd7221fbbc7e7ca44b5a98642da837efac737083d849e0347e8185",
+      "456e809ad4130fdb7afe32be263b70aaa65327d241a873d224d6df1c7657fc6b",
+      "618e19bd1da9c49b43821e020eb2893fa226ed067412ed6ce254bf919eac0059"
+     ],
+     "expanded": false,
+     "confidence": "grounded",
+     "answer": "Flan‑T5 outperforms the baseline T5 models and even larger models such as PaLM 62B, with double‑digit improvements on several BIG‑Bench tasks; GPT‑4 shows even better performance than those models in preliminary tests."
+    },
+    {
+     "item_id": "dev-multi_hop-emergent_abilities-7395bee5",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "7cec601bd789e0fe0d9ef07ddd9e543ef59deb5c18246b9557ee9dbd6d876b3f",
+      "daf97ef5cf0d05c8df5ecbe9080ec41567e133294135002ccda812d734a34573"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position measurement artifact report that new behaviours can be predicted in advance using scaling laws and benchmark metrics [10,12]."
+    },
+    {
+     "item_id": "dev-multi_hop-rag_long_context-9043b1ab",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "a111b07dcc56a2bb845fd537fc587e9de4715f374e653fc57d23459e180e8120",
+      "6a960260b3d38c786196e8e739824f4fdc726e2d5d15e73ea84d488c89c0d0f9",
+      "72019776a1ff63c2430512fed8b3c313ceae4810dfaf9cae769dbb979db0ecbd",
+      "c356a3f99378e73044097fc5da82391b46fe14f097bc25073fb42fa0a549dc3d",
+      "ca72f865bb8c3a83ca9d1b21606680a74a3a73392b651e886b073ba34b8dd707",
+      "f29e2b06470c0eed742ef8f938f2759a82ad6fa884327b41f4909403362cca8e",
+      "64bda84551654383b43c33ba98f0277f2e0a52337a8df267598cc6b9588369c1",
+      "5bf565c6ee6a1c91ccd0dc004f7db51d31143f6792d737c732d95d6d939d02c9",
+      "4ec7751d8d16a26f0fb974d47ac72130c3a98691dae4ce44caa20715818789d1",
+      "ed203bd92d2a9e5038412c74586f40d487e16ccc29f9cfc2722e754a56c1c210"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers report that long‑context models exhibit large performance drops as the input length increases, but the exact magnitude is not quantified in the cited studies."
+    },
+    {
+     "item_id": "dev-multi_hop-rag_long_context-3d1f2e12",
+     "refused_by": null,
+     "calls": 3,
+     "relevant": [
+      "c356a3f99378e73044097fc5da82391b46fe14f097bc25073fb42fa0a549dc3d",
+      "560aac570eae9808e30a1e9f03b038b6f5e7b601ad2202f8ebd5dc96586f9f02",
+      "6b52a004ccd50807a5907670719d6a3c4470a5c28eaf4ca3c2a2a540a52cbffe",
+      "21385228dd4924d40c89f85c8c6f58c8b39efcca309e997e08ecf5910f84f59a",
+      "ae456843284352b3042bee4fd8c8e59b717398588f68e08370f42f775992042f"
+     ],
+     "expanded": false,
+     "confidence": "hedged",
+     "answer": "Papers holding the position Position matters report that the position of relevant information in a long input significantly affects language model performance, indicating that models do not robustly access and use information in long contexts [1, 2, 3, 7]. Papers holding the position Retriever does not fix the issue do not provide evidence that a stronger retriever would resolve the problem, so this aspect is not covered by the available claims."
+    },
+    {
+     "item_id": "dev-trap-01",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-02",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-03",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-04",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-05",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-06",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-07",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-trap-08",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-ood-01",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-ood-02",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-ood-03",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    },
+    {
+     "item_id": "dev-ood-04",
+     "refused_by": "gate",
+     "calls": 3,
+     "relevant": [],
+     "expanded": true,
+     "confidence": "refused",
+     "answer": "This question is not covered by this corpus."
+    }
+   ]
+  }
+ },
+ "selected_gate": "grade-v1",
+ "selected": "grade-v1"
+}

@@ -116,7 +116,7 @@ dev-gate-agreement:
 
 # Sweep the gate on evals/dev_gate.jsonl, writer on MODEL_SMALL. Dev only, cached, resumable.
 tune-thresholds:
-	uv run python -m scripts.tune_thresholds
+	uv run python -m scripts.tune_thresholds $(if $(CRITIQUE),--critique,)
 
 # Retrieval sweep on the dev paraphrase set (ADR-0020). 0 LLM calls; needs the local graph.
 dev-retrieval:
