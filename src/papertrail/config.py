@@ -243,7 +243,13 @@ class Settings(BaseSettings):
     # --- Observability — optional, never load-bearing ---
     langfuse_public_key: str | None = None
     langfuse_secret_key: str | None = None
-    langfuse_host: str | None = None
+    langfuse_host: str | None = None  # None: Langfuse Cloud, EU region
+    # false: traces carry names, models, tokens, timings and cost. true: also the question and the
+    # final answer. Prompts and claim text are never sent (ADR-0025).
+    langfuse_capture_text: bool = False
+    # One export, retries included. Exports run in the background; only shutdown can wait for one.
+    langfuse_timeout_s: int = Field(default=3, ge=1)
+    langfuse_shutdown_wait_s: float = Field(default=5.0, ge=0)  # then unsent traces are dropped
 
     # --- Eval ---
     eval_smoke_size: int = 10
@@ -320,6 +326,12 @@ class Settings(BaseSettings):
     # An idle stream sends a keep-alive and checks that the client is still there this often, so
     # an abandoned question stops spending quota at most this long after the client leaves.
     api_stream_tick_s: float = Field(default=2.0, gt=0)
+
+    # --- MCP server (ADR-0025): caps on what one tool call may ask for and return ---
+    mcp_max_query_chars: int = Field(default=500, ge=1)
+    mcp_paper_max_claims: int = Field(default=40, ge=1)  # the longest paper today has 32
+    mcp_position_max_papers: int = Field(default=20, ge=1)  # per side
+    mcp_position_claims: int = Field(default=5, ge=1)  # per side, closest to the topic's question
 
     @field_validator("llm_max_tokens", "llm_reasoning_effort")
     @classmethod

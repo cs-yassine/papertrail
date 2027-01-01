@@ -28,6 +28,9 @@ dependencies = [
     "fastapi>=0.166.0",
     "uvicorn>=0.56.0",
     "slowapi>=0.1.10",
+    "mcp>=2.4,<3",
+    "langfuse>=5.4,<6",
+    "opentelemetry-sdk>=1.45,<2",  # langfuse brings it in; our tracing imports it too
 ]
 
 [dependency-groups]

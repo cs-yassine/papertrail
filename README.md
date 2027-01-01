@@ -14,8 +14,10 @@ says "not covered by this corpus" when nothing retrieved answers the question.
 answerer, an eval harness with a frozen 40-item gold set, and a demo UI that shows each step while it
 works. A bounded agent with a relevance gate and self-critique is built and measured, but it **missed
 its success bar**, so the demo uses the one-call answerer by default and offers the agent as a
-labelled, experimental switch ([results](#results)). The live app runs locally; there is no hosted
-version ([why](docs/adr/0024-local-live-app-and-streaming.md)).
+labelled, experimental switch ([results](#results)). An
+[MCP server](#use-it-from-claude-desktop-mcp) offers the same graph to an assistant, and
+[tracing](#tracing-optional) is optional. The live app runs locally; there is no hosted version
+([why](docs/adr/0024-local-live-app-and-streaming.md)).
 
 ![Demo: a question about RAG vs long context, answered with citation chips; clicking a chip highlights the cited claim in the evidence panel, grouped by position](docs/screenshots/demo.gif)
 
@@ -279,9 +281,60 @@ it is final: a draft the agent's critique may still reject never leaves the serv
 With 10 papers the answers cover less than the screenshots above; `make ingest N=100`
 builds the full corpus over several days of free quota.
 
+## Use it from Claude Desktop (MCP)
+
+A local [MCP](https://modelcontextprotocol.io) server gives an assistant three read-only tools over the
+graph you built above:
+
+| Tool | Returns |
+|---|---|
+| `search_claims(query)` | up to 12 claims, each with its paper and that paper's position |
+| `get_paper(arxiv_id)` | one paper and its claims |
+| `find_positions(topic)` | both sides of a contested topic: the papers on each side and their claims closest to the question. The author curated the sides |
+
+In Claude Desktop, open Settings → Developer → Edit Config, add this with your own path, and restart the
+app. Neo4j must be running (`docker compose up -d neo4j`).
+
+```json
+{
+  "mcpServers": {
+    "papertrail": {
+      "command": "uv",
+      "args": [
+        "--directory", "C:\\path\\to\\papertrail",
+        "run", "--no-sync", "python", "-m", "papertrail.mcp_server"
+      ]
+    }
+  }
+}
+```
+
+- The tools call no language model, so they use no Groq quota. `search_claims` therefore skips the query
+  rewriting the demo uses, and its results can differ from the demo's.
+- The first search is slow, because it loads the embedding model: 17 s on the author's laptop.
+- If the app cannot find `uv`, give its full path as `command`.
+- Claim text comes from papers, so every reply marks it as data, not instructions.
+- This exact command was tested with the official MCP Python client against the full graph. It has not been
+  tried inside Claude Desktop itself yet.
+
+## Tracing (optional)
+
+Set `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` in `.env` to see each question as a tree in
+[Langfuse](https://langfuse.com): the question, its stages, and every model call with its model, tokens,
+latency, list-price-equivalent cost and prompt version. The free plan needs no card. Set `LANGFUSE_HOST` if
+your project is not in the EU region.
+
+- **Off without keys.** Nothing is sent, and Langfuse is not even loaded.
+- **Metadata only.** Your question and the answer are sent only with `LANGFUSE_CAPTURE_TEXT=true`. Prompts,
+  claim text and keys are never sent.
+- **It cannot break an answer.** Sending happens in the background and errors are ignored. Tests cover
+  tracing that is off, failing, hanging and never answered.
+- The tree was checked with a local stand-in for Langfuse's server, not yet in a real Langfuse project.
+
+Details: [ADR-0025](docs/adr/0025-mcp-tools-and-optional-tracing.md).
+
 ## What's next
 
-- **MCP server and tracing** (Phase 10).
 - **CI eval gate** (Phase 11), and perhaps a static page that replays recorded answers, labelled as
   recorded.
 
