@@ -6,6 +6,7 @@ and the eval row are what measure that.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -204,3 +205,50 @@ async def test_switches_turn_the_gate_and_the_critique_off(tmp_path: Path) -> No
         "grounded",
         ("a",),
     )
+
+
+async def test_the_scored_gate_keeps_cards_at_or_above_the_cut(tmp_path: Path) -> None:
+    given = {1: 3, 2: 2, 3: 1, 99: 3}
+    body = {"scores": [{"id": i, "score": n} for i, n in given.items()]}
+    scores = Reply(content=json.dumps(body))
+    for cut, want in ((1, (1, 2, 3)), (2, (1, 2))):
+        kit = make_kit(
+            tmp_path / str(cut),
+            [rewrite(), scores, critique()],
+            [draft("A [1].", 1)],
+            gate_prompt="grade-v2",
+            gate_min_score=cut,
+        )
+        got = await kit.ask()
+        assert got.state.relevant == want  # card 99 was never offered
+        assert "score" in kit.prompts(SMALL)[1][0]
+
+
+async def test_the_writer_prompt_follows_its_setting(tmp_path: Path) -> None:
+    rule = "Refuse only when no claim answers any part."
+    for version, there in (("agent-synth-v1", False), ("agent-synth-v2", True)):
+        kit = make_kit(
+            tmp_path / version,
+            [rewrite(), grade(1, 2), critique()],
+            [draft("A [1].", 1)],
+            agent_writer_prompt=version,
+        )
+        await kit.ask()
+        assert (rule in kit.prompts(LARGE)[0][0]) is there
+        assert version in {c.prompt_version for c in kit.calls.calls}
+
+
+async def test_the_revision_prompt_follows_its_setting(tmp_path: Path) -> None:
+    rule = "leave it out instead"
+    for version, there in (("revise-v1", False), ("revise-v2", True)):
+        kit = make_kit(
+            tmp_path / version,
+            [rewrite(), grade(1, 2), critique("ungrounded", "too strong"), critique()],
+            [draft("A always [1].", 1), draft("A [1].", 1)],
+            agent_revise_prompt=version,
+        )
+        got = await kit.ask()
+        first, revision = kit.prompts(LARGE)
+        assert got.state.answer == "A [1]."
+        assert rule not in first[0] and (rule in revision[0]) is there
+        assert "too strong" in revision[1] and "A always [1]." in revision[1]

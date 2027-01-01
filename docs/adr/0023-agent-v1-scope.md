@@ -114,3 +114,19 @@ correctness 0.7375 (bar 0.7250), conflict surfaced 6/8 (bar 6).
 - **What the gate and critique do buy:** conflict surfaced 8/8 with both on, against 6/8.
 - **What this cannot show:** false answers are 0 in every row, so six unanswerable questions cannot
   tell whether the gate protects against them. That needs the larger dev set.
+
+## Tuning on the dev set (2026-12-28 and 2027-01-01)
+Rule and amendments in [dev-gate-tuning.md](../preregistration/dev-gate-tuning.md), gate evidence in
+ADR-0007. **Nothing was adopted, so `agent-v1` stands and there is no `agent-v2` row.**
+
+- **Gate:** no false refusals of its own and no false answers on 36 dev questions. Gate off answered
+  one trap, which is what the gold rows could not show. `grade-v2` won at no cut-off.
+- **Writer:** all 3 dev false refusals are its own, two of them with a claim that answers the
+  question directly. `agent-synth-v2` fixed 1; the bar was 2.
+- **Critique and revision** (`docs/reviews/dev_gate_critique.json`): 4 of 18 answers were revised and 2
+  rejected again. In one, the writer returned its draft's text unchanged. In the other, it replaced
+  an unsupported claim with "they do not claim that...", the fault seen on gold. `revise-v2` forbids
+  exactly that, and the model wrote the same sentence again. Both stayed degraded.
+- **Limits:** the dev writer and reviser were MODEL_SMALL. The same prompts may act differently on
+  MODEL_LARGE, which was not tested because it is kept for eval rows.
+- The three prompts stay in the code, off by default, so the evidence can be reproduced.

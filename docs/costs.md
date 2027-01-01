@@ -590,6 +590,11 @@ stored replies, so only new calls count. Judge figures include calls refused by 
 Gate-off was projected at 40 to 50 requests on 120b and on 20b. It used more on 120b (17 revisions)
 and fewer on 20b, because most drafts failed a code check before any critique call.
 
+**Dev tuning, measured 2026-12-28 and 2027-01-01** (local ledger, 24-hour windows): 100 requests and
+100,047 tokens, then 97 requests and 115,352 tokens, all on 20b. The first window includes 8
+rewrites for the dev set's trap questions. Nothing ran on 120b or the judge. Requests ran out first:
+both windows used about half of the day's tokens.
+
 ## Throughput projections
 
 ### Measured: extraction cost per paper (Phase 0.5 spike, 2026-09-25, n=10)

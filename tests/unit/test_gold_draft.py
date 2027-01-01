@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import random
 from pathlib import Path
+from typing import Any
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
@@ -68,7 +69,11 @@ def test_direct_caps_per_topic() -> None:
 
 def test_selection_is_reproducible_and_ignores_input_order() -> None:
     claims = [claim(f"a{i}", f"p{i % 4}", concepts=("x",)) for i in range(12)]
-    kw = {"direct_per_topic": 2, "multi_hop_per_topic": 1, "max_concept_papers": 5}
+    kw: dict[str, Any] = {
+        "direct_per_topic": 2,
+        "multi_hop_per_topic": 1,
+        "max_concept_papers": 5,
+    }
     one = pick_seeds(claims, rng_seed=7, **kw)
     two = pick_seeds(list(reversed(claims)), rng_seed=7, **kw)
     assert [s.draft_id for s in one] == [s.draft_id for s in two]

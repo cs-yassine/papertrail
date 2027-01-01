@@ -47,6 +47,31 @@ blind. Its runs go to `var/evals/` and are never reported.
 - **Use:** retrieval parameters are tuned on this set only. The frozen gold set is never used
   for tuning, and dev numbers are never reported as results.
 
+`evals/dev_gate.jsonl` is the **tuning-only dev set** for the relevance gate and the writer's
+refusals: 36 questions, 24 meant to be answerable and 12 not.
+
+| kind | items | who wrote the question |
+|---|---|---|
+| paraphrase | 11 | Claude Code (`evals/dev_paraphrase.jsonl`) |
+| contested | 3 | Claude Code (`evals/dev_conflict_guard.jsonl`) |
+| direct, multi_hop | 4 + 6 | drafted on 20b (`make draft-dev-gate`), reworded by Claude Code, accepted by the owner |
+| trap (on topic, no answer in the claims) | 8 | Claude Code, approved by the owner |
+| ood (off topic) | 4 | Claude Code, approved by the owner |
+
+- **Drafts:** 18 were written, 10 kept, all 10 after rewording; Claude Code suggested the verdicts
+  and wording. No draft uses a gold claim, a claim of the paraphrase dev set or an earlier gold
+  draft's claim. All verdicts are in `docs/reviews/dev_gate_review.csv`.
+- **Traps:** checked against the claims in the graph, not the full papers: a keyword search, then a
+  read of the 12 claims retrieved for each. The owner was to write these, then delegated them.
+- **Limitation:** Claude Code wrote or reworded every question, knowing how `agent-v1` failed, so
+  the set may favour the faults already seen.
+- **Labels:** which retrieved claims are relevant, and whether together they answer the question.
+  Claude Code labelled all 36 before any gate or writer ran on them, knowing each question's type
+  (`docs/reviews/dev_gate_labels_claude.csv`). A blind sample of 12 for the owner was prepared
+  (`make workbench`, `make dev-gate-agreement`) but not labelled, so agreement is unmeasured.
+- **Rules:** no gold question may enter (checked in code and by a test), and its numbers are never
+  reported as results.
+
 ## Retrieval
 
 - **hit@5**: the item has a gold claim (gold claims ∪ both sides) among the **first 5 claims

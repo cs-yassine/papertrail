@@ -1,8 +1,9 @@
-"""Local review workbench (`make workbench`): blind stance labelling and a read-only paper browser.
+"""Local review workbench (`make workbench`): blind labelling and a read-only paper browser.
 
 A tool for the owner, not the product UI. It never calls an LLM, never writes to Neo4j (READ
 sessions only), writes only docs/reviews/*.csv, and never reads Claude Code's suggested
 stances: the owner labels blind (ADR-0017); the suggestions are revealed only afterwards.
+The gate page is blind too: it shows no gate decision, retrieval rank, score or question type.
 """
 
 from __future__ import annotations
@@ -15,12 +16,15 @@ from neo4j import GraphDatabase
 from papertrail import catalog
 from papertrail.config import get_settings
 from papertrail.domain.topics import NEUTRAL
+from papertrail.evals.dev_gate import ANSWERS, GateLabel, label_problem, owner_sample
+from papertrail.review.gate_cards import load_cards
 from papertrail.review.labels import REVIEWS_DIR, LabelStore
 from papertrail.review.queries import paper_claims, paper_overview
 from papertrail.review.sources import read_abstract
 
 UNSURE = "unsure"  # labelling-only value; must be resolved before stances are written
 STANCES = LabelStore(REVIEWS_DIR / "stances.csv", key="arxiv_id", value="stance")
+GATE = LabelStore(REVIEWS_DIR / "dev_gate_labels.csv", key="item_id", value="label")
 
 
 def stance_view() -> None:
@@ -79,6 +83,65 @@ def stance_view() -> None:
                 st.rerun()
 
 
+def gate_view() -> None:
+    """Which retrieved claims are relevant, and do they answer the question?"""
+    sets = owner_sample(load_cards().values(), get_settings().dev_gate_owner_sample)
+    if not sets:
+        st.info("No cards yet. Run: make dev-gate CARDS=1")
+        return
+    ids = [s.item_id for s in sets]
+    labels = GATE.latest()
+    done = sum(1 for k in ids if k in labels)
+    st.progress(done / len(ids), text=f"{done} / {len(ids)} labelled")
+    if "g" not in st.session_state:
+        st.session_state.g = GATE.next_unlabelled(ids)
+    cols = st.columns(3)
+    if cols[0].button("◀ Previous"):
+        st.session_state.g = max(0, st.session_state.g - 1)
+    if cols[1].button("Next unlabelled"):
+        st.session_state.g = GATE.next_unlabelled(ids)
+    if cols[2].button("Next ▶"):
+        st.session_state.g = min(len(ids) - 1, st.session_state.g + 1)
+    if st.session_state.g >= len(ids):
+        st.success("Every question is labelled.")
+        st.session_state.g = len(ids) - 1
+
+    item = sets[st.session_state.g]
+    saved = labels.get(item.item_id)
+    label = GateLabel.decode(saved["label"]) if saved else None
+    st.caption(f"Question {st.session_state.g + 1} of {len(ids)}")
+    st.subheader(item.question)
+    st.info(
+        "Tick a claim if it is about what the question asks, on either side of a disagreement. "
+        "Do not tick it only because it shares a general field or a common term. "
+        "Whether the claim is true, or enough on its own, does not matter here."
+    )
+    with st.form(f"gate-{item.item_id}"):
+        relevant = [
+            c.content_hash
+            for c in item.cards
+            if st.checkbox(
+                f"{c.text}  \n*{c.paper_title} ({c.year})*",
+                value=label is not None and c.content_hash in label.relevant,
+                key=f"{item.item_id}-{c.content_hash}",
+            )
+        ]
+        answers = st.radio(
+            "Do these claims, taken together, answer the question?",
+            ANSWERS,
+            index=ANSWERS.index(label.answers) if label else None,
+            horizontal=True,
+        )
+        note = st.text_input("Note (optional, one line)", value=saved["note"] if saved else "")
+        if st.form_submit_button("Save and go to next unlabelled"):
+            if answers is None or label_problem(answers, relevant):
+                st.error(label_problem(answers, relevant))
+            else:
+                GATE.save(item.item_id, GateLabel(answers, frozenset(relevant)).encode(), note)
+                st.session_state.g = GATE.next_unlabelled(ids)
+                st.rerun()
+
+
 def browser_view() -> None:
     s = get_settings()
     driver = GraphDatabase.driver(s.neo4j_uri, auth=(s.neo4j_user, s.neo4j_password))
@@ -110,8 +173,10 @@ def browser_view() -> None:
 
 
 st.set_page_config(page_title="PaperTrail review workbench", layout="wide")
-view = st.sidebar.radio("View", ["Stance labelling", "Paper browser"])
-if view == "Stance labelling":
+view = st.sidebar.radio("View", ["Gate labelling", "Stance labelling", "Paper browser"])
+if view == "Gate labelling":
+    gate_view()
+elif view == "Stance labelling":
     stance_view()
 else:
     browser_view()
